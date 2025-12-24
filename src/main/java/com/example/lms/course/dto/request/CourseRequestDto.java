@@ -1,0 +1,24 @@
+package com.example.lms.course.dto.request;
+
+import jakarta.validation.constraints.*;
+import lombok.*;
+
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class CourseRequestDto {
+
+    @NotBlank(message = "Title is required")
+    @Size(max = 200, message = "Title must not exceed 200 characters")
+    private String title;
+
+    @Size(max = 1000, message = "Description must not exceed 1000 characters")
+    private String description;
+
+    @DecimalMin(value = "0.0", message = "Price must be non-negative")
+    private Double price;
+
+    @DecimalMin(value = "0.0", message = "Coins paid must be non-negative")
+    private Double coinsPaid;
+}

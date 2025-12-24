@@ -29,7 +29,6 @@ public class Course {
     @OneToMany(mappedBy = "course", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<StudentCourse> studentCourses;
 
-    // Helper to get all students enrolled in this course
     public Set<Student> getStudents() {
         return studentCourses == null ? Set.of() :
                 studentCourses.stream()
