@@ -18,9 +18,11 @@ public class CourseRequestDto {
     @Size(max = 1000, message = "Description must not exceed 1000 characters")
     private String description;
 
+    @NotNull(message = "Price is required")
     @DecimalMin(value = "0.0", message = "Price must be non-negative")
     private BigDecimal price;
 
+    @NotNull(message = "Coins paid is required")
     @DecimalMin(value = "0.0", message = "Coins paid must be non-negative")
     private BigDecimal coinsPaid;
 }

@@ -10,6 +10,7 @@ import java.util.UUID;
 @Repository
 public interface StudentCourseRepository
         extends JpaRepository<StudentCourse, StudentCourseId> {
+         boolean existsByIdStudentIdAndIdCourseId(UUID studentId, UUID courseId);
 
 }
 

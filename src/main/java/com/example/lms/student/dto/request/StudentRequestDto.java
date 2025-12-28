@@ -27,6 +27,7 @@ public class StudentRequestDto {
     @Past(message = "Date of birth must be in the past")
     private LocalDate dateOfBirth;
 
+    @NotNull(message = "Coins is required")
     @DecimalMin(value = "0.00", inclusive = true, message = "Coins must be non-negative")
     private BigDecimal coins;
 }
