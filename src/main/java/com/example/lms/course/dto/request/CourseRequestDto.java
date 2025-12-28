@@ -3,6 +3,8 @@ package com.example.lms.course.dto.request;
 import jakarta.validation.constraints.*;
 import lombok.*;
 
+import java.math.BigDecimal;
+
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -17,8 +19,8 @@ public class CourseRequestDto {
     private String description;
 
     @DecimalMin(value = "0.0", message = "Price must be non-negative")
-    private Double price;
+    private BigDecimal price;
 
     @DecimalMin(value = "0.0", message = "Coins paid must be non-negative")
-    private Double coinsPaid;
+    private BigDecimal coinsPaid;
 }

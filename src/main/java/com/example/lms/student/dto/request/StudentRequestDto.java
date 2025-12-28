@@ -2,6 +2,8 @@ package com.example.lms.student.dto.request;
 
 import jakarta.validation.constraints.*;
 import lombok.*;
+
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @Data
@@ -25,6 +27,6 @@ public class StudentRequestDto {
     @Past(message = "Date of birth must be in the past")
     private LocalDate dateOfBirth;
 
-    @DecimalMin(value = "0.0", message = "Coins must be non-negative")
-    private Double coins;
+    @DecimalMin(value = "0.00", inclusive = true, message = "Coins must be non-negative")
+    private BigDecimal coins;
 }

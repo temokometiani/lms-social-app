@@ -1,0 +1,80 @@
+package com.example.lms.student.service.impl;
+
+import com.example.lms.student.dto.request.StudentRequestDto;
+import com.example.lms.student.dto.response.StudentResponseDto;
+import com.example.lms.student.mapper.StudentMapper;
+import com.example.lms.student.model.Student;
+import com.example.lms.student.repository.StudentRepository;
+import com.example.lms.student.service.in.StudentService;
+import jakarta.persistence.EntityNotFoundException;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.UUID;
+
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class StudentServiceImpl implements StudentService {
+
+    private final StudentRepository studentRepository;
+    private final StudentMapper studentMapper;
+
+    @Override
+    @Transactional
+    public StudentResponseDto create(StudentRequestDto request) {
+        if (studentRepository.existsByEmail(request.getEmail())) {
+            throw new IllegalArgumentException("Student with email already exists: " + request.getEmail());
+        }
+        Student entity = studentMapper.toEntity(request);
+        Student saved = studentRepository.save(entity);
+        return studentMapper.toResponseDto(saved);
+    }
+
+    @Override
+    public StudentResponseDto getById(UUID id) {
+        Student entity = studentRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Student not found: " + id));
+        return studentMapper.toResponseDto(entity);
+    }
+
+    @Override
+    public List<StudentResponseDto> getAll() {
+        return studentRepository.findAll()
+                .stream()
+                .map(studentMapper::toResponseDto)
+                .toList();
+    }
+
+    @Override
+    @Transactional
+    public StudentResponseDto update(UUID id, StudentRequestDto request) {
+        Student entity = studentRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Student not found: " + id));
+
+        // If email changes, enforce uniqueness
+        if (!entity.getEmail().equals(request.getEmail()) && studentRepository.existsByEmail(request.getEmail())) {
+            throw new IllegalArgumentException("Student with email already exists: " + request.getEmail());
+        }
+
+        entity.setFirstName(request.getFirstName());
+        entity.setLastName(request.getLastName());
+        entity.setEmail(request.getEmail());
+        entity.setDateOfBirth(request.getDateOfBirth());
+        entity.setCoins(request.getCoins()); // BigDecimal
+
+        return studentMapper.toResponseDto(entity);
+    }
+
+    @Override
+    @Transactional
+    public void delete(UUID id) {
+        if (!studentRepository.existsById(id)) {
+            throw new EntityNotFoundException("Student not found: " + id);
+        }
+        studentRepository.deleteById(id);
+    }
+}
+

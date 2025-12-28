@@ -1,6 +1,8 @@
 package com.example.lms.student.dto.response;
 
 import lombok.*;
+
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 
@@ -14,5 +16,5 @@ public class StudentResponseDto {
     private String lastName;
     private String email;
     private LocalDate dateOfBirth;
-    private Double coins;
+    private BigDecimal coins;
 }

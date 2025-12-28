@@ -3,6 +3,7 @@ com\example\lms\course\dto\request\CourseSettingsRequestDto.class
 com\example\lms\course\model\CourseSettings.class
 com\example\lms\student\dto\request\EnrollmentRequestDto$EnrollmentRequestDtoBuilder.class
 com\example\lms\student\mapper\StudentMapper.class
+com\example\lms\student\helper\StudentCourseId.class
 com\example\lms\LmsApplication.class
 com\example\lms\course\dto\request\CourseSettingsRequestDto$CourseSettingsRequestDtoBuilder.class
 com\example\lms\student\dto\response\StudentResponseDto$StudentResponseDtoBuilder.class
@@ -13,6 +14,7 @@ com\example\lms\student\model\Student.class
 com\example\lms\course\dto\response\CourseResponseDto.class
 com\example\lms\course\dto\response\LessonResponseDto$LessonResponseDtoBuilder.class
 com\example\lms\student\model\StudentCourse$StudentCourseBuilder.class
+com\example\lms\student\repository\StudentCourseRepository.class
 com\example\lms\student\dto\request\StudentRequestDto$StudentRequestDtoBuilder.class
 com\example\lms\course\dto\response\CourseResponseDto$CourseResponseDtoBuilder.class
 com\example\lms\course\model\Lesson.class

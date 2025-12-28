@@ -4,6 +4,8 @@ import com.example.lms.student.model.Student;
 import jakarta.persistence.*;
 import lombok.*;
 import com.example.lms.student.model.StudentCourse;
+
+import java.math.BigDecimal;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -23,8 +25,8 @@ public class Course {
 
     private String title;
     private String description;
-    private Double price;
-    private Double coinsPaid;
+    private BigDecimal price;
+    private BigDecimal coinsPaid;
 
     @OneToMany(mappedBy = "course", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<StudentCourse> studentCourses;

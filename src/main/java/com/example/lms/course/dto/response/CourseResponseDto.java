@@ -1,6 +1,8 @@
 package com.example.lms.course.dto.response;
 
 import lombok.*;
+
+import java.math.BigDecimal;
 import java.util.UUID;
 
 @Data
@@ -11,6 +13,6 @@ public class CourseResponseDto {
     private UUID id;
     private String title;
     private String description;
-    private Double price;
-    private Double coinsPaid;
+    private BigDecimal price;
+    private BigDecimal coinsPaid;
 }

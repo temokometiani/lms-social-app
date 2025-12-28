@@ -1,10 +1,11 @@
 package com.example.lms.student.mapper;
 
-
 import com.example.lms.student.dto.request.StudentRequestDto;
 import com.example.lms.student.dto.response.StudentResponseDto;
 import com.example.lms.student.model.Student;
 import org.springframework.stereotype.Component;
+
+import java.math.BigDecimal;
 
 @Component
 public class StudentMapper {
@@ -15,7 +16,7 @@ public class StudentMapper {
                 .lastName(dto.getLastName())
                 .email(dto.getEmail())
                 .dateOfBirth(dto.getDateOfBirth())
-                .coins(dto.getCoins() != null ? dto.getCoins() : 0.0)
+                .coins(dto.getCoins() != null ? dto.getCoins() : BigDecimal.ZERO)
                 .build();
     }
 
