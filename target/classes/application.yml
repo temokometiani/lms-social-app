@@ -26,6 +26,15 @@ spring:
     enabled: true
     change-log: classpath:db/changelog/db.changelog-master.yml
 
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui
+    operationsSorter: method
+    tagsSorter: alpha
+
+
 logging:
   level:
     org.hibernate.SQL: debug

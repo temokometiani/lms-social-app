@@ -22,7 +22,7 @@ public class CourseSettings {
     private LocalDateTime endDate;
     private Boolean isPublic;
 
-    @OneToOne
-    @JoinColumn(name = "course_id")
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "course_id", unique = true)
     private Course course;
 }
