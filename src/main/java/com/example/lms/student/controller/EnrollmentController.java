@@ -1,4 +1,4 @@
-package com.example.lms.course.controller;
+package com.example.lms.student.controller;
 
 import com.example.lms.student.dto.request.EnrollmentRequestDto;
 import com.example.lms.student.dto.response.EnrollmentResponseDto;
