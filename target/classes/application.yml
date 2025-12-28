@@ -35,11 +35,29 @@ springdoc:
     tagsSorter: alpha
 
 
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,loggers
+  endpoint:
+    health:
+      show-details: always
+
+info:
+  app:
+    name: Learning Management System
+    description: LMS - Stage 1 (Spring Basics)
+    version: 1.0.0
+
+
 logging:
   level:
     org.hibernate.SQL: debug
     org.hibernate.type.descriptor.sql: trace
     liquibase: info
+
+
 
 server:
   port: 8080
