@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+import com.example.lms.mail.EmailSender;
 
 import java.time.Clock;
 import java.time.LocalDate;
@@ -22,7 +23,7 @@ import java.util.List;
 @Component
 @RequiredArgsConstructor
 public class CourseStartReminderJob {
-
+    private final EmailSender emailSender;
     private final CourseRepository courseRepository;
 
     /**
@@ -44,5 +45,11 @@ public class CourseStartReminderJob {
         for (Course c : courses) {
             log.info("Course starting tomorrow: id={}, title={}", c.getId(), c.getTitle());
         }
+        //async pool test
+        emailSender.sendAsync(
+                "test@example.com",
+                "Test email",
+                "Hello from async mail pool"
+        );
     }
 }

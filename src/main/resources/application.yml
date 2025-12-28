@@ -57,7 +57,13 @@ logging:
     org.hibernate.type.descriptor.sql: trace
     liquibase: info
 
-
+app:
+  async:
+    mail:
+      core-pool-size: 4
+      max-pool-size: 8
+      queue-capacity: 200
+      thread-name-prefix: mail-
 
 server:
   port: 8080
