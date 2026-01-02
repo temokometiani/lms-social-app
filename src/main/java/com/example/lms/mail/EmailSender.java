@@ -1,25 +1,44 @@
 package com.example.lms.mail;
 
+import com.example.lms.config.MailProperties;
+import jakarta.mail.internet.MimeMessage;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
-
-/** simulation log only
-*i will use javamailsender here in next stages
-*/
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class EmailSender {
 
+    private final JavaMailSender mailSender;
+    private final MailProperties mailProperties;
+
     /**
-     * This method runs asynchronously on the custom "mailExecutor" thread pool.
-     * For now it only logs to prove threading; next step will integrate JavaMailSender + Mailtrap.
+     * Sends email asynchronously using custom "mailExecutor" pool.
+     * Uses JavaMailSender (Mailtrap SMTP).
      */
     @Async("mailExecutor")
     public void sendAsync(String to, String subject, String body) {
-        log.info("Sending email to={} subject='{}' on thread={}", to, subject, Thread.currentThread().getName());
+        try {
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, false, "UTF-8");
 
+            helper.setFrom(mailProperties.getFrom());
+            helper.setTo(to);
+            helper.setSubject(subject);
+            helper.setText(body, false);
 
+            mailSender.send(message);
+
+            log.info("Email SENT to={} subject='{}' thread={}",
+                    to, subject, Thread.currentThread().getName());
+        } catch (Exception ex) {
+            log.error("Email FAILED to={} subject='{}'", to, subject, ex);
+        }
     }
 }
+

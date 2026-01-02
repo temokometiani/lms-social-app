@@ -24,20 +24,20 @@ import java.util.List;
 @Component
 @RequiredArgsConstructor
 public class CourseStartReminderJob {
-    private final EmailSender emailSender;
+   // private final EmailSender emailSender;
     private final CourseRepository courseRepository;
     private final CourseNotificationService courseNotificationService;
 
 
-    /**
-     * Runs every day at 09:00 server time.
-     * You can change cron as you like.
-     */
+
+    //Runs every day at 09:00 server time.
+
     //for real run
-    //@Scheduled(cron = "0 0 9 * * *
+    @Scheduled(cron = "0 0 9 * * *", zone = "Asia/Tbilisi")
+
 
     //for testing
-    @Scheduled(cron = "0 * * * * *")
+    //@Scheduled(cron = "0 * * * * *")
     public void collectCoursesStartingTomorrow() {
         LocalDate tomorrow = LocalDate.now().plusDays(1);
 
@@ -55,11 +55,11 @@ public class CourseStartReminderJob {
             // send to all enrolled students
             courseNotificationService.notifyEnrolledStudents(c);
         }
-        //async pool test
-        emailSender.sendAsync(
-                "test@example.com",
-                "Test email",
-                "Hello from async mail pool"
-        );
+//        //async pool test
+//        emailSender.sendAsync(
+//                "test@example.com",
+//                "Test email",
+//                "Hello from async mail pool"
+//        );
     }
 }

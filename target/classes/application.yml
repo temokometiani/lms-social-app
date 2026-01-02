@@ -26,6 +26,20 @@ spring:
     enabled: true
     change-log: classpath:db/changelog/db.changelog-master.yml
 
+  mail:
+    host: sandbox.smtp.mailtrap.io
+    port: 2525
+    username: c8fa6d8049d201
+    password: 84947cb75f32c6
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+
+
 springdoc:
   api-docs:
     path: /v3/api-docs
@@ -58,6 +72,8 @@ logging:
     liquibase: info
 
 app:
+  mail:
+    from: no-reply@lms.local
   async:
     mail:
       core-pool-size: 4

@@ -28,3 +28,25 @@ select * from course_settings
 select * from lesson
 
 select * from student_course [42000-224]
+2026-01-03 01:18:21.013597+04:00 jdbc[13]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Syntax error in SQL statement "select * from course\000d\000a\000d\000a[*]select * from course_settings\000d\000a\000d\000aselect * from student\000d\000a\000d\000aselect * from lesson\000d\000a\000d\000aselect * from student_course"; SQL statement:
+select * from course
+
+select * from course_settings
+
+select * from student
+
+select * from lesson
+
+select * from student_course [42000-224]
+2026-01-03 01:18:32.675857+04:00 jdbc[13]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Syntax error in SQL statement "select * from course\000d\000a\000d\000a[*]select * from course_settings\000d\000a\000d\000aselect * from student\000d\000a\000d\000aselect * from lesson\000d\000a\000d\000aselect * from student_course"; SQL statement:
+select * from course
+
+select * from course_settings
+
+select * from student
+
+select * from lesson
+
+select * from student_course [42000-224]
