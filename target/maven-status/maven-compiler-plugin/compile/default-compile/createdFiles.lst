@@ -1,4 +1,5 @@
 com\example\lms\course\service\impl\CourseSettingsServiceImpl.class
+com\example\lms\mail\EmailSender.class
 com\example\lms\course\dto\request\CourseSettingsRequestDto.class
 com\example\lms\exception\ApiErrorResponse$FieldViolation$FieldViolationBuilder.class
 com\example\lms\student\service\in\StudentService.class
@@ -11,6 +12,7 @@ com\example\lms\course\dto\request\CourseRequestDto$CourseRequestDtoBuilder.clas
 com\example\lms\student\model\Student.class
 com\example\lms\course\dto\response\LessonResponseDto$LessonResponseDtoBuilder.class
 com\example\lms\student\repository\StudentCourseRepository.class
+com\example\lms\config\AsyncMailProperties.class
 com\example\lms\student\dto\request\StudentRequestDto$StudentRequestDtoBuilder.class
 com\example\lms\course\model\Lesson.class
 com\example\lms\course\repository\CourseRepository.class
@@ -30,6 +32,7 @@ com\example\lms\student\controller\EnrollmentController.class
 com\example\lms\config\OpenApiConfig.class
 com\example\lms\student\controller\StudentController.class
 com\example\lms\student\dto\request\StudentRequestDto.class
+com\example\lms\config\MailProperties.class
 com\example\lms\course\model\CourseSettings.class
 com\example\lms\student\dto\request\EnrollmentRequestDto$EnrollmentRequestDtoBuilder.class
 com\example\lms\student\service\in\EnrollmentService.class
@@ -50,6 +53,7 @@ com\example\lms\student\dto\response\StudentResponseDto.class
 com\example\lms\student\model\Student$StudentBuilder.class
 com\example\lms\student\model\StudentCourse.class
 com\example\lms\exception\GlobalExceptionHandler.class
+com\example\lms\mail\CourseNotificationService.class
 com\example\lms\course\dto\response\CourseSettingsResponseDto$CourseSettingsResponseDtoBuilder.class
 com\example\lms\course\model\Course.class
 com\example\lms\course\service\in\CourseSettingsService.class
@@ -57,6 +61,7 @@ com\example\lms\course\dto\request\LessonRequestDto$LessonRequestDtoBuilder.clas
 com\example\lms\course\dto\response\LessonResponseDto.class
 com\example\lms\course\repository\CourseSettingsRepository.class
 com\example\lms\course\controller\LessonController.class
+com\example\lms\config\AsyncConfig.class
 com\example\lms\exception\ApiErrorResponse$ApiErrorResponseBuilder.class
 com\example\lms\course\dto\request\CourseRequestDto.class
 com\example\lms\course\mapper\CourseMapper.class
@@ -64,3 +69,4 @@ com\example\lms\exception\ResourceNotFoundException.class
 com\example\lms\student\repository\StudentRepository.class
 com\example\lms\course\model\Course$CourseBuilder.class
 com\example\lms\course\mapper\LessonMapper.class
+com\example\lms\job\CourseStartReminderJob.class
