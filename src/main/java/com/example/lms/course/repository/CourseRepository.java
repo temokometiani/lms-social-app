@@ -1,7 +1,9 @@
 package com.example.lms.course.repository;
 
 import com.example.lms.course.model.Course;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -27,6 +29,10 @@ public interface CourseRepository extends JpaRepository<Course, UUID> {
 """)
     List<Course> findCoursesStartingBetween(@Param("from") LocalDateTime from,
                                             @Param("to") LocalDateTime to);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select c from Course c where c.id = :id")
+    Course findByIdForUpdate(@Param("id") UUID id);
 
 
 }

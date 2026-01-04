@@ -1,12 +1,14 @@
 package com.example.lms.exception;
+
+import java.math.BigDecimal;
+
 /**
- * Thrown when a student does not have enough coins
- * to purchase/enroll in a course.
- *
+ * Thrown when a student does not have enough coins to enter course
  * Mapped to HTTP 400 BAD REQUEST.
  */
 public class InsufficientCoinsException extends RuntimeException {
-    public InsufficientCoinsException(String message) {
-        super(message);
+
+    public InsufficientCoinsException(BigDecimal balance, BigDecimal required) {
+        super("Insufficient coins. Balance=" + balance + ", required=" + required);
     }
 }

@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -30,46 +31,50 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     @Override
     @Transactional
     public EnrollmentResponseDto enrollAndPay(EnrollmentRequestDto request) {
-        // 1) Lock student row to avoid double-spend
-        Student student = studentRepository.findByIdForUpdate(request.getStudentId());
-        if (student == null) {
-            throw new EntityNotFoundException("Student not found: " + request.getStudentId());
+        UUID studentId = request.getStudentId();
+        UUID courseId = request.getCourseId();
+
+        // 0) Fast duplicate check (no lock yet)
+        if (studentCourseRepository.existsByIdStudentIdAndIdCourseId(studentId, courseId)) {
+            throw new AlreadyEnrolledException("Student already enrolled in course: " + courseId);
         }
 
-        // 2) Load course
-        Course course = courseRepository.findById(request.getCourseId())
-                .orElseThrow(() -> new EntityNotFoundException("Course not found: " + request.getCourseId()));
+        // 1) Lock student row (prevents double spend)
+        Student student = studentRepository.findByIdForUpdate(studentId);
+        if (student == null) {
+            throw new EntityNotFoundException("Student not found: " + studentId);
+        }
 
-        // 3) Prevent duplicate enrollment
-        if (studentCourseRepository.existsByIdStudentIdAndIdCourseId(student.getId(), course.getId())) {
-            throw new AlreadyEnrolledException("Student already enrolled in course: " + course.getId());
+        // 2) Lock course row (prevents lost-update on coinsPaid)
+        Course course = courseRepository.findByIdForUpdate(courseId);
+        if (course == null) {
+            throw new EntityNotFoundException("Course not found: " + courseId);
+        }
+
+        // 3) Re-check duplicate enrollment AFTER locks (handles race better)
+        if (studentCourseRepository.existsByIdStudentIdAndIdCourseId(studentId, courseId)) {
+            throw new AlreadyEnrolledException("Student already enrolled in course: " + courseId);
         }
 
         // 4) Validate funds
-        BigDecimal studentCoins = defaultZero(student.getCoins());
+        BigDecimal balance = defaultZero(student.getCoins());
         BigDecimal price = defaultZero(course.getPrice());
-        if (studentCoins.compareTo(price) < 0) {
-            throw new InsufficientCoinsException(
-                    "Insufficient coins. Balance=" + studentCoins + ", required=" + price
-            );
+
+        if (balance.compareTo(price) < 0) {
+            throw new InsufficientCoinsException(balance, price);
         }
 
-        // 5) Update balances (REQUIRED by your logic)
-        student.setCoins(studentCoins.subtract(price));
+        // 5) Update balances
+        student.setCoins(balance.subtract(price));
+        course.setCoinsPaid(defaultZero(course.getCoinsPaid()).add(price));
 
-        BigDecimal coinsPaid = defaultZero(course.getCoinsPaid());
-        course.setCoinsPaid(coinsPaid.add(price));
-
-        // 6) Persist enrollment row
-        StudentCourseId id = new StudentCourseId(student.getId(), course.getId());
+        // 6) Persist join row
         StudentCourse enrollment = StudentCourse.builder()
-                .id(id)
+                .id(new StudentCourseId(studentId, courseId))
                 .student(student)
                 .course(course)
                 .build();
         studentCourseRepository.save(enrollment);
-
-        // No need to call save(student/course) explicitly; JPA dirty-checking will flush on commit.
 
         return EnrollmentResponseDto.builder()
                 .studentId(student.getId())
@@ -84,4 +89,5 @@ public class EnrollmentServiceImpl implements EnrollmentService {
         return value == null ? BigDecimal.ZERO : value;
     }
 }
+
 
