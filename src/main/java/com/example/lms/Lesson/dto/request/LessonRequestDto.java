@@ -1,4 +1,4 @@
-package com.example.lms.course.dto.request;
+package com.example.lms.Lesson.dto.request;
 
 
 import jakarta.validation.constraints.*;

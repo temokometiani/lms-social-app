@@ -16,7 +16,5 @@ public class CourseSettingsRequestDto {
     private LocalDateTime startDate;
     private LocalDateTime endDate;
     private Boolean isPublic;
-//
-//    @NotNull(message = "Course ID is required")
-//    private UUID courseId;
+
 }

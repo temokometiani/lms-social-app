@@ -1,7 +1,7 @@
 databaseChangeLog:
   - changeSet:
       id: 004-create-lesson
-      author: you
+      author: teimurazkometiani
       changes:
         - createTable:
             tableName: lesson

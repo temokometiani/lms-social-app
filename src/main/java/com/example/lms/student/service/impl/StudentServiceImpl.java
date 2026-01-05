@@ -42,10 +42,7 @@ public class StudentServiceImpl implements StudentService {
 
     @Override
     public List<StudentResponseDto> getAll() {
-        return studentRepository.findAll()
-                .stream()
-                .map(studentMapper::toResponseDto)
-                .toList();
+        return studentMapper.toResponseDtos(studentRepository.findAll());
     }
 
     @Override

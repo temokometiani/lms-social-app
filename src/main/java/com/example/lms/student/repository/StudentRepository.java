@@ -16,9 +16,11 @@ import java.util.UUID;
 @Repository
 public interface StudentRepository extends JpaRepository<Student, UUID> {
     boolean existsByEmail(String email);
-//    List<Student> findByCourses_Id(UUID courseId);//  students enrolled in a specific course
+
     Optional<Student> findByEmail(String email);
+
     List<Student> findByCoinsGreaterThan(BigDecimal coins);// find students with enough coins to enroll
+
     @Query("""
                 select sc.student
                 from StudentCourse sc

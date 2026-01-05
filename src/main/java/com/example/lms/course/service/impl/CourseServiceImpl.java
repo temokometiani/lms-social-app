@@ -39,10 +39,8 @@ public class CourseServiceImpl implements CourseService {
 
     @Override
     public List<CourseResponseDto> getAll() {
-        return courseRepository.findAll()
-                .stream()
-                .map(courseMapper::toResponseDto)
-                .toList();
+        return courseMapper.toResponseDtos(courseRepository.findAll());
+
     }
 
     @Override

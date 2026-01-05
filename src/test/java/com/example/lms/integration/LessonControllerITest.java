@@ -1,7 +1,7 @@
 package com.example.lms.integration;
-import com.example.lms.course.dto.request.LessonRequestDto;
-import com.example.lms.course.dto.response.LessonResponseDto;
-import com.example.lms.course.service.in.LessonService;
+import com.example.lms.Lesson.controller.LessonController;
+import com.example.lms.Lesson.dto.response.LessonResponseDto;
+import com.example.lms.Lesson.service.in.LessonService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,7 +13,6 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.util.List;
 import java.util.UUID;
 
-import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -26,7 +25,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  *  delete lesson
  *  validation failure case
  */
-@WebMvcTest(controllers = com.example.lms.course.controller.LessonController.class)
+@WebMvcTest(controllers = LessonController.class)
 class LessonControllerITest {
 
     @Autowired MockMvc mockMvc;

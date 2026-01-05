@@ -31,7 +31,7 @@ public class CourseSettingsServiceImpl implements CourseSettingsService {
         Course course = courseRepository.findById(courseId)
                 .orElseThrow(() -> new EntityNotFoundException("Course not found: " + courseId));
 
-        CourseSettings settings = courseSettingsRepository.findByCourse_Id(courseId);
+        CourseSettings settings = courseSettingsRepository.findByCourseId(courseId);
         if (settings == null) {
             settings = CourseSettings.builder().build();
             settings.setCourse(course);
@@ -45,7 +45,7 @@ public class CourseSettingsServiceImpl implements CourseSettingsService {
 
     @Override
     public CourseSettingsResponseDto getByCourseId(UUID courseId) {
-        CourseSettings settings = courseSettingsRepository.findByCourse_Id(courseId);
+        CourseSettings settings = courseSettingsRepository.findByCourseId(courseId);
         if (settings == null) {
             throw new EntityNotFoundException("Course settings not found for course: " + courseId);
         }

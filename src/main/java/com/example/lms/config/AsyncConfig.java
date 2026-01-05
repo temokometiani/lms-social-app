@@ -14,15 +14,14 @@ import java.util.concurrent.Executor;
 @RequiredArgsConstructor
 @EnableConfigurationProperties(AsyncMailProperties.class)
 public class AsyncConfig {
-    public static final String MAIL_EXECUTOR = "mailExecutor";
 
     private final AsyncMailProperties props;
     /**
      * Dedicated executor for sending emails.
      * Each email will run on a thread from this pool.
      */
-    @Bean(name = MAIL_EXECUTOR)
-    public Executor mailExecutor(AsyncMailProperties props) {
+    @Bean
+    public Executor mailExecutor() {
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
         executor.setCorePoolSize(props.getCorePoolSize());
         executor.setMaxPoolSize(props.getMaxPoolSize());

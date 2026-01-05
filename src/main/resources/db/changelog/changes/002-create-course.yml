@@ -1,7 +1,7 @@
 databaseChangeLog:
   - changeSet:
       id: 002-create-course
-      author: you
+      author: teimurazkometiani
       changes:
         - createTable:
             tableName: course

@@ -1,13 +1,13 @@
 package com.example.lms.unit;
 
-import com.example.lms.course.dto.request.LessonRequestDto;
-import com.example.lms.course.dto.response.LessonResponseDto;
-import com.example.lms.course.mapper.LessonMapper;
+import com.example.lms.Lesson.dto.request.LessonRequestDto;
+import com.example.lms.Lesson.dto.response.LessonResponseDto;
+import com.example.lms.Lesson.mapper.LessonMapper;
 import com.example.lms.course.model.Course;
-import com.example.lms.course.model.Lesson;
+import com.example.lms.Lesson.model.Lesson;
 import com.example.lms.course.repository.CourseRepository;
-import com.example.lms.course.repository.LessonRepository;
-import com.example.lms.course.service.impl.LessonServiceImpl;
+import com.example.lms.Lesson.repository.LessonRepository;
+import com.example.lms.Lesson.service.impl.LessonServiceImpl;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

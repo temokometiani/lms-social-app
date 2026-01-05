@@ -21,12 +21,13 @@ public interface CourseRepository extends JpaRepository<Course, UUID> {
                 where sc.student.id = :studentId
             """)
     List<Course> findCoursesByStudentId(UUID studentId);
+
     @Query("""
-    select c
-    from Course c
-    join fetch c.settings s
-    where s.startDate >= :from and s.startDate < :to
-""")
+                select c
+                from Course c
+                join fetch c.settings s
+                where s.startDate >= :from and s.startDate < :to
+            """)
     List<Course> findCoursesStartingBetween(@Param("from") LocalDateTime from,
                                             @Param("to") LocalDateTime to);
 

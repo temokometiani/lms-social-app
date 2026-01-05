@@ -8,8 +8,12 @@ import java.util.UUID;
 
 public interface CourseService {
     CourseResponseDto create(CourseRequestDto request);
+
     CourseResponseDto getById(UUID id);
+
     List<CourseResponseDto> getAll();
+
     CourseResponseDto update(UUID id, CourseRequestDto request);
+
     void delete(UUID id);
 }

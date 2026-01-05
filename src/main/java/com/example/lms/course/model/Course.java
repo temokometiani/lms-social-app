@@ -1,5 +1,6 @@
 package com.example.lms.course.model;
 
+import com.example.lms.Lesson.model.Lesson;
 import com.example.lms.student.model.Student;
 import jakarta.persistence.*;
 import lombok.*;

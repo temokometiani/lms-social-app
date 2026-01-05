@@ -8,8 +8,12 @@ import java.util.UUID;
 
 public interface StudentService {
     StudentResponseDto create(StudentRequestDto request);
+
     StudentResponseDto getById(UUID id);
+
     List<StudentResponseDto> getAll();
+
     StudentResponseDto update(UUID id, StudentRequestDto request);
+
     void delete(UUID id);
 }

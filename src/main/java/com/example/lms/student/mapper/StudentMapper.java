@@ -6,6 +6,7 @@ import com.example.lms.student.model.Student;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Component
 public class StudentMapper {
@@ -30,4 +31,12 @@ public class StudentMapper {
                 .coins(entity.getCoins())
                 .build();
     }
+
+
+    public List<StudentResponseDto> toResponseDtos(List<Student> entities) {
+        return entities.stream()
+                .map(this::toResponseDto)
+                .toList();
+    }
+
 }

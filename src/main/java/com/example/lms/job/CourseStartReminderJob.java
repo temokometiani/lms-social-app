@@ -55,11 +55,6 @@ public class CourseStartReminderJob {
             // send to all enrolled students
             courseNotificationService.notifyEnrolledStudents(c);
         }
-//        //async pool test
-//        emailSender.sendAsync(
-//                "test@example.com",
-//                "Test email",
-//                "Hello from async mail pool"
-//        );
+
     }
 }

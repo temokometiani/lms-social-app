@@ -1,9 +1,9 @@
-package com.example.lms.course.mapper;
+package com.example.lms.Lesson.mapper;
 
 
-import com.example.lms.course.dto.request.LessonRequestDto;
-import com.example.lms.course.dto.response.LessonResponseDto;
-import com.example.lms.course.model.Lesson;
+import com.example.lms.Lesson.dto.request.LessonRequestDto;
+import com.example.lms.Lesson.dto.response.LessonResponseDto;
+import com.example.lms.Lesson.model.Lesson;
 import org.springframework.stereotype.Component;
 
 @Component

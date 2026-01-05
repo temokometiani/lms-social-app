@@ -11,7 +11,7 @@ import java.util.List;
  */
 @Data
 @Builder
-public class ApiErrorResponse {
+public class  ApiErrorResponse {
     // Time when the error occurred
     private OffsetDateTime timestamp;
 

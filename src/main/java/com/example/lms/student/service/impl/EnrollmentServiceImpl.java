@@ -34,29 +34,29 @@ public class EnrollmentServiceImpl implements EnrollmentService {
         UUID studentId = request.getStudentId();
         UUID courseId = request.getCourseId();
 
-        // 0) Fast duplicate check (no lock yet)
+        //  Fast duplicate check (no lock yet)
         if (studentCourseRepository.existsByIdStudentIdAndIdCourseId(studentId, courseId)) {
             throw new AlreadyEnrolledException("Student already enrolled in course: " + courseId);
         }
 
-        // 1) Lock student row (prevents double spend)
+        //  Lock student row (prevents double spend)
         Student student = studentRepository.findByIdForUpdate(studentId);
         if (student == null) {
             throw new EntityNotFoundException("Student not found: " + studentId);
         }
 
-        // 2) Lock course row (prevents lost-update on coinsPaid)
+        //  Lock course row (prevents lost-update on coinsPaid)
         Course course = courseRepository.findByIdForUpdate(courseId);
         if (course == null) {
             throw new EntityNotFoundException("Course not found: " + courseId);
         }
 
-        // 3) Re-check duplicate enrollment AFTER locks (handles race better)
+        //  Re-check duplicate enrollment AFTER locks (handles race better)
         if (studentCourseRepository.existsByIdStudentIdAndIdCourseId(studentId, courseId)) {
             throw new AlreadyEnrolledException("Student already enrolled in course: " + courseId);
         }
 
-        // 4) Validate funds
+        //  Validate funds
         BigDecimal balance = defaultZero(student.getCoins());
         BigDecimal price = defaultZero(course.getPrice());
 
@@ -64,11 +64,11 @@ public class EnrollmentServiceImpl implements EnrollmentService {
             throw new InsufficientCoinsException(balance, price);
         }
 
-        // 5) Update balances
+        //  Update balances
         student.setCoins(balance.subtract(price));
         course.setCoinsPaid(defaultZero(course.getCoinsPaid()).add(price));
 
-        // 6) Persist join row
+        //  Persist join row
         StudentCourse enrollment = StudentCourse.builder()
                 .id(new StudentCourseId(studentId, courseId))
                 .student(student)

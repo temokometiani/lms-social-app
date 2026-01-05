@@ -6,6 +6,8 @@ import com.example.lms.course.dto.response.CourseResponseDto;
 import com.example.lms.course.model.Course;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
+
 @Component
 public class CourseMapper {
 
@@ -26,5 +28,10 @@ public class CourseMapper {
                 .price(entity.getPrice())
                 .coinsPaid(entity.getCoinsPaid())
                 .build();
+    }
+    public List<CourseResponseDto> toResponseDtos(List<Course> entities) {
+        return entities.stream()
+                .map(this::toResponseDto)
+                .toList();
     }
 }

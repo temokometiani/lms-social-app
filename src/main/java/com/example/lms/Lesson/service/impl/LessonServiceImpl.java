@@ -1,13 +1,13 @@
-package com.example.lms.course.service.impl;
+package com.example.lms.Lesson.service.impl;
 
-import com.example.lms.course.dto.request.LessonRequestDto;
-import com.example.lms.course.dto.response.LessonResponseDto;
-import com.example.lms.course.mapper.LessonMapper;
+import com.example.lms.Lesson.dto.request.LessonRequestDto;
+import com.example.lms.Lesson.dto.response.LessonResponseDto;
+import com.example.lms.Lesson.mapper.LessonMapper;
 import com.example.lms.course.model.Course;
-import com.example.lms.course.model.Lesson;
+import com.example.lms.Lesson.model.Lesson;
 import com.example.lms.course.repository.CourseRepository;
-import com.example.lms.course.repository.LessonRepository;
-import com.example.lms.course.service.in.LessonService;
+import com.example.lms.Lesson.repository.LessonRepository;
+import com.example.lms.Lesson.service.in.LessonService;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -48,7 +48,7 @@ public class LessonServiceImpl implements LessonService {
 
     @Override
     public List<LessonResponseDto> getByCourseId(UUID courseId) {
-        return lessonRepository.findByCourse_Id(courseId)
+        return lessonRepository.findByCourseId(courseId)
                 .stream()
                 .map(lessonMapper::toResponseDto)
                 .toList();
