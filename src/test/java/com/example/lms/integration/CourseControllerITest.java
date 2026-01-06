@@ -2,7 +2,7 @@ package com.example.lms.integration;
 
 import com.example.lms.course.dto.request.CourseRequestDto;
 import com.example.lms.course.dto.response.CourseResponseDto;
-import com.example.lms.course.service.in.CourseService;
+import com.example.lms.course.service.CourseService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

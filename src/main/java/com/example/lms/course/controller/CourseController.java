@@ -2,7 +2,7 @@ package com.example.lms.course.controller;
 
 import com.example.lms.course.dto.request.CourseRequestDto;
 import com.example.lms.course.dto.response.CourseResponseDto;
-import com.example.lms.course.service.in.CourseService;
+import com.example.lms.course.service.CourseService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;

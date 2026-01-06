@@ -5,7 +5,7 @@ import com.example.lms.student.dto.response.StudentResponseDto;
 import com.example.lms.student.mapper.StudentMapper;
 import com.example.lms.student.model.Student;
 import com.example.lms.student.repository.StudentRepository;
-import com.example.lms.student.service.in.StudentService;
+import com.example.lms.student.service.StudentService;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

@@ -2,7 +2,7 @@ package com.example.lms.student.controller;
 
 import com.example.lms.student.dto.request.EnrollmentRequestDto;
 import com.example.lms.student.dto.response.EnrollmentResponseDto;
-import com.example.lms.student.service.in.EnrollmentService;
+import com.example.lms.student.service.EnrollmentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;

@@ -3,7 +3,7 @@ package com.example.lms.course.controller;
 
 import com.example.lms.course.dto.request.CourseSettingsRequestDto;
 import com.example.lms.course.dto.response.CourseSettingsResponseDto;
-import com.example.lms.course.service.in.CourseSettingsService;
+import com.example.lms.course.service.CourseSettingsService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;

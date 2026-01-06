@@ -7,7 +7,7 @@ import com.example.lms.course.model.Course;
 import com.example.lms.Lesson.model.Lesson;
 import com.example.lms.course.repository.CourseRepository;
 import com.example.lms.Lesson.repository.LessonRepository;
-import com.example.lms.Lesson.service.in.LessonService;
+import com.example.lms.Lesson.service.LessonService;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

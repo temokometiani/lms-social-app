@@ -1,4 +1,4 @@
-package com.example.lms.student.service.in;
+package com.example.lms.student.service;
 
 import com.example.lms.student.dto.request.StudentRequestDto;
 import com.example.lms.student.dto.response.StudentResponseDto;
