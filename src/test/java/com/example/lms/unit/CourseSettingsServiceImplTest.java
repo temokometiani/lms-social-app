@@ -11,6 +11,7 @@ import com.example.lms.course.service.impl.CourseSettingsServiceImpl;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mapstruct.factory.Mappers;
 
 import java.time.LocalDateTime;
 import java.util.Optional;
@@ -18,6 +19,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;
+import org.mapstruct.factory.Mappers;
 
 /**
  * Unit tests for CourseSettingsServiceImpl.
@@ -35,17 +37,21 @@ class CourseSettingsServiceImplTest {
     // real mapper is fine (no dependencies)
     private CourseSettingsMapper mapper;
 
+
     // class under test
     private CourseSettingsServiceImpl service;
 
+
     @BeforeEach
-    void setUp() {
+    void setup() {
         courseRepository = mock(CourseRepository.class);
         settingsRepository = mock(CourseSettingsRepository.class);
-        mapper = new CourseSettingsMapper();
+
+        mapper = Mappers.getMapper(CourseSettingsMapper.class); // ✅
 
         service = new CourseSettingsServiceImpl(courseRepository, settingsRepository, mapper);
     }
+
 
     /**
      * Upsert when settings do NOT exist:
@@ -59,7 +65,7 @@ class CourseSettingsServiceImplTest {
 
         Course course = Course.builder().id(courseId).build();
         when(courseRepository.findById(courseId)).thenReturn(Optional.of(course));
-        when(settingsRepository.findByCourse_Id(courseId)).thenReturn(null);
+        when(settingsRepository.findByCourseId(courseId)).thenReturn(null);
 
         CourseSettingsRequestDto req = CourseSettingsRequestDto.builder()
                 .isPublic(true)
@@ -90,7 +96,7 @@ class CourseSettingsServiceImplTest {
     @Test
     void getByCourseId_whenMissing_throwsNotFound() {
         UUID courseId = UUID.randomUUID();
-        when(settingsRepository.findByCourse_Id(courseId)).thenReturn(null);
+        when(settingsRepository.findByCourseId(courseId)).thenReturn(null);
 
         assertThatThrownBy(() -> service.getByCourseId(courseId))
                 .isInstanceOf(EntityNotFoundException.class)

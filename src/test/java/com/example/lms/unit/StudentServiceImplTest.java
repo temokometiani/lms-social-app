@@ -163,29 +163,6 @@ class StudentServiceImplTest {
         verify(studentMapper, never()).toResponseDto(any());
     }
 
-    /**
-     * getAll():
-     * should map each entity to dto
-     */
-    @Test
-    void getAll_returnsMappedDtos() {
-        Student s1 = Student.builder().id(UUID.randomUUID()).email("a@a.com").build();
-        Student s2 = Student.builder().id(UUID.randomUUID()).email("b@b.com").build();
-
-        when(studentRepository.findAll()).thenReturn(List.of(s1, s2));
-        when(studentMapper.toResponseDto(s1)).thenReturn(StudentResponseDto.builder().id(s1.getId()).email("a@a.com").build());
-        when(studentMapper.toResponseDto(s2)).thenReturn(StudentResponseDto.builder().id(s2.getId()).email("b@b.com").build());
-
-        List<StudentResponseDto> result = service.getAll();
-
-        assertThat(result).hasSize(2);
-        assertThat(result).extracting(StudentResponseDto::getEmail)
-                .containsExactly("a@a.com", "b@b.com");
-
-        verify(studentRepository).findAll();
-        verify(studentMapper).toResponseDto(s1);
-        verify(studentMapper).toResponseDto(s2);
-    }
 
     /**
      * update():

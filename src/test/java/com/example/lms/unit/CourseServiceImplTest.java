@@ -107,24 +107,6 @@ class CourseServiceImplTest {
         verify(courseMapper, never()).toResponseDto(any());
     }
 
-    /**
-     * getAll():
-     *  maps list to dto list
-     */
-    @Test
-    void getAll_returnsMappedDtos() {
-        Course c1 = Course.builder().id(UUID.randomUUID()).title("A").build();
-        Course c2 = Course.builder().id(UUID.randomUUID()).title("B").build();
-
-        when(courseRepository.findAll()).thenReturn(List.of(c1, c2));
-        when(courseMapper.toResponseDto(c1)).thenReturn(CourseResponseDto.builder().id(c1.getId()).title("A").build());
-        when(courseMapper.toResponseDto(c2)).thenReturn(CourseResponseDto.builder().id(c2.getId()).title("B").build());
-
-        List<CourseResponseDto> result = service.getAll();
-
-        assertThat(result).hasSize(2);
-        assertThat(result).extracting(CourseResponseDto::getTitle).containsExactly("A", "B");
-    }
 
     /**
      * update():

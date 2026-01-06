@@ -157,7 +157,7 @@ class LessonServiceImplTest {
         Lesson l1 = Lesson.builder().id(UUID.randomUUID()).build();
         Lesson l2 = Lesson.builder().id(UUID.randomUUID()).build();
 
-        when(lessonRepository.findByCourse_Id(courseId)).thenReturn(List.of(l1, l2));
+        when(lessonRepository.findByCourseId(courseId)).thenReturn(List.of(l1, l2));
         when(lessonMapper.toResponseDto(l1)).thenReturn(LessonResponseDto.builder().id(l1.getId()).title("A").build());
         when(lessonMapper.toResponseDto(l2)).thenReturn(LessonResponseDto.builder().id(l2.getId()).title("B").build());
 

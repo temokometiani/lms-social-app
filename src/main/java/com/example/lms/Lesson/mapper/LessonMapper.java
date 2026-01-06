@@ -4,23 +4,20 @@ package com.example.lms.Lesson.mapper;
 import com.example.lms.Lesson.dto.request.LessonRequestDto;
 import com.example.lms.Lesson.dto.response.LessonResponseDto;
 import com.example.lms.Lesson.model.Lesson;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
+import org.mapstruct.ReportingPolicy;
 import org.springframework.stereotype.Component;
 
-@Component
-public class LessonMapper {
+@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
+public interface LessonMapper {
 
-    public LessonResponseDto toResponseDto(Lesson entity) {
-        return LessonResponseDto.builder()
-                .id(entity.getId())
-                .title(entity.getTitle())
-                .duration(entity.getDuration())
-                .courseId(entity.getCourse() != null ? entity.getCourse().getId() : null)
-                .build();
-    }
+    @Mapping(target = "courseId", source = "course.id")
+    LessonResponseDto toResponseDto(Lesson entity);
 
-    public void applyToEntity(Lesson entity, LessonRequestDto dto) {
-        entity.setTitle(dto.getTitle());
-        entity.setDuration(dto.getDuration());
-        // course is set in service
-    }
+    // same as your applyToEntity()
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "course", ignore = true) // course is set in service
+    void applyToEntity(@MappingTarget Lesson entity, LessonRequestDto dto);
 }
