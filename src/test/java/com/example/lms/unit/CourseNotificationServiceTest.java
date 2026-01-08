@@ -6,6 +6,7 @@ import com.example.lms.mail.CourseNotificationService;
 import com.example.lms.mail.EmailSender;
 import com.example.lms.student.model.Student;
 import com.example.lms.student.repository.StudentRepository;
+import com.example.lms.student.service.StudentService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -23,15 +24,15 @@ import static org.mockito.Mockito.*;
  */
 class CourseNotificationServiceTest {
 
-    private StudentRepository studentRepository; // mock
+    private StudentService studentService;// mock
     private EmailSender emailSender;             // mock
     private CourseNotificationService service;   // class under test
 
     @BeforeEach
     void setUp() {
-        studentRepository = mock(StudentRepository.class);
+        studentService = mock(StudentService.class);
         emailSender = mock(EmailSender.class);
-        service = new CourseNotificationService(studentRepository, emailSender);
+        service = new CourseNotificationService(studentService, emailSender);
     }
 
     /**
@@ -58,7 +59,7 @@ class CourseNotificationServiceTest {
         Student s4 = Student.builder().email("  ").build(); // blank -> ignore
         Student s5 = Student.builder().email(null).build();  // null -> ignore
 
-        when(studentRepository.findStudentsByCourseId(courseId))
+        when(studentService.getEnrolledStudents(courseId))
                 .thenReturn(List.of(s1, s2, s3, s4, s5));
 
         service.notifyEnrolledStudents(course);
@@ -85,7 +86,7 @@ class CourseNotificationServiceTest {
                 .title("Empty course")
                 .build();
 
-        when(studentRepository.findStudentsByCourseId(courseId)).thenReturn(List.of());
+        when(studentService.getEnrolledStudents(courseId)).thenReturn(List.of());
 
         service.notifyEnrolledStudents(course);
 

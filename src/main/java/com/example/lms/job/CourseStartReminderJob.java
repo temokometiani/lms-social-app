@@ -1,6 +1,7 @@
 package com.example.lms.job;
 import com.example.lms.course.model.Course;
 import com.example.lms.course.repository.CourseRepository;
+import com.example.lms.course.service.CourseService;
 import com.example.lms.mail.CourseNotificationService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -24,7 +25,7 @@ import java.util.List;
 @Component
 @RequiredArgsConstructor
 public class CourseStartReminderJob {
-    private final CourseRepository courseRepository;
+    private final CourseService courseService;
     private final CourseNotificationService courseNotificationService;
 
 
@@ -34,14 +35,10 @@ public class CourseStartReminderJob {
 
 
     public void collectCoursesStartingTomorrow() {
-        LocalDate tomorrow = LocalDate.now().plusDays(1);
+        List<Course> courses = courseService.getUpcomingCourses();
 
-        LocalDateTime from = tomorrow.atStartOfDay();
-        LocalDateTime to = tomorrow.plusDays(1).atStartOfDay();
 
-        List<Course> courses = courseRepository.findCoursesStartingBetween(from, to);
-
-        log.info("Found {} course(s) starting tomorrow between {} and {}", courses.size(), from, to);
+        log.info("Found {} course(s) starting tomorrow ", courses.size());
 
         //  log the results
         for (Course c : courses) {

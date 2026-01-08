@@ -1,5 +1,9 @@
-package com.example.lms.exception;
+package com.example.lms.exception.handler;
 
+import com.example.lms.exception.AlreadyEnrolledException;
+import com.example.lms.exception.ApiErrorResponse;
+import com.example.lms.exception.ConflictException;
+import com.example.lms.exception.InsufficientCoinsException;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;

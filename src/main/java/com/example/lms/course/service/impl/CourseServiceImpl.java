@@ -11,6 +11,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -21,6 +23,16 @@ public class CourseServiceImpl implements CourseService {
 
     private final CourseRepository courseRepository;
     private final CourseMapper courseMapper;
+
+    @Override
+    public List<Course> getUpcomingCourses() {
+        LocalDate tomorrow = LocalDate.now().plusDays(1);
+
+        LocalDateTime from = tomorrow.atStartOfDay();
+        LocalDateTime to = tomorrow.plusDays(1).atStartOfDay();
+
+        return courseRepository.findCoursesStartingBetween(from, to);
+    }
 
     @Override
     @Transactional
@@ -54,6 +66,11 @@ public class CourseServiceImpl implements CourseService {
         Course saved = courseRepository.save(entity);
 
         return courseMapper.toDto(saved);
+    }
+
+    @Override
+    public List<Course> findCoursesStartingBetween(LocalDateTime from, LocalDateTime to) {
+        return courseRepository.findCoursesStartingBetween(from, to);
     }
 
     @Override

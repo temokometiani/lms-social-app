@@ -66,6 +66,11 @@ public class StudentServiceImpl implements StudentService {
     }
 
     @Override
+    public List<Student> getEnrolledStudents(UUID courseId) {
+        return studentRepository.findStudentsByCourseId(courseId);
+    }
+
+    @Override
     @Transactional
     public void delete(UUID id) {
         if (!studentRepository.existsById(id)) {

@@ -2,15 +2,14 @@ package com.example.lms.mail;
 
 import com.example.lms.course.model.Course;
 import com.example.lms.student.model.Student;
-import com.example.lms.student.repository.StudentRepository;
+import com.example.lms.student.service.StudentService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.time.format.DateTimeFormatter;
-import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Set;
+import java.util.Objects;
 import java.util.UUID;
 
 /**
@@ -22,38 +21,40 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class CourseNotificationService {
 
-    private static final DateTimeFormatter DT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+    private static final DateTimeFormatter DATE_TIME_FORMATTER =
+            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
-    private final StudentRepository studentRepository;
+    private static final String SUBJECT_PREFIX =
+            "Reminder: course starts tomorrow - ";
+
+    private static final String DEFAULT_START_TEXT = "tomorrow";
+
+    private final StudentService studentService;
     private final EmailSender emailSender;
 
-    /**
-     * Sends reminder emails to all students enrolled in the given course.
-     * Each email send runs asynchronously on the custom mail thread pool.
-     */
+
+    // Sends reminder emails to all students enrolled in the given course.
+
     public void notifyEnrolledStudents(Course course) {
         UUID courseId = course.getId();
 
-        List<Student> students = studentRepository.findStudentsByCourseId(courseId);
+        List<Student> students = studentService.getEnrolledStudents(courseId);
 
-        Set<String> uniqueEmails = new LinkedHashSet<>();
-        for (Student s : students) {
-            if (s.getEmail() != null && !s.getEmail().isBlank()) {
-                uniqueEmails.add(s.getEmail());
-            }
-        }
-
-        if (uniqueEmails.isEmpty()) {
-            log.info("No enrolled students to notify for courseId={} title='{}'", courseId, course.getTitle());
+        if (students.isEmpty()) {
+            log.info(
+                    "No enrolled students to notify for courseId={} title='{}'",
+                    courseId,
+                    course.getTitle()
+            );
             return;
         }
 
-        String subject = "Reminder: course starts tomorrow - " + course.getTitle();
+        String subject = SUBJECT_PREFIX + course.getTitle();
 
-
-        String start = (course.getSettings() != null && course.getSettings().getStartDate() != null)
-                ? course.getSettings().getStartDate().format(DT)
-                : "tomorrow";
+        String start = Objects.nonNull(course.getSettings())
+                && Objects.nonNull(course.getSettings().getStartDate())
+                ? course.getSettings().getStartDate().format(DATE_TIME_FORMATTER)
+                : DEFAULT_START_TEXT;
 
         String body = """
                 Hello!
@@ -66,11 +67,15 @@ public class CourseNotificationService {
                 See you soon!
                 """.formatted(course.getTitle(), start);
 
-        for (String email : uniqueEmails) {
-            emailSender.sendAsync(email, subject, body);
-        }
+        students.forEach(student ->
+                emailSender.sendAsync(student.getEmail(), subject, body)
+        );
 
-        log.info("Triggered {} reminder email(s) for courseId={} title='{}'",
-                uniqueEmails.size(), courseId, course.getTitle());
+        log.info(
+                "Triggered {} reminder email(s) for courseId={} title='{}'",
+                students.size(),
+                courseId,
+                course.getTitle()
+        );
     }
 }
