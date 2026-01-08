@@ -1,4 +1,5 @@
 package com.example.lms.student.service.impl;
+
 import com.example.lms.course.model.Course;
 import com.example.lms.course.repository.CourseRepository;
 import com.example.lms.exception.AlreadyEnrolledException;
@@ -11,6 +12,7 @@ import com.example.lms.student.model.StudentCourse;
 import com.example.lms.student.repository.StudentCourseRepository;
 import com.example.lms.student.repository.StudentRepository;
 import com.example.lms.student.service.EnrollmentService;
+import com.example.lms.student.validator.EnrollmentValidator;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -27,6 +29,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     private final StudentRepository studentRepository;
     private final CourseRepository courseRepository;
     private final StudentCourseRepository studentCourseRepository;
+    private final EnrollmentValidator enrollmentValidator;
 
     @Override
     @Transactional
@@ -35,45 +38,36 @@ public class EnrollmentServiceImpl implements EnrollmentService {
         UUID courseId = request.getCourseId();
 
         //  Fast duplicate check (no lock yet)
-        if (studentCourseRepository.existsByIdStudentIdAndIdCourseId(studentId, courseId)) {
-            throw new AlreadyEnrolledException("Student already enrolled in course: " + courseId);
-        }
+        enrollmentValidator.validateNotAlreadyEnrolled(studentId, courseId);
 
-        //  Lock student row (prevents double spend)
+
+        //  Lock  rows
         Student student = studentRepository.findByIdForUpdate(studentId);
-        if (student == null) {
-            throw new EntityNotFoundException("Student not found: " + studentId);
-        }
+        enrollmentValidator.validateStudentExists(student, studentId);
 
-        //  Lock course row (prevents lost-update on coinsPaid)
         Course course = courseRepository.findByIdForUpdate(courseId);
-        if (course == null) {
-            throw new EntityNotFoundException("Course not found: " + courseId);
-        }
+        enrollmentValidator.validateCourseExists(course, courseId);
 
-        //  Re-check duplicate enrollment AFTER locks (handles race better)
-        if (studentCourseRepository.existsByIdStudentIdAndIdCourseId(studentId, courseId)) {
-            throw new AlreadyEnrolledException("Student already enrolled in course: " + courseId);
-        }
+        // re-check after locks (race-condition safe)
+        enrollmentValidator.validateNotAlreadyEnrolled(studentId, courseId);
 
-        //  Validate funds
-        BigDecimal balance = defaultZero(student.getCoins());
+
+        // validate business rule
+        enrollmentValidator.validateEnoughCoins(student, course);
+
+
+        // update balances
         BigDecimal price = defaultZero(course.getPrice());
-
-        if (balance.compareTo(price) < 0) {
-            throw new InsufficientCoinsException(balance, price);
-        }
-
-        //  Update balances
-        student.setCoins(balance.subtract(price));
+        student.setCoins(defaultZero(student.getCoins()).subtract(price));
         course.setCoinsPaid(defaultZero(course.getCoinsPaid()).add(price));
 
-        //  Persist join row
+        // persist join row
         StudentCourse enrollment = StudentCourse.builder()
                 .id(new StudentCourseId(studentId, courseId))
                 .student(student)
                 .course(course)
                 .build();
+
         studentCourseRepository.save(enrollment);
 
         return EnrollmentResponseDto.builder()
