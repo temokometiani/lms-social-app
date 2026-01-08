@@ -9,6 +9,6 @@ import java.util.UUID;
 @Repository
 public interface CourseSettingsRepository extends JpaRepository<CourseSettings, UUID> {
 
-    CourseSettings findByCourseId(UUID courseId);    // Get settings for a specific course
+    CourseSettings findByCourseId(UUID courseId);
 
 }

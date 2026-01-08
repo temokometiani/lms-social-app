@@ -10,6 +10,6 @@ import java.util.UUID;
 
 @Repository
 public interface LessonRepository extends JpaRepository<Lesson, UUID> {
-    List<Lesson> findByCourseId(UUID courseId);    // Get lessons by course
+    List<Lesson> findAllByCourseId(UUID courseId);
 
 }

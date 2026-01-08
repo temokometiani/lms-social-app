@@ -36,7 +36,6 @@ public class CourseNotificationService {
 
         List<Student> students = studentRepository.findStudentsByCourseId(courseId);
 
-        // Avoid duplicates
         Set<String> uniqueEmails = new LinkedHashSet<>();
         for (Student s : students) {
             if (s.getEmail() != null && !s.getEmail().isBlank()) {

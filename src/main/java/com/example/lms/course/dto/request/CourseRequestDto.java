@@ -4,6 +4,7 @@ import jakarta.validation.constraints.*;
 import lombok.*;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 @Data
 @NoArgsConstructor
@@ -25,4 +26,10 @@ public class CourseRequestDto {
     @NotNull(message = "Coins paid is required")
     @DecimalMin(value = "0.0", message = "Coins paid must be non-negative")
     private BigDecimal coinsPaid;
+
+    private LocalDateTime startDate;
+
+    private LocalDateTime endDate;
+
+    private Boolean isPublic;
 }

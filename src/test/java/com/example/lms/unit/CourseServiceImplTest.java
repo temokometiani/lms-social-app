@@ -59,7 +59,7 @@ class CourseServiceImplTest {
 
         when(courseMapper.toEntity(req)).thenReturn(entity);
         when(courseRepository.save(entity)).thenReturn(saved);
-        when(courseMapper.toResponseDto(saved)).thenReturn(dto);
+        when(courseMapper.toDto(saved)).thenReturn(dto);
 
         CourseResponseDto result = service.create(req);
 
@@ -68,7 +68,7 @@ class CourseServiceImplTest {
 
         verify(courseRepository).save(entity);
         verify(courseMapper).toEntity(req);
-        verify(courseMapper).toResponseDto(saved);
+        verify(courseMapper).toDto(saved);
     }
 
     /**
@@ -82,13 +82,13 @@ class CourseServiceImplTest {
         CourseResponseDto dto = CourseResponseDto.builder().id(id).title("DPT").build();
 
         when(courseRepository.findById(id)).thenReturn(Optional.of(entity));
-        when(courseMapper.toResponseDto(entity)).thenReturn(dto);
+        when(courseMapper.toDto(entity)).thenReturn(dto);
 
         CourseResponseDto result = service.getById(id);
 
         assertThat(result.getTitle()).isEqualTo("DPT");
         verify(courseRepository).findById(id);
-        verify(courseMapper).toResponseDto(entity);
+        verify(courseMapper).toDto(entity);
     }
 
     /**
@@ -104,7 +104,7 @@ class CourseServiceImplTest {
                 .isInstanceOf(EntityNotFoundException.class)
                 .hasMessageContaining("Course not found");
 
-        verify(courseMapper, never()).toResponseDto(any());
+        verify(courseMapper, never()).toDto(any());
     }
 
 
@@ -141,7 +141,7 @@ class CourseServiceImplTest {
                 .coinsPaid(new BigDecimal("20.00"))
                 .build();
 
-        when(courseMapper.toResponseDto(existing)).thenReturn(dto);
+        when(courseMapper.toDto(existing)).thenReturn(dto);
 
         CourseResponseDto result = service.update(id, req);
 
@@ -169,7 +169,7 @@ class CourseServiceImplTest {
                 .isInstanceOf(EntityNotFoundException.class)
                 .hasMessageContaining("Course not found");
 
-        verify(courseMapper, never()).toResponseDto(any());
+        verify(courseMapper, never()).toDto(any());
     }
 
     /**

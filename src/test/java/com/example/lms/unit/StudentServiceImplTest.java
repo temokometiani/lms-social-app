@@ -82,7 +82,7 @@ class StudentServiceImplTest {
         when(studentRepository.existsByEmail("t@example.com")).thenReturn(false);
         when(studentMapper.toEntity(req)).thenReturn(entity);
         when(studentRepository.save(entity)).thenReturn(saved);
-        when(studentMapper.toResponseDto(saved)).thenReturn(dto);
+        when(studentMapper.toDto(saved)).thenReturn(dto);
 
         StudentResponseDto result = service.create(req);
 
@@ -92,7 +92,7 @@ class StudentServiceImplTest {
         verify(studentRepository).existsByEmail("t@example.com");
         verify(studentRepository).save(entity);
         verify(studentMapper).toEntity(req);
-        verify(studentMapper).toResponseDto(saved);
+        verify(studentMapper).toDto(saved);
     }
 
     /**
@@ -136,7 +136,7 @@ class StudentServiceImplTest {
                 .build();
 
         when(studentRepository.findById(id)).thenReturn(Optional.of(entity));
-        when(studentMapper.toResponseDto(entity)).thenReturn(dto);
+        when(studentMapper.toDto(entity)).thenReturn(dto);
 
         StudentResponseDto result = service.getById(id);
 
@@ -144,7 +144,7 @@ class StudentServiceImplTest {
         assertThat(result.getEmail()).isEqualTo("a@a.com");
 
         verify(studentRepository).findById(id);
-        verify(studentMapper).toResponseDto(entity);
+        verify(studentMapper).toDto(entity);
     }
 
     /**
@@ -160,7 +160,7 @@ class StudentServiceImplTest {
                 .isInstanceOf(EntityNotFoundException.class)
                 .hasMessageContaining("Student not found");
 
-        verify(studentMapper, never()).toResponseDto(any());
+        verify(studentMapper, never()).toDto(any());
     }
 
 
@@ -202,7 +202,7 @@ class StudentServiceImplTest {
                 .coins(new BigDecimal("99.00"))
                 .build();
 
-        when(studentMapper.toResponseDto(existing)).thenReturn(dto);
+        when(studentMapper.toDto(existing)).thenReturn(dto);
 
         StudentResponseDto result = service.update(id, req);
 
@@ -218,7 +218,7 @@ class StudentServiceImplTest {
         //  because email unchanged, service must NOT check existsByEmail(newEmail)
         verify(studentRepository).findById(id);
         verify(studentRepository, never()).existsByEmail(anyString());
-        verify(studentMapper).toResponseDto(existing);
+        verify(studentMapper).toDto(existing);
     }
 
     /**
@@ -249,7 +249,7 @@ class StudentServiceImplTest {
 
         verify(studentRepository).findById(id);
         verify(studentRepository).existsByEmail("new@example.com");
-        verify(studentMapper, never()).toResponseDto(any());
+        verify(studentMapper, never()).toDto(any());
     }
 
     /**

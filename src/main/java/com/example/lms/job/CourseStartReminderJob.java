@@ -24,20 +24,15 @@ import java.util.List;
 @Component
 @RequiredArgsConstructor
 public class CourseStartReminderJob {
-   // private final EmailSender emailSender;
     private final CourseRepository courseRepository;
     private final CourseNotificationService courseNotificationService;
 
 
 
-    //Runs every day at 09:00 server time.
 
-    //for real run
     @Scheduled(cron = "0 0 9 * * *", zone = "Asia/Tbilisi")
 
 
-    //for testing
-    //@Scheduled(cron = "0 * * * * *")
     public void collectCoursesStartingTomorrow() {
         LocalDate tomorrow = LocalDate.now().plusDays(1);
 

@@ -58,7 +58,7 @@ class LessonControllerITest {
         LessonResponseDto l1 = LessonResponseDto.builder().id(UUID.randomUUID()).title("A").build();
         LessonResponseDto l2 = LessonResponseDto.builder().id(UUID.randomUUID()).title("B").build();
 
-        when(lessonService.getByCourseId(courseId)).thenReturn(List.of(l1, l2));
+        when(lessonService.getAllByCourseId(courseId)).thenReturn(List.of(l1, l2));
 
         mockMvc.perform(get("/api/v1/courses/{courseId}/lessons", courseId))
                 .andExpect(status().isOk())
@@ -66,7 +66,7 @@ class LessonControllerITest {
                 .andExpect(jsonPath("$[0].title").value("A"))
                 .andExpect(jsonPath("$[1].title").value("B"));
 
-        verify(lessonService).getByCourseId(courseId);
+        verify(lessonService).getAllByCourseId(courseId);
     }
 
     @Test

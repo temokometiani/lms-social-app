@@ -25,21 +25,21 @@ public class CourseServiceImpl implements CourseService {
     @Override
     @Transactional
     public CourseResponseDto create(CourseRequestDto request) {
-        Course entity = courseMapper.toEntity(request);
-        Course saved = courseRepository.save(entity);
-        return courseMapper.toResponseDto(saved);
+        Course course = courseMapper.toEntity(request);
+        Course savedCourse = courseRepository.save(course);
+        return courseMapper.toDto(savedCourse);
     }
 
     @Override
     public CourseResponseDto getById(UUID id) {
         Course entity = courseRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Course not found: " + id));
-        return courseMapper.toResponseDto(entity);
+        return courseMapper.toDto(entity);
     }
 
     @Override
     public List<CourseResponseDto> getAll() {
-        return courseMapper.toResponseDtos(courseRepository.findAll());
+        return courseMapper.toDtos(courseRepository.findAll());
 
     }
 
@@ -49,12 +49,11 @@ public class CourseServiceImpl implements CourseService {
         Course entity = courseRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Course not found: " + id));
 
-        entity.setTitle(request.getTitle());
-        entity.setDescription(request.getDescription());
-        entity.setPrice(request.getPrice());       // BigDecimal
-        entity.setCoinsPaid(request.getCoinsPaid()); // BigDecimal
+        courseMapper.updateEntity(entity, request);
 
-        return courseMapper.toResponseDto(entity);
+        Course saved = courseRepository.save(entity);
+
+        return courseMapper.toDto(saved);
     }
 
     @Override

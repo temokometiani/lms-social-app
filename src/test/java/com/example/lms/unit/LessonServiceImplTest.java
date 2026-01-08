@@ -74,7 +74,7 @@ class LessonServiceImplTest {
 
         when(courseRepository.findById(courseId)).thenReturn(Optional.of(course));
         when(lessonRepository.save(any(Lesson.class))).thenReturn(saved);
-        when(lessonMapper.toResponseDto(saved)).thenReturn(dto);
+        when(lessonMapper.toDto(saved)).thenReturn(dto);
 
         LessonResponseDto result = service.create(courseId, req);
 
@@ -88,8 +88,8 @@ class LessonServiceImplTest {
         assertThat(toSave.getCourse()).isEqualTo(course);
 
         // Ensure request was applied by mapper
-        verify(lessonMapper).applyToEntity(toSave, req);
-        verify(lessonMapper).toResponseDto(saved);
+        verify(lessonMapper).toEntities (toSave, req);
+        verify(lessonMapper).toDto(saved);
     }
 
     /**
@@ -108,7 +108,7 @@ class LessonServiceImplTest {
                 .hasMessageContaining("Course not found");
 
         verify(lessonRepository, never()).save(any());
-        verify(lessonMapper, never()).applyToEntity(any(), any());
+        verify(lessonMapper, never()).toEntities (any(), any());
     }
 
     /**
@@ -122,12 +122,12 @@ class LessonServiceImplTest {
         LessonResponseDto dto = LessonResponseDto.builder().id(id).build();
 
         when(lessonRepository.findById(id)).thenReturn(Optional.of(lesson));
-        when(lessonMapper.toResponseDto(lesson)).thenReturn(dto);
+        when(lessonMapper.toDto(lesson)).thenReturn(dto);
 
         LessonResponseDto result = service.getById(id);
 
         assertThat(result.getId()).isEqualTo(id);
-        verify(lessonMapper).toResponseDto(lesson);
+        verify(lessonMapper).toDto(lesson);
     }
 
     /**
@@ -143,7 +143,7 @@ class LessonServiceImplTest {
                 .isInstanceOf(EntityNotFoundException.class)
                 .hasMessageContaining("Lesson not found");
 
-        verify(lessonMapper, never()).toResponseDto(any());
+        verify(lessonMapper, never()).toDto(any());
     }
 
     /**
@@ -157,11 +157,11 @@ class LessonServiceImplTest {
         Lesson l1 = Lesson.builder().id(UUID.randomUUID()).build();
         Lesson l2 = Lesson.builder().id(UUID.randomUUID()).build();
 
-        when(lessonRepository.findByCourseId(courseId)).thenReturn(List.of(l1, l2));
-        when(lessonMapper.toResponseDto(l1)).thenReturn(LessonResponseDto.builder().id(l1.getId()).title("A").build());
-        when(lessonMapper.toResponseDto(l2)).thenReturn(LessonResponseDto.builder().id(l2.getId()).title("B").build());
+        when(lessonRepository.findAllByCourseId(courseId)).thenReturn(List.of(l1, l2));
+        when(lessonMapper.toDto(l1)).thenReturn(LessonResponseDto.builder().id(l1.getId()).title("A").build());
+        when(lessonMapper.toDto(l2)).thenReturn(LessonResponseDto.builder().id(l2.getId()).title("B").build());
 
-        List<LessonResponseDto> result = service.getByCourseId(courseId);
+        List<LessonResponseDto> result = service.getAllByCourseId(courseId);
 
         assertThat(result).hasSize(2);
         assertThat(result).extracting(LessonResponseDto::getTitle).containsExactly("A", "B");
@@ -185,12 +185,12 @@ class LessonServiceImplTest {
                 .build();
 
         when(lessonRepository.findById(id)).thenReturn(Optional.of(existing));
-        when(lessonMapper.toResponseDto(existing)).thenReturn(LessonResponseDto.builder().id(id).title("Updated").build());
+        when(lessonMapper.toDto(existing)).thenReturn(LessonResponseDto.builder().id(id).title("Updated").build());
 
         LessonResponseDto result = service.update(id, req);
 
         assertThat(result.getTitle()).isEqualTo("Updated");
-        verify(lessonMapper).applyToEntity(existing, req);
+        verify(lessonMapper).toEntities (existing, req);
 
         // ensure save() is not called (your code doesn't call it)
         verify(lessonRepository, never()).save(any());
@@ -209,7 +209,7 @@ class LessonServiceImplTest {
                 .isInstanceOf(EntityNotFoundException.class)
                 .hasMessageContaining("Lesson not found");
 
-        verify(lessonMapper, never()).applyToEntity(any(), any());
+        verify(lessonMapper, never()).toEntities (any(), any());
     }
 
     /**

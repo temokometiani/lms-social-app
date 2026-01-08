@@ -31,26 +31,26 @@ public class LessonServiceImpl implements LessonService {
         Course course = courseRepository.findById(courseId)
                 .orElseThrow(() -> new EntityNotFoundException("Course not found: " + courseId));
 
-        Lesson lesson = Lesson.builder().build();
+        Lesson lesson = new Lesson();
         lesson.setCourse(course);
-        lessonMapper.applyToEntity(lesson, request);
+        lessonMapper.toEntities(lesson, request);
 
-        Lesson saved = lessonRepository.save(lesson);
-        return lessonMapper.toResponseDto(saved);
+        Lesson savedLesson = lessonRepository.save(lesson);
+        return lessonMapper.toDto(savedLesson);
     }
 
     @Override
     public LessonResponseDto getById(UUID id) {
         Lesson lesson = lessonRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Lesson not found: " + id));
-        return lessonMapper.toResponseDto(lesson);
+        return lessonMapper.toDto(lesson);
     }
 
     @Override
-    public List<LessonResponseDto> getByCourseId(UUID courseId) {
-        return lessonRepository.findByCourseId(courseId)
+    public List<LessonResponseDto> getAllByCourseId(UUID courseId) {
+        return lessonRepository.findAllByCourseId(courseId)
                 .stream()
-                .map(lessonMapper::toResponseDto)
+                .map(lessonMapper::toDto)
                 .toList();
     }
 
@@ -60,10 +60,10 @@ public class LessonServiceImpl implements LessonService {
         Lesson lesson = lessonRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Lesson not found: " + id));
 
-        // optional: allow changing course via request.getCourseId()
-        lessonMapper.applyToEntity(lesson, request);
+        lessonMapper.toEntities (lesson, request);
 
-        return lessonMapper.toResponseDto(lesson);
+        Lesson saved = lessonRepository.save(lesson);
+        return lessonMapper.toDto(saved);
     }
 
     @Override

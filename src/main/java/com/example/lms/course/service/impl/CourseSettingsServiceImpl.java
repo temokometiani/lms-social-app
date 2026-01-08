@@ -37,10 +37,10 @@ public class CourseSettingsServiceImpl implements CourseSettingsService {
             settings.setCourse(course);
         }
 
-        courseSettingsMapper.applyToEntity(settings, request);
+        courseSettingsMapper.toEntity (settings, request);
 
         CourseSettings saved = courseSettingsRepository.save(settings);
-        return courseSettingsMapper.toResponseDto(saved);
+        return courseSettingsMapper.toDto(saved);
     }
 
     @Override
@@ -49,6 +49,6 @@ public class CourseSettingsServiceImpl implements CourseSettingsService {
         if (settings == null) {
             throw new EntityNotFoundException("Course settings not found for course: " + courseId);
         }
-        return courseSettingsMapper.toResponseDto(settings);
+        return courseSettingsMapper.toDto(settings);
     }
 }

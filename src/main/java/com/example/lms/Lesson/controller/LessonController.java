@@ -26,7 +26,7 @@ public class LessonController {
 
     @GetMapping("/courses/{courseId}/lessons")
     public List<LessonResponseDto> getByCourse(@PathVariable UUID courseId) {
-        return lessonService.getByCourseId(courseId);
+        return lessonService.getAllByCourseId(courseId);
     }
 
     @GetMapping("/lessons/{id}")

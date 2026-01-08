@@ -11,7 +11,7 @@ public interface LessonService {
 
     LessonResponseDto getById(UUID id);
 
-    List<LessonResponseDto> getByCourseId(UUID courseId);
+    List<LessonResponseDto> getAllByCourseId(UUID courseId);
 
     LessonResponseDto update(UUID id, LessonRequestDto request);
 

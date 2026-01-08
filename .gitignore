@@ -1,45 +1,10 @@
-# =========================
-# Maven / Java
-# =========================
-target/
-*.class
-*.jar
-*.war
-*.ear
-*.log
-
-# =========================
-# IntelliJ IDEA
-# =========================
+# IntelliJ
 .idea/
 *.iml
-*.iws
-*.ipr
-out/
 
-# =========================
-# OS / Editor junk
-# =========================
-.DS_Store
-Thumbs.db
-.vscode/
+# Maven
+target/
 
-# =========================
-# H2 database files
-# =========================
+# Local H2 data
 data/
-*.mv.db
-*.trace.db
 
-# =========================
-# Test & build reports
-# =========================
-surefire-reports/
-failsafe-reports/
-
-# =========================
-# Temporary files
-# =========================
-*.tmp
-*.swp
-*.bak

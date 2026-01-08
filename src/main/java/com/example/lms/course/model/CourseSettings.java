@@ -2,6 +2,7 @@ package com.example.lms.course.model;
 
 import jakarta.persistence.*;
 import lombok.*;
+
 import java.time.LocalDateTime;
 import java.util.UUID;
 
@@ -19,7 +20,9 @@ public class CourseSettings {
     private UUID id;
 
     private LocalDateTime startDate;
+
     private LocalDateTime endDate;
+
     private Boolean isPublic;
 
     @OneToOne(fetch = FetchType.LAZY)

@@ -30,19 +30,19 @@ public class StudentServiceImpl implements StudentService {
         }
         Student entity = studentMapper.toEntity(request);
         Student saved = studentRepository.save(entity);
-        return studentMapper.toResponseDto(saved);
+        return studentMapper.toDto(saved);
     }
 
     @Override
     public StudentResponseDto getById(UUID id) {
         Student entity = studentRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Student not found: " + id));
-        return studentMapper.toResponseDto(entity);
+        return studentMapper.toDto(entity);
     }
 
     @Override
     public List<StudentResponseDto> getAll() {
-        return studentMapper.toResponseDtos(studentRepository.findAll());
+        return studentMapper.toDtos(studentRepository.findAll());
     }
 
     @Override
@@ -62,7 +62,7 @@ public class StudentServiceImpl implements StudentService {
         entity.setDateOfBirth(request.getDateOfBirth());
         entity.setCoins(request.getCoins()); // BigDecimal
 
-        return studentMapper.toResponseDto(entity);
+        return studentMapper.toDto(entity);
     }
 
     @Override

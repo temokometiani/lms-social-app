@@ -14,7 +14,10 @@ public class CourseSettingsRequestDto {
 
     @NotNull(message = "Start date is required")
     private LocalDateTime startDate;
+
     private LocalDateTime endDate;
+
     private Boolean isPublic;
+
 
 }
