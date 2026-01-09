@@ -1,13 +1,18 @@
 package com.example.lms.unit;
+
 import com.example.lms.course.dto.request.CourseRequestDto;
 import com.example.lms.course.dto.response.CourseResponseDto;
 import com.example.lms.course.mapper.CourseMapper;
 import com.example.lms.course.model.Course;
 import com.example.lms.course.repository.CourseRepository;
+import com.example.lms.course.repository.CourseSettingsRepository;
 import com.example.lms.course.service.impl.CourseServiceImpl;
 import jakarta.persistence.EntityNotFoundException;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -17,43 +22,27 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-/**
- * Unit tests for CourseServiceImpl
- * Focus:
- *  CRUD behavior
- *  field updates in update()
- *  correct exceptions on missing entities
- */
+@ExtendWith(MockitoExtension.class)
 class CourseServiceImplTest {
 
-    private CourseRepository courseRepository;
-    private CourseMapper courseMapper;
+    @Mock private CourseRepository courseRepository;
+    @Mock private CourseMapper courseMapper;
 
+    @Mock private CourseSettingsRepository courseSettingsRepository;
+
+    @InjectMocks
     private CourseServiceImpl service;
 
-    @BeforeEach
-    void setUp() {
-        courseRepository = mock(CourseRepository.class);
-        courseMapper = mock(CourseMapper.class);
-        service = new CourseServiceImpl(courseRepository, courseMapper);
-    }
-
-    /**
-     * create():
-     *  maps request to entity
-     * saves
-     * maps saved to dto
-     */
     @Test
-    void create_savesAndReturnsDto() {
+    void create_mapsSavesAndReturnsDto() {
         CourseRequestDto req = CourseRequestDto.builder()
                 .title("Java")
                 .description("Basics")
                 .price(new BigDecimal("10.00"))
-                .coinsPaid(new BigDecimal("0.00"))
+                .coinsPaid(BigDecimal.ZERO)
                 .build();
 
-        Course entity = Course.builder().title("Java").build();
+        Course entity = new Course();
         Course saved = Course.builder().id(UUID.randomUUID()).title("Java").build();
         CourseResponseDto dto = CourseResponseDto.builder().id(saved.getId()).title("Java").build();
 
@@ -63,18 +52,14 @@ class CourseServiceImplTest {
 
         CourseResponseDto result = service.create(req);
 
-        assertThat(result.getId()).isEqualTo(saved.getId());
-        assertThat(result.getTitle()).isEqualTo("Java");
+        assertThat(result).isEqualTo(dto);
 
-        verify(courseRepository).save(entity);
         verify(courseMapper).toEntity(req);
+        verify(courseRepository).save(entity);
         verify(courseMapper).toDto(saved);
+        verifyNoMoreInteractions(courseRepository, courseMapper);
     }
 
-    /**
-     * getById():
-     *  exists and  returns mapped dto
-     */
     @Test
     void getById_whenExists_returnsDto() {
         UUID id = UUID.randomUUID();
@@ -86,15 +71,13 @@ class CourseServiceImplTest {
 
         CourseResponseDto result = service.getById(id);
 
-        assertThat(result.getTitle()).isEqualTo("DPT");
+        assertThat(result).isEqualTo(dto);
+
         verify(courseRepository).findById(id);
         verify(courseMapper).toDto(entity);
+        verifyNoMoreInteractions(courseRepository, courseMapper);
     }
 
-    /**
-     * getById():
-     *  missing and EntityNotFoundException
-     */
     @Test
     void getById_whenMissing_throws() {
         UUID id = UUID.randomUUID();
@@ -104,62 +87,61 @@ class CourseServiceImplTest {
                 .isInstanceOf(EntityNotFoundException.class)
                 .hasMessageContaining("Course not found");
 
-        verify(courseMapper, never()).toDto(any());
+        verify(courseRepository).findById(id);
+        verifyNoMoreInteractions(courseRepository);
+        verifyNoInteractions(courseMapper);
     }
 
-
-    /**
-     * update():
-     *  entity exists,service updates fields using setters,returns mapped dto
-     */
     @Test
-    void update_whenExists_updatesFieldsAndReturnsDto() {
+    void getAll_returnsDtos() {
+        List<Course> entities = List.of(
+                Course.builder().id(UUID.randomUUID()).build(),
+                Course.builder().id(UUID.randomUUID()).build()
+        );
+
+        List<CourseResponseDto> dtos = List.of(
+                CourseResponseDto.builder().id(entities.get(0).getId()).build(),
+                CourseResponseDto.builder().id(entities.get(1).getId()).build()
+        );
+
+        when(courseRepository.findAll()).thenReturn(entities);
+        when(courseMapper.toDtos(entities)).thenReturn(dtos);
+
+        List<CourseResponseDto> result = service.getAll();
+
+        assertThat(result).isEqualTo(dtos);
+
+        verify(courseRepository).findAll();
+        verify(courseMapper).toDtos(entities);
+        verifyNoMoreInteractions(courseRepository, courseMapper);
+    }
+
+    @Test
+    void update_whenExists_updatesUsingMapper_saves_andReturnsDto() {
         UUID id = UUID.randomUUID();
 
-        Course existing = Course.builder()
-                .id(id)
-                .title("Old")
-                .description("OldDesc")
-                .price(new BigDecimal("1.00"))
-                .coinsPaid(new BigDecimal("2.00"))
-                .build();
+        Course existing = Course.builder().id(id).title("Old").build();
+        CourseRequestDto req = CourseRequestDto.builder().title("New").build();
 
-        CourseRequestDto req = CourseRequestDto.builder()
-                .title("New")
-                .description("NewDesc")
-                .price(new BigDecimal("10.00"))
-                .coinsPaid(new BigDecimal("20.00"))
-                .build();
+        Course saved = Course.builder().id(id).title("New").build();
+        CourseResponseDto dto = CourseResponseDto.builder().id(id).title("New").build();
 
         when(courseRepository.findById(id)).thenReturn(Optional.of(existing));
-
-        CourseResponseDto dto = CourseResponseDto.builder()
-                .id(id)
-                .title("New")
-                .description("NewDesc")
-                .price(new BigDecimal("10.00"))
-                .coinsPaid(new BigDecimal("20.00"))
-                .build();
-
-        when(courseMapper.toDto(existing)).thenReturn(dto);
+        when(courseRepository.save(existing)).thenReturn(saved);
+        when(courseMapper.toDto(saved)).thenReturn(dto);
 
         CourseResponseDto result = service.update(id, req);
 
-        // Assert entity changed
-        assertThat(existing.getTitle()).isEqualTo("New");
-        assertThat(existing.getDescription()).isEqualTo("NewDesc");
-        assertThat(existing.getPrice()).isEqualByComparingTo("10.00");
-        assertThat(existing.getCoinsPaid()).isEqualByComparingTo("20.00");
+        assertThat(result).isEqualTo(dto);
 
-        // Assert returned dto
-        assertThat(result.getTitle()).isEqualTo("New");
-        assertThat(result.getCoinsPaid()).isEqualByComparingTo("20.00");
+        verify(courseRepository).findById(id);
+        verify(courseMapper).updateEntity(existing, req);
+        verify(courseRepository).save(existing);
+        verify(courseMapper).toDto(saved);
+
+        verifyNoMoreInteractions(courseRepository, courseMapper);
     }
 
-    /**
-     * update():
-     *  missing , EntityNotFoundException
-     */
     @Test
     void update_whenMissing_throws() {
         UUID id = UUID.randomUUID();
@@ -169,13 +151,11 @@ class CourseServiceImplTest {
                 .isInstanceOf(EntityNotFoundException.class)
                 .hasMessageContaining("Course not found");
 
-        verify(courseMapper, never()).toDto(any());
+        verify(courseRepository).findById(id);
+        verifyNoMoreInteractions(courseRepository);
+        verifyNoInteractions(courseMapper);
     }
 
-    /**
-     * delete():
-     *  exists and deleteById called
-     */
     @Test
     void delete_whenExists_deletes() {
         UUID id = UUID.randomUUID();
@@ -183,13 +163,12 @@ class CourseServiceImplTest {
 
         service.delete(id);
 
+        verify(courseRepository).existsById(id);
         verify(courseRepository).deleteById(id);
+        verifyNoMoreInteractions(courseRepository);
+        verifyNoInteractions(courseMapper);
     }
 
-    /**
-     * delete():
-     *  missing , EntityNotFoundException
-     */
     @Test
     void delete_whenMissing_throws() {
         UUID id = UUID.randomUUID();
@@ -199,6 +178,8 @@ class CourseServiceImplTest {
                 .isInstanceOf(EntityNotFoundException.class)
                 .hasMessageContaining("Course not found");
 
-        verify(courseRepository, never()).deleteById(any());
+        verify(courseRepository).existsById(id);
+        verifyNoMoreInteractions(courseRepository);
+        verifyNoInteractions(courseMapper);
     }
 }

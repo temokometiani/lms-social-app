@@ -3,6 +3,7 @@ package com.example.lms.course.dto.response;
 import lombok.*;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Data
@@ -15,4 +16,7 @@ public class CourseResponseDto {
     private String description;
     private BigDecimal price;
     private BigDecimal coinsPaid;
+    private LocalDateTime startDate;
+    private LocalDateTime endDate;
+    private Boolean isPublic;
 }

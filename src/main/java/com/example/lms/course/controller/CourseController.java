@@ -23,12 +23,12 @@ public class CourseController {
 
     private final CourseService courseService;
 
-    @Operation(summary = "Create course")
+
+    @Operation(summary = "Create course (also creates settings)")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Course created",
                     content = @Content(schema = @Schema(implementation = CourseResponseDto.class))),
-            @ApiResponse(responseCode = "400", description = "Validation error",
-                    content = @Content)
+            @ApiResponse(responseCode = "400", description = "Validation error", content = @Content)
     })
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
@@ -36,47 +36,44 @@ public class CourseController {
         return courseService.create(request);
     }
 
-    @Operation(summary = "Get course by id")
+
+    @Operation(summary = "Get course by id (includes settings)")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Course found",
+            @ApiResponse(responseCode = "200", description = "Course returned",
                     content = @Content(schema = @Schema(implementation = CourseResponseDto.class))),
-            @ApiResponse(responseCode = "404", description = "Course not found",
-                    content = @Content)
+            @ApiResponse(responseCode = "404", description = "Course not found", content = @Content)
     })
     @GetMapping("/{id}")
     public CourseResponseDto getById(@PathVariable UUID id) {
         return courseService.getById(id);
     }
 
-    @Operation(summary = "Get all courses")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Courses returned",
-                    content = @Content(schema = @Schema(implementation = CourseResponseDto.class)))
-    })
+
+    @Operation(summary = "Get all courses (includes settings)")
+    @ApiResponse(responseCode = "200", description = "Courses returned")
     @GetMapping
     public List<CourseResponseDto> getAll() {
         return courseService.getAll();
     }
 
-    @Operation(summary = "Update course")
+
+    @Operation(summary = "Update course (also updates settings)")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Course updated",
                     content = @Content(schema = @Schema(implementation = CourseResponseDto.class))),
-            @ApiResponse(responseCode = "400", description = "Validation error",
-                    content = @Content),
-            @ApiResponse(responseCode = "404", description = "Course not found",
-                    content = @Content)
+            @ApiResponse(responseCode = "400", description = "Validation error", content = @Content),
+            @ApiResponse(responseCode = "404", description = "Course not found", content = @Content)
     })
     @PutMapping("/{id}")
     public CourseResponseDto update(@PathVariable UUID id, @Valid @RequestBody CourseRequestDto request) {
         return courseService.update(id, request);
     }
 
-    @Operation(summary = "Delete course")
+
+    @Operation(summary = "Delete course by id")
     @ApiResponses({
-            @ApiResponse(responseCode = "204", description = "Course deleted"),
-            @ApiResponse(responseCode = "404", description = "Course not found",
-                    content = @Content)
+            @ApiResponse(responseCode = "204", description = "Deleted"),
+            @ApiResponse(responseCode = "404", description = "Course not found", content = @Content)
     })
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)

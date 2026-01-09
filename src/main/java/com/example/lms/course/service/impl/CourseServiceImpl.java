@@ -4,7 +4,9 @@ import com.example.lms.course.dto.request.CourseRequestDto;
 import com.example.lms.course.dto.response.CourseResponseDto;
 import com.example.lms.course.mapper.CourseMapper;
 import com.example.lms.course.model.Course;
+import com.example.lms.course.model.CourseSettings;
 import com.example.lms.course.repository.CourseRepository;
+import com.example.lms.course.repository.CourseSettingsRepository;
 import com.example.lms.course.service.CourseService;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -23,6 +25,8 @@ public class CourseServiceImpl implements CourseService {
 
     private final CourseRepository courseRepository;
     private final CourseMapper courseMapper;
+    private final CourseSettingsRepository courseSettingsRepository;
+
 
     @Override
     public List<Course> getUpcomingCourses() {
@@ -37,8 +41,20 @@ public class CourseServiceImpl implements CourseService {
     @Override
     @Transactional
     public CourseResponseDto create(CourseRequestDto request) {
+
         Course course = courseMapper.toEntity(request);
         Course savedCourse = courseRepository.save(course);
+
+        CourseSettings settings = new CourseSettings();
+        settings.setCourse(savedCourse);
+        settings.setStartDate(request.getStartDate());
+        settings.setEndDate(request.getEndDate());
+        settings.setIsPublic(request.getIsPublic());
+
+        CourseSettings savedSettings = courseSettingsRepository.save(settings);
+
+        savedCourse.setSettings(savedSettings);
+
         return courseMapper.toDto(savedCourse);
     }
 
@@ -63,6 +79,19 @@ public class CourseServiceImpl implements CourseService {
 
         courseMapper.updateEntity(entity, request);
 
+        CourseSettings settings = courseSettingsRepository.findByCourseId(id);
+        if (settings == null) {
+            settings = new CourseSettings();
+            settings.setCourse(entity);
+        }
+
+        settings.setStartDate(request.getStartDate());
+        settings.setEndDate(request.getEndDate());
+        settings.setIsPublic(request.getIsPublic());
+
+        CourseSettings savedSettings = courseSettingsRepository.save(settings);
+        entity.setSettings(savedSettings);
+
         Course saved = courseRepository.save(entity);
 
         return courseMapper.toDto(saved);
@@ -81,4 +110,6 @@ public class CourseServiceImpl implements CourseService {
         }
         courseRepository.deleteById(id);
     }
+
+
 }

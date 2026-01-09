@@ -2,8 +2,6 @@ package com.example.lms.student.service.impl;
 
 import com.example.lms.course.model.Course;
 import com.example.lms.course.repository.CourseRepository;
-import com.example.lms.exception.AlreadyEnrolledException;
-import com.example.lms.exception.InsufficientCoinsException;
 import com.example.lms.student.dto.request.EnrollmentRequestDto;
 import com.example.lms.student.dto.response.EnrollmentResponseDto;
 import com.example.lms.student.helper.StudentCourseId;
@@ -13,7 +11,6 @@ import com.example.lms.student.repository.StudentCourseRepository;
 import com.example.lms.student.repository.StudentRepository;
 import com.example.lms.student.service.EnrollmentService;
 import com.example.lms.student.validator.EnrollmentValidator;
-import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
