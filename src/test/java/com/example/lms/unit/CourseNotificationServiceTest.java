@@ -5,7 +5,6 @@ import com.example.lms.course.model.CourseSettings;
 import com.example.lms.mail.CourseNotificationService;
 import com.example.lms.mail.EmailSender;
 import com.example.lms.student.model.Student;
-import com.example.lms.student.repository.StudentRepository;
 import com.example.lms.student.service.StudentService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

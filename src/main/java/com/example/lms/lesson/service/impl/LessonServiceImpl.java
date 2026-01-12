@@ -1,13 +1,13 @@
-package com.example.lms.Lesson.service.impl;
+package com.example.lms.lesson.service.impl;
 
-import com.example.lms.Lesson.dto.request.LessonRequestDto;
-import com.example.lms.Lesson.dto.response.LessonResponseDto;
-import com.example.lms.Lesson.mapper.LessonMapper;
+import com.example.lms.lesson.dto.request.LessonRequestDto;
+import com.example.lms.lesson.dto.response.LessonResponseDto;
+import com.example.lms.lesson.mapper.LessonMapper;
 import com.example.lms.course.model.Course;
-import com.example.lms.Lesson.model.Lesson;
+import com.example.lms.lesson.model.Lesson;
 import com.example.lms.course.repository.CourseRepository;
-import com.example.lms.Lesson.repository.LessonRepository;
-import com.example.lms.Lesson.service.LessonService;
+import com.example.lms.lesson.repository.LessonRepository;
+import com.example.lms.lesson.service.LessonService;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -33,7 +33,7 @@ public class LessonServiceImpl implements LessonService {
 
         Lesson lesson = new Lesson();
         lesson.setCourse(course);
-        lessonMapper.toEntities(lesson, request);
+        lessonMapper.updateFrom(lesson, request);
 
         Lesson savedLesson = lessonRepository.save(lesson);
         return lessonMapper.toDto(savedLesson);
@@ -48,10 +48,8 @@ public class LessonServiceImpl implements LessonService {
 
     @Override
     public List<LessonResponseDto> getAllByCourseId(UUID courseId) {
-        return lessonRepository.findAllByCourseId(courseId)
-                .stream()
-                .map(lessonMapper::toDto)
-                .toList();
+        return lessonMapper.toDtos(lessonRepository.findAllByCourseId(courseId));
+
     }
 
     @Override
@@ -60,10 +58,10 @@ public class LessonServiceImpl implements LessonService {
         Lesson lesson = lessonRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Lesson not found: " + id));
 
-        lessonMapper.toEntities (lesson, request);
+        lessonMapper.updateFrom (lesson, request);
 
-        Lesson saved = lessonRepository.save(lesson);
-        return lessonMapper.toDto(saved);
+        Lesson savedLesson = lessonRepository.save(lesson);
+        return lessonMapper.toDto(savedLesson);
     }
 
     @Override

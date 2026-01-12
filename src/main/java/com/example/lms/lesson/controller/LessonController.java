@@ -1,8 +1,8 @@
-package com.example.lms.Lesson.controller;
+package com.example.lms.lesson.controller;
 
-import com.example.lms.Lesson.dto.request.LessonRequestDto;
-import com.example.lms.Lesson.dto.response.LessonResponseDto;
-import com.example.lms.Lesson.service.LessonService;
+import com.example.lms.lesson.dto.request.LessonRequestDto;
+import com.example.lms.lesson.dto.response.LessonResponseDto;
+import com.example.lms.lesson.service.LessonService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -42,6 +42,8 @@ public class LessonController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Lessons returned",
                     content = @Content(schema = @Schema(implementation = LessonResponseDto.class))),
+            @ApiResponse(responseCode = "400", description = "Bad request (invalid UUID format)",
+                    content = @Content),
             @ApiResponse(responseCode = "404", description = "Course not found",
                     content = @Content)
     })
@@ -54,6 +56,8 @@ public class LessonController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Lesson found",
                     content = @Content(schema = @Schema(implementation = LessonResponseDto.class))),
+            @ApiResponse(responseCode = "400", description = "Bad request (invalid UUID format)",
+                    content = @Content),
             @ApiResponse(responseCode = "404", description = "Lesson not found",
                     content = @Content)
     })
@@ -79,6 +83,7 @@ public class LessonController {
     @Operation(summary = "Delete lesson")
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Lesson deleted"),
+            @ApiResponse(responseCode = "400", description = "Bad request (invalid UUID format)", content = @Content),
             @ApiResponse(responseCode = "404", description = "Lesson not found",
                     content = @Content)
     })

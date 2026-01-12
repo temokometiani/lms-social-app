@@ -35,7 +35,7 @@ public class CourseServiceImpl implements CourseService {
         LocalDateTime from = tomorrow.atStartOfDay();
         LocalDateTime to = tomorrow.plusDays(1).atStartOfDay();
 
-        return courseRepository.findCoursesStartingBetween(from, to);
+        return courseRepository.findAllBySettingsStartDateBetween(from, to);
     }
 
     @Override
@@ -97,9 +97,9 @@ public class CourseServiceImpl implements CourseService {
         return courseMapper.toDto(saved);
     }
 
-    @Override
+
     public List<Course> findCoursesStartingBetween(LocalDateTime from, LocalDateTime to) {
-        return courseRepository.findCoursesStartingBetween(from, to);
+        return courseRepository.findAllBySettingsStartDateBetween(from, to);
     }
 
     @Override

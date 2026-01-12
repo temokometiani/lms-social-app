@@ -8,7 +8,9 @@ import org.mapstruct.*;
 
 import java.util.List;
 
-@Mapper(componentModel = MappingConstants.ComponentModel.SPRING, unmappedTargetPolicy = ReportingPolicy.IGNORE)
+import static org.mapstruct.MappingConstants.ComponentModel.SPRING;
+
+@Mapper(componentModel = SPRING, unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface CourseMapper {
 
     @Mapping(target = "id", ignore = true)
@@ -18,9 +20,9 @@ public interface CourseMapper {
     @Mapping(target = "startDate", source = "settings.startDate")
     @Mapping(target = "endDate", source = "settings.endDate")
     @Mapping(target = "isPublic", source = "settings.isPublic")
-    CourseResponseDto toDto(Course entity);
+    CourseResponseDto toDto(Course course);
 
-    List<CourseResponseDto> toDtos(List<Course> entities);
+    List<CourseResponseDto> toDtos(List<Course> courses);
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "settings", ignore = true)

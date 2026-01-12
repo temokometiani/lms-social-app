@@ -40,6 +40,8 @@ public class StudentController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Student found",
                     content = @Content(schema = @Schema(implementation = StudentResponseDto.class))),
+            @ApiResponse(responseCode = "400", description = "Bad request (invalid UUID format)",
+                    content = @Content),
             @ApiResponse(responseCode = "404", description = "Student not found",
                     content = @Content)
     })
@@ -75,6 +77,7 @@ public class StudentController {
     @Operation(summary = "Delete student")
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Student deleted"),
+            @ApiResponse(responseCode = "400", description = "Bad request (invalid UUID format)", content = @Content),
             @ApiResponse(responseCode = "404", description = "Student not found",
                     content = @Content)
     })

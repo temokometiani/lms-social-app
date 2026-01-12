@@ -10,11 +10,11 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @ConfigurationProperties(prefix = "app.async.mail")
 public class AsyncMailProperties {
 
-    private int corePoolSize ;
+    private int corePoolSize;
 
-    private int maxPoolSize ;
+    private int maxPoolSize;
 
-    private int queueCapacity ;
+    private int queueCapacity;
 
-    private String threadNamePrefix ;
+    private String threadNamePrefix;
 }

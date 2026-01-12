@@ -19,8 +19,6 @@ public interface CourseService {
 
     void delete(UUID id);
 
-    List<Course> findCoursesStartingBetween(LocalDateTime from, LocalDateTime to);
-
     List<Course> getUpcomingCourses();
 
 }

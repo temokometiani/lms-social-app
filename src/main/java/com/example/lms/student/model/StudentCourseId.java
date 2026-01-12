@@ -1,4 +1,4 @@
-package com.example.lms.student.helper;
+package com.example.lms.student.model;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;

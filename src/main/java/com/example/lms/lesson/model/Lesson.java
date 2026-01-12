@@ -1,4 +1,4 @@
-package com.example.lms.Lesson.model;
+package com.example.lms.lesson.model;
 
 import com.example.lms.course.model.Course;
 import jakarta.persistence.*;

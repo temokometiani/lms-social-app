@@ -30,6 +30,8 @@ public class EnrollmentController {
             @ApiResponse(responseCode = "404", description = "Student or course not found",
                     content = @Content),
             @ApiResponse(responseCode = "409", description = "Student already enrolled",
+                    content = @Content),
+            @ApiResponse(responseCode = "422", description = "Insufficient coins",
                     content = @Content)
     })
     @PostMapping

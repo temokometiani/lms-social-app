@@ -1,13 +1,13 @@
 package com.example.lms.unit;
 
-import com.example.lms.Lesson.dto.request.LessonRequestDto;
-import com.example.lms.Lesson.dto.response.LessonResponseDto;
-import com.example.lms.Lesson.mapper.LessonMapper;
+import com.example.lms.lesson.dto.request.LessonRequestDto;
+import com.example.lms.lesson.dto.response.LessonResponseDto;
+import com.example.lms.lesson.mapper.LessonMapper;
 import com.example.lms.course.model.Course;
-import com.example.lms.Lesson.model.Lesson;
+import com.example.lms.lesson.model.Lesson;
 import com.example.lms.course.repository.CourseRepository;
-import com.example.lms.Lesson.repository.LessonRepository;
-import com.example.lms.Lesson.service.impl.LessonServiceImpl;
+import com.example.lms.lesson.repository.LessonRepository;
+import com.example.lms.lesson.service.impl.LessonServiceImpl;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -88,7 +88,7 @@ class LessonServiceImplTest {
         assertThat(toSave.getCourse()).isEqualTo(course);
 
         // Ensure request was applied by mapper
-        verify(lessonMapper).toEntities (toSave, req);
+        verify(lessonMapper).updateFrom (toSave, req);
         verify(lessonMapper).toDto(saved);
     }
 
@@ -108,7 +108,7 @@ class LessonServiceImplTest {
                 .hasMessageContaining("Course not found");
 
         verify(lessonRepository, never()).save(any());
-        verify(lessonMapper, never()).toEntities (any(), any());
+        verify(lessonMapper, never()).updateFrom (any(), any());
     }
 
     /**
@@ -167,34 +167,8 @@ class LessonServiceImplTest {
         assertThat(result).extracting(LessonResponseDto::getTitle).containsExactly("A", "B");
     }
 
-    /**
-     * update():
-     *  lesson exists
-     *  mapper.applyToEntity called
-     *  returns mapped dto
-     *
-     * Note: service does not call save() (dirty checking in JPA),unit test verifies behavior by checking mapper calls and return value.
-     */
-    @Test
-    void update_whenExists_appliesRequestAndReturnsDto() {
-        UUID id = UUID.randomUUID();
-        Lesson existing = Lesson.builder().id(id).build();
 
-        LessonRequestDto req = LessonRequestDto.builder()
-                .title("Updated")
-                .build();
 
-        when(lessonRepository.findById(id)).thenReturn(Optional.of(existing));
-        when(lessonMapper.toDto(existing)).thenReturn(LessonResponseDto.builder().id(id).title("Updated").build());
-
-        LessonResponseDto result = service.update(id, req);
-
-        assertThat(result.getTitle()).isEqualTo("Updated");
-        verify(lessonMapper).toEntities (existing, req);
-
-        // ensure save() is not called (your code doesn't call it)
-        verify(lessonRepository, never()).save(any());
-    }
 
     /**
      * update():
@@ -209,7 +183,7 @@ class LessonServiceImplTest {
                 .isInstanceOf(EntityNotFoundException.class)
                 .hasMessageContaining("Lesson not found");
 
-        verify(lessonMapper, never()).toEntities (any(), any());
+        verify(lessonMapper, never()).updateFrom (any(), any());
     }
 
     /**

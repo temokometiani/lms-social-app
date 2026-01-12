@@ -1,7 +1,7 @@
-package com.example.lms.Lesson.repository;
+package com.example.lms.lesson.repository;
 
 
-import com.example.lms.Lesson.model.Lesson;
+import com.example.lms.lesson.model.Lesson;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

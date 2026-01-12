@@ -1,7 +1,7 @@
-package com.example.lms.Lesson.service;
+package com.example.lms.lesson.service;
 
-import com.example.lms.Lesson.dto.request.LessonRequestDto;
-import com.example.lms.Lesson.dto.response.LessonResponseDto;
+import com.example.lms.lesson.dto.request.LessonRequestDto;
+import com.example.lms.lesson.dto.response.LessonResponseDto;
 
 import java.util.List;
 import java.util.UUID;

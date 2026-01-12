@@ -1,4 +1,4 @@
-package com.example.lms.Lesson.dto.response;
+package com.example.lms.lesson.dto.response;
 
 import lombok.*;
 import java.util.UUID;

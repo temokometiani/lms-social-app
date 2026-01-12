@@ -4,7 +4,7 @@ import com.example.lms.course.model.Course;
 import com.example.lms.course.repository.CourseRepository;
 import com.example.lms.student.dto.request.EnrollmentRequestDto;
 import com.example.lms.student.dto.response.EnrollmentResponseDto;
-import com.example.lms.student.helper.StudentCourseId;
+import com.example.lms.student.model.StudentCourseId;
 import com.example.lms.student.model.Student;
 import com.example.lms.student.model.StudentCourse;
 import com.example.lms.student.repository.StudentCourseRepository;

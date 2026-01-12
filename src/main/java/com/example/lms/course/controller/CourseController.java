@@ -41,6 +41,8 @@ public class CourseController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Course returned",
                     content = @Content(schema = @Schema(implementation = CourseResponseDto.class))),
+            @ApiResponse(responseCode = "400", description = "Bad request (invalid UUID format)",
+                    content = @Content),
             @ApiResponse(responseCode = "404", description = "Course not found", content = @Content)
     })
     @GetMapping("/{id}")
@@ -61,7 +63,8 @@ public class CourseController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Course updated",
                     content = @Content(schema = @Schema(implementation = CourseResponseDto.class))),
-            @ApiResponse(responseCode = "400", description = "Validation error", content = @Content),
+            @ApiResponse(responseCode = "400", description = "Bad request (invalid UUID / validation error)",
+                    content = @Content),
             @ApiResponse(responseCode = "404", description = "Course not found", content = @Content)
     })
     @PutMapping("/{id}")
@@ -73,6 +76,7 @@ public class CourseController {
     @Operation(summary = "Delete course by id")
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Deleted"),
+            @ApiResponse(responseCode = "400", description = "Bad request (invalid UUID format)", content = @Content),
             @ApiResponse(responseCode = "404", description = "Course not found", content = @Content)
     })
     @DeleteMapping("/{id}")
