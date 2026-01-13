@@ -70,8 +70,8 @@ public class StudentController {
                     content = @Content)
     })
     @PutMapping("/{id}")
-    public StudentResponseDto update(@PathVariable UUID id, @Valid @RequestBody StudentRequestDto request) {
-        return studentService.update(id, request);
+    public StudentResponseDto updateById(@PathVariable UUID id, @Valid @RequestBody StudentRequestDto request) {
+        return studentService.updateById(id, request);
     }
 
     @Operation(summary = "Delete student")
@@ -83,7 +83,7 @@ public class StudentController {
     })
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable UUID id) {
-        studentService.delete(id);
+    public void deleteById(@PathVariable UUID id) {
+        studentService.deleteById(id);
     }
 }

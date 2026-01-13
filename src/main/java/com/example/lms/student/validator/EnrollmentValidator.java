@@ -12,6 +12,8 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.util.UUID;
 
+import static java.util.Objects.isNull;
+
 @Component
 @RequiredArgsConstructor
 public class EnrollmentValidator {
@@ -19,13 +21,13 @@ public class EnrollmentValidator {
     private final StudentCourseRepository studentCourseRepository;
 
     public void validateStudentExists(Student student, UUID studentId) {
-        if (student == null) {
+        if (isNull(student)) {
             throw new EntityNotFoundException("Student not found: " + studentId);
         }
     }
 
     public void validateCourseExists(Course course, UUID courseId) {
-        if (course == null) {
+        if (isNull(course)) {
             throw new EntityNotFoundException("Course not found: " + courseId);
         }
     }

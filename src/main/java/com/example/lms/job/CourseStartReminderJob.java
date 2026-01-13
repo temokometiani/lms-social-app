@@ -1,17 +1,12 @@
 package com.example.lms.job;
 import com.example.lms.course.model.Course;
-import com.example.lms.course.repository.CourseRepository;
 import com.example.lms.course.service.CourseService;
 import com.example.lms.mail.CourseNotificationService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
-import com.example.lms.mail.EmailSender;
 
-import java.time.Clock;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -29,11 +24,10 @@ public class CourseStartReminderJob {
     private final CourseNotificationService courseNotificationService;
 
 
-
-
-    @Scheduled(cron = "0 0 9 * * *", zone = "Asia/Tbilisi")
-
-
+    @Scheduled(
+            cron = "${scheduler.course-start-reminder.cron}",
+            zone = "${scheduler.course-start-reminder.zone}"
+    )
     public void collectCoursesStartingTomorrow() {
         List<Course> courses = courseService.getUpcomingCourses();
 

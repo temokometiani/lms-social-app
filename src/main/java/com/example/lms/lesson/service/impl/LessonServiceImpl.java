@@ -48,13 +48,22 @@ public class LessonServiceImpl implements LessonService {
 
     @Override
     public List<LessonResponseDto> getAllByCourseId(UUID courseId) {
-        return lessonMapper.toDtos(lessonRepository.findAllByCourseId(courseId));
 
+        // validate course exists first
+        courseRepository.existsById(courseId);
+        if (!courseRepository.existsById(courseId)) {
+            throw new EntityNotFoundException("Course not found: " + courseId);
+        }
+
+        return lessonRepository.findAllByCourseId(courseId)
+                .stream()
+                .map(lessonMapper::toDto)
+                .toList();
     }
 
     @Override
     @Transactional
-    public LessonResponseDto update(UUID id, LessonRequestDto request) {
+    public LessonResponseDto updateById(UUID id, LessonRequestDto request) {
         Lesson lesson = lessonRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Lesson not found: " + id));
 
@@ -66,7 +75,7 @@ public class LessonServiceImpl implements LessonService {
 
     @Override
     @Transactional
-    public void delete(UUID id) {
+    public void deleteById(UUID id) {
         if (!lessonRepository.existsById(id)) {
             throw new EntityNotFoundException("Lesson not found: " + id);
         }

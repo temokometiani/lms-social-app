@@ -24,8 +24,7 @@ public class CourseNotificationService {
     private static final DateTimeFormatter DATE_TIME_FORMATTER =
             DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
-    private static final String SUBJECT_PREFIX =
-            "Reminder: course starts tomorrow - ";
+    private static final String SUBJECT_PATTERN = "Reminder: course starts tomorrow - %s";
 
     private static final String DEFAULT_START_TEXT = "tomorrow";
 
@@ -49,7 +48,8 @@ public class CourseNotificationService {
             return;
         }
 
-        String subject = SUBJECT_PREFIX + course.getTitle();
+        String subject = SUBJECT_PATTERN.formatted(course.getTitle());
+
 
         String start = Objects.nonNull(course.getSettings())
                 && Objects.nonNull(course.getSettings().getStartDate())

@@ -27,13 +27,14 @@ public class CourseServiceImpl implements CourseService {
     private final CourseMapper courseMapper;
     private final CourseSettingsRepository courseSettingsRepository;
 
+    private static final int UPCOMING_WINDOW_DAYS = 1;
 
     @Override
     public List<Course> getUpcomingCourses() {
-        LocalDate tomorrow = LocalDate.now().plusDays(1);
+        LocalDate tomorrow = LocalDate.now().plusDays(UPCOMING_WINDOW_DAYS);
 
         LocalDateTime from = tomorrow.atStartOfDay();
-        LocalDateTime to = tomorrow.plusDays(1).atStartOfDay();
+        LocalDateTime to = tomorrow.plusDays(UPCOMING_WINDOW_DAYS).atStartOfDay();
 
         return courseRepository.findAllBySettingsStartDateBetween(from, to);
     }
@@ -60,9 +61,9 @@ public class CourseServiceImpl implements CourseService {
 
     @Override
     public CourseResponseDto getById(UUID id) {
-        Course entity = courseRepository.findById(id)
+        Course course = courseRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Course not found: " + id));
-        return courseMapper.toDto(entity);
+        return courseMapper.toDto(course);
     }
 
     @Override
@@ -73,16 +74,16 @@ public class CourseServiceImpl implements CourseService {
 
     @Override
     @Transactional
-    public CourseResponseDto update(UUID id, CourseRequestDto request) {
-        Course entity = courseRepository.findById(id)
+    public CourseResponseDto updateById(UUID id, CourseRequestDto request) {
+        Course course = courseRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Course not found: " + id));
 
-        courseMapper.updateEntity(entity, request);
+        courseMapper.updateEntity(course, request);
 
         CourseSettings settings = courseSettingsRepository.findByCourseId(id);
         if (settings == null) {
             settings = new CourseSettings();
-            settings.setCourse(entity);
+            settings.setCourse(course);
         }
 
         settings.setStartDate(request.getStartDate());
@@ -90,21 +91,19 @@ public class CourseServiceImpl implements CourseService {
         settings.setIsPublic(request.getIsPublic());
 
         CourseSettings savedSettings = courseSettingsRepository.save(settings);
-        entity.setSettings(savedSettings);
+        course.setSettings(savedSettings);
 
-        Course saved = courseRepository.save(entity);
+        Course saved = courseRepository.save(course);
 
         return courseMapper.toDto(saved);
     }
 
 
-    public List<Course> findCoursesStartingBetween(LocalDateTime from, LocalDateTime to) {
-        return courseRepository.findAllBySettingsStartDateBetween(from, to);
-    }
+
 
     @Override
     @Transactional
-    public void delete(UUID id) {
+    public void deleteById(UUID id) {
         if (!courseRepository.existsById(id)) {
             throw new EntityNotFoundException("Course not found: " + id);
         }

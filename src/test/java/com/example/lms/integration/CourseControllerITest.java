@@ -3,6 +3,7 @@ package com.example.lms.integration;
 import com.example.lms.course.dto.request.CourseRequestDto;
 import com.example.lms.course.dto.response.CourseResponseDto;
 import com.example.lms.course.service.CourseService;
+import com.example.lms.lesson.service.LessonService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,10 +34,17 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(controllers = com.example.lms.course.controller.CourseController.class)
 class CourseControllerITest {
 
-    @Autowired MockMvc mockMvc;
-    @Autowired ObjectMapper objectMapper;
+    @Autowired
+    MockMvc mockMvc;
 
-    @MockBean CourseService courseService;
+    @Autowired
+    ObjectMapper objectMapper;
+
+    @MockBean
+    CourseService courseService;
+
+    @MockBean
+    LessonService lessonService;
 
     @Test
     void create_returns201_andBody() throws Exception {
@@ -74,15 +82,15 @@ class CourseControllerITest {
     @Test
     void create_whenInvalid_returns400() throws Exception {
         //  invalid request (example: missing required title)
-        // If your DTO rules differ, adjust fields to violate @Valid constraints.
-        String invalidJson = """
-                { "title": "", "description": "x" }
-                """;
+        // If  DTO rules differ, adjust fields to violate @Valid constraints.
+        CourseRequestDto invalidRequest = CourseRequestDto.builder()
+                .title(null)
+                .build();
 
         // Act + Assert
         mockMvc.perform(post("/api/v1/courses")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(invalidJson))
+                        .content(objectMapper.writeValueAsString(invalidRequest)))
                 .andExpect(status().isBadRequest());
 
         // Service should NOT be called if validation fails
@@ -143,7 +151,7 @@ class CourseControllerITest {
                 .coinsPaid(new BigDecimal("1.00"))
                 .build();
 
-        when(courseService.update(eq(id), any(CourseRequestDto.class))).thenReturn(response);
+        when(courseService.updateById(eq(id), any(CourseRequestDto.class))).thenReturn(response);
 
         mockMvc.perform(put("/api/v1/courses/{id}", id)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -152,7 +160,7 @@ class CourseControllerITest {
                 .andExpect(jsonPath("$.id").value(id.toString()))
                 .andExpect(jsonPath("$.title").value("Updated"));
 
-        verify(courseService).update(eq(id), any(CourseRequestDto.class));
+        verify(courseService).updateById(eq(id), any(CourseRequestDto.class));
     }
 
     @Test
@@ -162,6 +170,6 @@ class CourseControllerITest {
         mockMvc.perform(delete("/api/v1/courses/{id}", id))
                 .andExpect(status().isNoContent());
 
-        verify(courseService).delete(id);
+        verify(courseService).deleteById(id);
     }
 }

@@ -14,9 +14,9 @@ public interface StudentService {
 
     List<StudentResponseDto> getAll();
 
-    StudentResponseDto update(UUID id, StudentRequestDto request);
+    StudentResponseDto updateById(UUID id, StudentRequestDto request);
 
-    void delete(UUID id);
+    void deleteById(UUID id);
 
     List<Student> getEnrolledStudents(UUID courseId);
 }

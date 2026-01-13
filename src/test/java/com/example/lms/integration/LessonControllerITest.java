@@ -23,33 +23,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  *  get lessons by course
  *  get lesson by id
  *  delete lesson
- *  validation failure case
  */
 @WebMvcTest(controllers = LessonController.class)
 class LessonControllerITest {
 
     @Autowired MockMvc mockMvc;
-    @Autowired ObjectMapper objectMapper;
 
     @MockBean LessonService lessonService;
 
-
-    @Test
-    void create_whenInvalid_returns400() throws Exception {
-        UUID courseId = UUID.randomUUID();
-
-        // Example invalid: empty title
-        String invalidJson = """
-                { "title": "", "description": "x" }
-                """;
-
-        mockMvc.perform(post("/api/v1/courses/{courseId}/lessons", courseId)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(invalidJson))
-                .andExpect(status().isBadRequest());
-
-        verifyNoInteractions(lessonService);
-    }
 
     @Test
     void getByCourse_returns200_andList() throws Exception {
@@ -95,6 +76,6 @@ class LessonControllerITest {
         mockMvc.perform(delete("/api/v1/lessons/{id}", id))
                 .andExpect(status().isNoContent());
 
-        verify(lessonService).delete(id);
+        verify(lessonService).deleteById(id);
     }
 }

@@ -138,7 +138,7 @@ class StudentControllerITest {
                 .coins(new BigDecimal("99.00"))
                 .build();
 
-        when(studentService.update(eq(id), any(StudentRequestDto.class))).thenReturn(response);
+        when(studentService.updateById(eq(id), any(StudentRequestDto.class))).thenReturn(response);
 
         mockMvc.perform(put("/api/v1/students/{id}", id)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -147,7 +147,7 @@ class StudentControllerITest {
                 .andExpect(jsonPath("$.email").value("new@example.com"))
                 .andExpect(jsonPath("$.coins").value(99.00));
 
-        verify(studentService).update(eq(id), any(StudentRequestDto.class));
+        verify(studentService).updateById(eq(id), any(StudentRequestDto.class));
     }
 
     @Test
@@ -157,7 +157,7 @@ class StudentControllerITest {
         mockMvc.perform(delete("/api/v1/students/{id}", id))
                 .andExpect(status().isNoContent());
 
-        verify(studentService).delete(id);
+        verify(studentService).deleteById(id);
     }
 }
 

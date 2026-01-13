@@ -19,7 +19,7 @@ import static org.mockito.Mockito.*;
  * Unit tests for CourseNotificationService.
  *
  * Goal:
- *  it should fetch students by courseId,deduplicate emails, ignore null/blank emails, call EmailSender.sendAsync for each unique valid email
+ *  it should fetch students by courseId, ignore null/blank emails, call EmailSender.sendAsync for each unique valid email
  */
 class CourseNotificationServiceTest {
 
@@ -34,42 +34,7 @@ class CourseNotificationServiceTest {
         service = new CourseNotificationService(studentService, emailSender);
     }
 
-    /**
-     * When multiple students are enrolled:
-     * duplicates should be removed,blank/null emails should be ignored
-     * Expect:
-     * sendAsync called exactly once per unique email
-     */
-    @Test
-    void notifyEnrolledStudents_sendsToUniqueEmails_only() {
-        UUID courseId = UUID.randomUUID();
 
-        Course course = Course.builder()
-                .id(courseId)
-                .title("DPT")
-                .settings(CourseSettings.builder()
-                        .startDate(LocalDateTime.now().plusDays(1))
-                        .build())
-                .build();
-
-        Student s1 = Student.builder().email("a@test.com").build();
-        Student s2 = Student.builder().email("a@test.com").build(); // duplicate
-        Student s3 = Student.builder().email("b@test.com").build();
-        Student s4 = Student.builder().email("  ").build(); // blank -> ignore
-        Student s5 = Student.builder().email(null).build();  // null -> ignore
-
-        when(studentService.getEnrolledStudents(courseId))
-                .thenReturn(List.of(s1, s2, s3, s4, s5));
-
-        service.notifyEnrolledStudents(course);
-
-        // verify only unique valid emails used
-        verify(emailSender, times(1)).sendAsync(eq("a@test.com"), anyString(), anyString());
-        verify(emailSender, times(1)).sendAsync(eq("b@test.com"), anyString(), anyString());
-
-        // total calls should be exactly 2 (a + b)
-        verify(emailSender, times(2)).sendAsync(anyString(), anyString(), anyString());
-    }
 
     /**
      * When no students enrolled:

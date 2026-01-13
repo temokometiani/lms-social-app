@@ -1,15 +1,15 @@
 package com.example.lms.unit;
 
-import com.example.lms.course.repository.CourseRepository;
+import com.example.lms.course.service.CourseService;
 import com.example.lms.exception.AlreadyEnrolledException;
 import com.example.lms.student.dto.request.EnrollmentRequestDto;
 import com.example.lms.student.repository.StudentCourseRepository;
-import com.example.lms.student.repository.StudentRepository;
+import com.example.lms.student.service.StudentService;
 import com.example.lms.student.service.impl.EnrollmentServiceImpl;
 import com.example.lms.student.validator.EnrollmentValidator;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -21,23 +21,20 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class EnrollmentServiceImplTest {
 
-    @Mock private StudentRepository studentRepository;
-    @Mock private CourseRepository courseRepository;
-    @Mock private StudentCourseRepository studentCourseRepository;
-    @Mock private EnrollmentValidator enrollmentValidator;
+    @Mock
+    private StudentService studentService;
 
+    @Mock
+    private CourseService courseService;
+
+    @Mock
+    private StudentCourseRepository studentCourseRepository;
+
+    @Mock
+    private EnrollmentValidator enrollmentValidator;
+
+    @InjectMocks
     private EnrollmentServiceImpl service;
-
-    @BeforeEach
-    void setUp() {
-        service = new EnrollmentServiceImpl(
-                studentRepository,
-                courseRepository,
-                studentCourseRepository,
-                enrollmentValidator
-        );
-    }
-
 
     @Test
     void enrollAndPay_alreadyEnrolled_throws_andDoesNotSave() {
@@ -58,6 +55,8 @@ class EnrollmentServiceImplTest {
         verify(studentCourseRepository, never()).save(any());
         verify(enrollmentValidator).validateNotAlreadyEnrolled(studentId, courseId);
 
+        // fails before any locking / loading happens
+        verifyNoInteractions(studentService, courseService);
     }
 
 }

@@ -48,6 +48,10 @@ springdoc:
     operationsSorter: method
     tagsSorter: alpha
 
+scheduler:
+  course-start-reminder:
+    cron: "0 0 9 * * *"
+    zone: "Asia/Tbilisi"
 
 management:
   endpoints:

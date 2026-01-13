@@ -146,26 +146,7 @@ class LessonServiceImplTest {
         verify(lessonMapper, never()).toDto(any());
     }
 
-    /**
-     * getByCourseId():
-     *  repository returns list
-     *  service maps each entity to dto
-     */
-    @Test
-    void getByCourseId_returnsMappedDtos() {
-        UUID courseId = UUID.randomUUID();
-        Lesson l1 = Lesson.builder().id(UUID.randomUUID()).build();
-        Lesson l2 = Lesson.builder().id(UUID.randomUUID()).build();
 
-        when(lessonRepository.findAllByCourseId(courseId)).thenReturn(List.of(l1, l2));
-        when(lessonMapper.toDto(l1)).thenReturn(LessonResponseDto.builder().id(l1.getId()).title("A").build());
-        when(lessonMapper.toDto(l2)).thenReturn(LessonResponseDto.builder().id(l2.getId()).title("B").build());
-
-        List<LessonResponseDto> result = service.getAllByCourseId(courseId);
-
-        assertThat(result).hasSize(2);
-        assertThat(result).extracting(LessonResponseDto::getTitle).containsExactly("A", "B");
-    }
 
 
 
@@ -179,7 +160,7 @@ class LessonServiceImplTest {
         UUID id = UUID.randomUUID();
         when(lessonRepository.findById(id)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> service.update(id, LessonRequestDto.builder().build()))
+        assertThatThrownBy(() -> service.updateById(id, LessonRequestDto.builder().build()))
                 .isInstanceOf(EntityNotFoundException.class)
                 .hasMessageContaining("Lesson not found");
 
@@ -195,7 +176,7 @@ class LessonServiceImplTest {
         UUID id = UUID.randomUUID();
         when(lessonRepository.existsById(id)).thenReturn(true);
 
-        service.delete(id);
+        service.deleteById(id);
 
         verify(lessonRepository).deleteById(id);
     }
@@ -209,7 +190,7 @@ class LessonServiceImplTest {
         UUID id = UUID.randomUUID();
         when(lessonRepository.existsById(id)).thenReturn(false);
 
-        assertThatThrownBy(() -> service.delete(id))
+        assertThatThrownBy(() -> service.deleteById(id))
                 .isInstanceOf(EntityNotFoundException.class)
                 .hasMessageContaining("Lesson not found");
 

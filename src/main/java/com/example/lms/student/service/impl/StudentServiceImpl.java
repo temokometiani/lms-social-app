@@ -47,7 +47,7 @@ public class StudentServiceImpl implements StudentService {
 
     @Override
     @Transactional
-    public StudentResponseDto update(UUID id, StudentRequestDto request) {
+    public StudentResponseDto updateById(UUID id, StudentRequestDto request) {
         Student entity = studentRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Student not found: " + id));
 
@@ -72,7 +72,7 @@ public class StudentServiceImpl implements StudentService {
 
     @Override
     @Transactional
-    public void delete(UUID id) {
+    public void deleteById(UUID id) {
         if (!studentRepository.existsById(id)) {
             throw new EntityNotFoundException("Student not found: " + id);
         }

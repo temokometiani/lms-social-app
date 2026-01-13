@@ -130,7 +130,7 @@ class CourseServiceImplTest {
         when(courseRepository.save(existing)).thenReturn(saved);
         when(courseMapper.toDto(saved)).thenReturn(dto);
 
-        CourseResponseDto result = service.update(id, req);
+        CourseResponseDto result = service.updateById(id, req);
 
         assertThat(result).isEqualTo(dto);
 
@@ -147,7 +147,7 @@ class CourseServiceImplTest {
         UUID id = UUID.randomUUID();
         when(courseRepository.findById(id)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> service.update(id, CourseRequestDto.builder().build()))
+        assertThatThrownBy(() -> service.updateById(id, CourseRequestDto.builder().build()))
                 .isInstanceOf(EntityNotFoundException.class)
                 .hasMessageContaining("Course not found");
 
@@ -161,7 +161,7 @@ class CourseServiceImplTest {
         UUID id = UUID.randomUUID();
         when(courseRepository.existsById(id)).thenReturn(true);
 
-        service.delete(id);
+        service.deleteById(id);
 
         verify(courseRepository).existsById(id);
         verify(courseRepository).deleteById(id);
@@ -174,7 +174,7 @@ class CourseServiceImplTest {
         UUID id = UUID.randomUUID();
         when(courseRepository.existsById(id)).thenReturn(false);
 
-        assertThatThrownBy(() -> service.delete(id))
+        assertThatThrownBy(() -> service.deleteById(id))
                 .isInstanceOf(EntityNotFoundException.class)
                 .hasMessageContaining("Course not found");
 

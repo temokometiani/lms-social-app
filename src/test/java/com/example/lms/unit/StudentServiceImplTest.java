@@ -203,7 +203,7 @@ class StudentServiceImplTest {
 
         when(studentMapper.toDto(existing)).thenReturn(dto);
 
-        StudentResponseDto result = service.update(id, req);
+        StudentResponseDto result = service.updateById(id, req);
 
         // Assert entity changed (service does direct setters)
         assertThat(existing.getFirstName()).isEqualTo("New");
@@ -242,7 +242,7 @@ class StudentServiceImplTest {
         when(studentRepository.findById(id)).thenReturn(Optional.of(existing));
         when(studentRepository.existsByEmail("new@example.com")).thenReturn(true);
 
-        assertThatThrownBy(() -> service.update(id, req))
+        assertThatThrownBy(() -> service.updateById(id, req))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("already exists");
 
@@ -260,7 +260,7 @@ class StudentServiceImplTest {
         UUID id = UUID.randomUUID();
         when(studentRepository.existsById(id)).thenReturn(true);
 
-        service.delete(id);
+        service.deleteById(id);
 
         verify(studentRepository).deleteById(id);
     }
@@ -275,7 +275,7 @@ class StudentServiceImplTest {
         UUID id = UUID.randomUUID();
         when(studentRepository.existsById(id)).thenReturn(false);
 
-        assertThatThrownBy(() -> service.delete(id))
+        assertThatThrownBy(() -> service.deleteById(id))
                 .isInstanceOf(EntityNotFoundException.class)
                 .hasMessageContaining("Student not found");
 

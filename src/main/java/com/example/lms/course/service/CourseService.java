@@ -4,7 +4,6 @@ import com.example.lms.course.dto.request.CourseRequestDto;
 import com.example.lms.course.dto.response.CourseResponseDto;
 import com.example.lms.course.model.Course;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -15,9 +14,9 @@ public interface CourseService {
 
     List<CourseResponseDto> getAll();
 
-    CourseResponseDto update(UUID id, CourseRequestDto request);
+    CourseResponseDto updateById(UUID id, CourseRequestDto request);
 
-    void delete(UUID id);
+    void deleteById(UUID id);
 
     List<Course> getUpcomingCourses();
 

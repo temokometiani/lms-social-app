@@ -23,20 +23,6 @@ public class LessonController {
 
     private final LessonService lessonService;
 
-    @Operation(summary = "Create lesson for course")
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Lesson created",
-                    content = @Content(schema = @Schema(implementation = LessonResponseDto.class))),
-            @ApiResponse(responseCode = "400", description = "Validation error",
-                    content = @Content),
-            @ApiResponse(responseCode = "404", description = "Course not found",
-                    content = @Content)
-    })
-    @PostMapping("/courses/{courseId}/lessons")
-    @ResponseStatus(HttpStatus.CREATED)
-    public LessonResponseDto create(@PathVariable UUID courseId, @Valid @RequestBody LessonRequestDto request) {
-        return lessonService.create(courseId, request);
-    }
 
     @Operation(summary = "Get lessons by course id")
     @ApiResponses({
@@ -48,7 +34,7 @@ public class LessonController {
                     content = @Content)
     })
     @GetMapping("/courses/{courseId}/lessons")
-    public List<LessonResponseDto> getByCourse(@PathVariable UUID courseId) {
+    public List<LessonResponseDto> getLessonByCourseId(@PathVariable UUID courseId) {
         return lessonService.getAllByCourseId(courseId);
     }
 
@@ -76,8 +62,8 @@ public class LessonController {
                     content = @Content)
     })
     @PutMapping("/lessons/{id}")
-    public LessonResponseDto update(@PathVariable UUID id, @Valid @RequestBody LessonRequestDto request) {
-        return lessonService.update(id, request);
+    public LessonResponseDto updateById(@PathVariable UUID id, @Valid @RequestBody LessonRequestDto lessonRequestDto) {
+        return lessonService.updateById(id, lessonRequestDto);
     }
 
     @Operation(summary = "Delete lesson")
@@ -89,7 +75,7 @@ public class LessonController {
     })
     @DeleteMapping("/lessons/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable UUID id) {
-        lessonService.delete(id);
+    public void deleteById(@PathVariable UUID id) {
+        lessonService.deleteById(id);
     }
 }

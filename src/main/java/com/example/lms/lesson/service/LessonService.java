@@ -13,8 +13,8 @@ public interface LessonService {
 
     List<LessonResponseDto> getAllByCourseId(UUID courseId);
 
-    LessonResponseDto update(UUID id, LessonRequestDto request);
+    LessonResponseDto updateById(UUID id, LessonRequestDto request);
 
-    void delete(UUID id);
+    void deleteById(UUID id);
 }
 

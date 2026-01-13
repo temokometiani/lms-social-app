@@ -3,6 +3,9 @@ package com.example.lms.course.controller;
 import com.example.lms.course.dto.request.CourseRequestDto;
 import com.example.lms.course.dto.response.CourseResponseDto;
 import com.example.lms.course.service.CourseService;
+import com.example.lms.lesson.dto.request.LessonRequestDto;
+import com.example.lms.lesson.dto.response.LessonResponseDto;
+import com.example.lms.lesson.service.LessonService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -22,7 +25,7 @@ import java.util.UUID;
 public class CourseController {
 
     private final CourseService courseService;
-
+    private final LessonService lessonService;
 
     @Operation(summary = "Create course (also creates settings)")
     @ApiResponses({
@@ -36,6 +39,20 @@ public class CourseController {
         return courseService.create(request);
     }
 
+    @Operation(summary = "Create lesson for course")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Lesson created",
+                    content = @Content(schema = @Schema(implementation = LessonResponseDto.class))),
+            @ApiResponse(responseCode = "400", description = "Validation error",
+                    content = @Content),
+            @ApiResponse(responseCode = "404", description = "Course not found",
+                    content = @Content)
+    })
+    @PostMapping("/courses/{courseId}/lessons")
+    @ResponseStatus(HttpStatus.CREATED)
+    public LessonResponseDto createLesson(@PathVariable UUID courseId, @Valid @RequestBody LessonRequestDto lessonRequestDto) {
+        return lessonService.create(courseId, lessonRequestDto);
+    }
 
     @Operation(summary = "Get course by id (includes settings)")
     @ApiResponses({
@@ -68,8 +85,8 @@ public class CourseController {
             @ApiResponse(responseCode = "404", description = "Course not found", content = @Content)
     })
     @PutMapping("/{id}")
-    public CourseResponseDto update(@PathVariable UUID id, @Valid @RequestBody CourseRequestDto request) {
-        return courseService.update(id, request);
+    public CourseResponseDto updateById(@PathVariable UUID id, @Valid @RequestBody CourseRequestDto request) {
+        return courseService.updateById(id, request);
     }
 
 
@@ -81,7 +98,7 @@ public class CourseController {
     })
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable UUID id) {
-        courseService.delete(id);
+    public void deleteById(@PathVariable UUID id) {
+        courseService.deleteById(id);
     }
 }
