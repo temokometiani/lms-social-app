@@ -1,0 +1,26 @@
+spring:
+  config:
+    activate:
+      on-profile: cloud
+
+  h2:
+    console:
+      enabled: false
+
+  datasource:
+    hikari:
+      maximum-pool-size: 10
+
+  jpa:
+    properties:
+      hibernate:
+        show_sql: false
+        format_sql: false
+
+server:
+  port: ${PORT:8080}
+
+logging:
+  level:
+    root: INFO
+    liquibase: INFO

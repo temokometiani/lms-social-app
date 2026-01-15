@@ -1,0 +1,18 @@
+applications:
+  - name: lms-kometiani
+    memory: 1024M
+    instances: 1
+    path: target/lms-1.0.0.jar
+    buildpacks:
+      - sap_java_buildpack
+    env:
+      SPRING_PROFILES_ACTIVE: cloud
+      JBP_CONFIG_OPEN_JDK_JRE: '{ jre: { version: 21.+ } }'
+      TZ: Asia/Tbilisi
+    services:
+      - lms-hana-db
+      - lms-logging
+      - lms-destination
+      - lms-feature-flags
+      - lms-autoscaler
+      - lms-smtp-ups

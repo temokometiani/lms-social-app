@@ -1,43 +1,45 @@
 spring:
   application:
     name: lms
+  profiles:
+    default: local
 
-  datasource:
-    url: ${DB_URL}
-    driver-class-name: org.h2.Driver
-    username: ${DB_USERNAME}
-    password: ${DB_PASSWORD}
+  #  datasource:
+#    url: ${DB_URL}
+#    driver-class-name: org.h2.Driver
+#    username: ${DB_USERNAME}
+#    password: ${DB_PASSWORD}
 
   jpa:
     hibernate:
       ddl-auto: none
     open-in-view: false
-    properties:
-      hibernate:
-        format_sql: true
-        show_sql: true
+#    properties:
+#      hibernate:
+#        format_sql: true
+#        show_sql: true
 
-  h2:
-    console:
-      enabled: true
-      path: /h2-console
+#  h2:
+#    console:
+#      enabled: true
+#      path: /h2-console
 
   liquibase:
     enabled: true
     change-log: classpath:db/changelog/db.changelog-master.yml
 
-  mail:
-    host: sandbox.smtp.mailtrap.io
-    port: 2525
-    username: c8fa6d8049d201
-    password: 84947cb75f32c6
-    properties:
-      mail:
-        smtp:
-          auth: true
-          starttls:
-            enable: true
-            required: true
+#  mail:
+#    host: sandbox.smtp.mailtrap.io
+#    port: 2525
+#    username: c8fa6d8049d201
+#    password: 84947cb75f32c6
+#    properties:
+#      mail:
+#        smtp:
+#          auth: true
+#          starttls:
+#            enable: true
+#            required: true
 
 
 springdoc:
@@ -65,15 +67,15 @@ management:
 info:
   app:
     name: Learning Management System
-    description: LMS - Stage 1 (Spring Basics)
+    description: LMS - Stage 2 (Spring Basics)
     version: 1.0.0
 
 
-logging:
-  level:
-    org.hibernate.SQL: debug
-    org.hibernate.type.descriptor.sql: trace
-    liquibase: info
+#logging:
+#  level:
+#    org.hibernate.SQL: debug
+#    org.hibernate.type.descriptor.sql: trace
+#    liquibase: info
 
 app:
   mail:
