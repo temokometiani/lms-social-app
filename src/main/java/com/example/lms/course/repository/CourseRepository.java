@@ -15,12 +15,6 @@ import java.util.UUID;
 @Repository
 public interface CourseRepository extends JpaRepository<Course, UUID> {
 
-//    @Query("""
-//                select sc.course
-//                from StudentCourse sc
-//                where sc.student.id = :studentId
-//            """)
-//    List<Course> findCoursesByStudentId(UUID studentId);
 
     List<Course> findAllBySettingsStartDateBetween(LocalDateTime from, LocalDateTime to);
 
