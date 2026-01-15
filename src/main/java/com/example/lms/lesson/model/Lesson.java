@@ -22,7 +22,7 @@ public class Lesson {
     private Integer duration;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "course.id")
+    @JoinColumn(name = "course_id")
     private Course course;
 }
 

@@ -45,7 +45,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
         Course course = courseRepository.findByIdForUpdate(courseId);
         enrollmentValidator.validateCourseExists(course, courseId);
 
-        // re-check after locks (race-condition safe)
+        // re-check after locks
         enrollmentValidator.validateNotAlreadyEnrolled(studentId, courseId);
 
 

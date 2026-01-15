@@ -48,7 +48,7 @@ public class CourseController {
             @ApiResponse(responseCode = "404", description = "Course not found",
                     content = @Content)
     })
-    @PostMapping("/courses/{courseId}/lessons")
+    @PostMapping("/{courseId}/lessons")
     @ResponseStatus(HttpStatus.CREATED)
     public LessonResponseDto createLesson(@PathVariable UUID courseId, @Valid @RequestBody LessonRequestDto lessonRequestDto) {
         return lessonService.create(courseId, lessonRequestDto);
