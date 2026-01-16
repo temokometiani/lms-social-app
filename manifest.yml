@@ -1,18 +1,21 @@
 applications:
   - name: lms-kometiani
-    memory: 1024M
+    memory: 1000M
     instances: 1
     path: target/lms-1.0.0.jar
     buildpacks:
-      - sap_java_buildpack
+      - sap_java_buildpack_jakarta
     env:
       SPRING_PROFILES_ACTIVE: cloud
+      JBP_CONFIG_COMPONENTS: "jres: ['com.sap.xs.java.buildpack.jdk.SAPMachineJDK']"
+#      JBP_CONFIG_JAVA_OPTS: "[java_opts: '-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=5000']"
       JBP_CONFIG_OPEN_JDK_JRE: '{ jre: { version: 21.+ } }'
+      JBP_CONFIG_SAP_MACHINE_JDK: '{ version: 21.+ }'
       TZ: Asia/Tbilisi
+      JBP_CONFIG_SAPJVM_MEMORY_STACK_THREADS: '50'
     services:
       - lms-hana-db
       - lms-logging
       - lms-destination
       - lms-feature-flags
       - lms-autoscaler
-      - lms-smtp-ups

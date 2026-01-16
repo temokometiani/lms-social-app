@@ -5,6 +5,7 @@ import com.example.lms.student.model.Student;
 import com.example.lms.student.service.StudentService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import java.time.format.DateTimeFormatter;
@@ -18,6 +19,7 @@ import java.util.UUID;
  */
 @Slf4j
 @Service
+@ConditionalOnProperty(name = "app.mail.enabled", havingValue = "true")
 @RequiredArgsConstructor
 public class CourseNotificationService {
 

@@ -4,14 +4,15 @@ import com.example.lms.config.MailProperties;
 import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
-
 import java.nio.charset.StandardCharsets;
 
 @Slf4j
+@ConditionalOnProperty(name = "app.mail.enabled", havingValue = "true")
 @Service
 @RequiredArgsConstructor
 public class EmailSender {

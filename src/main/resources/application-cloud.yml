@@ -1,3 +1,7 @@
+app:
+  mail:
+    enabled: false
+
 spring:
   config:
     activate:
@@ -16,6 +20,15 @@ spring:
       hibernate:
         show_sql: false
         format_sql: false
+
+management:
+  health:
+    mail:
+      enabled: false
+
+scheduler:
+  course-start-reminder:
+    enabled: false
 
 server:
   port: ${PORT:8080}

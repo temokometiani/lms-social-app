@@ -4,6 +4,7 @@ import com.example.lms.course.service.CourseService;
 import com.example.lms.mail.CourseNotificationService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -16,7 +17,9 @@ import java.util.List;
  *  - for each course, find enrolled students
  *  - send emails via custom thread pool (@Async)
  */
+
 @Slf4j
+@ConditionalOnProperty(name = "app.mail.enabled", havingValue = "true")
 @Component
 @RequiredArgsConstructor
 public class CourseStartReminderJob {
