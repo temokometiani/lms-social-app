@@ -6,14 +6,17 @@ spring:
   config:
     activate:
       on-profile: cloud
+  datasource:
+#    generate-unique-name: false
+    url: ${vcap.services.lms-hana-db.credentials.url}
+    username: ${vcap.services.lms-hana-db.credentials.user}
+    password: ${vcap.services.lms-hana-db.credentials.password}
+#    hikari:
+#      maximum-pool-size: 10
 
   h2:
     console:
       enabled: false
-
-  datasource:
-    hikari:
-      maximum-pool-size: 10
 
   jpa:
     properties:

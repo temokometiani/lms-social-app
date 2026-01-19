@@ -19,3 +19,4 @@ applications:
       - lms-destination
       - lms-feature-flags
       - lms-autoscaler
+
