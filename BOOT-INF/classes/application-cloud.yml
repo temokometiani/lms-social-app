@@ -1,0 +1,48 @@
+app:
+  mail:
+    enabled: false
+
+spring:
+  config:
+    activate:
+      on-profile: cloud
+  datasource:
+#    generate-unique-name: false
+    url: ${vcap.services.lms-hana-db.credentials.url}
+    username: ${vcap.services.lms-hana-db.credentials.user}
+    password: ${vcap.services.lms-hana-db.credentials.password}
+#    hikari:
+#      maximum-pool-size: 10
+
+#  h2:
+#    console:
+#      enabled: false
+
+  liquibase:
+    default-schema: ${vcap.services.lms-hana-db.credentials.schema}
+
+  jpa:
+    properties:
+      hibernate:
+        default_schema: ${vcap.services.lms-hana-db.credentials.schema}
+        show_sql: false
+        format_sql: false
+        type:
+          preferred_uuid_jdbc_type: CHAR
+
+#management:
+#  health:
+#    mail:
+#      enabled: false
+#
+#scheduler:
+#  course-start-reminder:
+#    enabled: false
+
+server:
+  port: ${PORT:8080}
+
+logging:
+  level:
+    root: INFO
+    liquibase: INFO

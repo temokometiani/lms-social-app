@@ -8,7 +8,7 @@
             columns:
               - column:
                   name: id
-                  type: uuid
+                  type: nvarchar(36)
                   constraints:
                     primaryKey: true
               - column:
@@ -22,7 +22,7 @@
                   type: boolean
               - column:
                   name: course_id
-                  type: uuid
+                  type: nvarchar(36)
         - addForeignKeyConstraint:
             baseTableName: course_settings
             baseColumnNames: course_id

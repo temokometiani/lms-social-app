@@ -8,7 +8,7 @@ databaseChangeLog:
             columns:
               - column:
                   name: id
-                  type: uuid
+                  type: nvarchar(36)
                   constraints:
                     primaryKey: true
               - column:

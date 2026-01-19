@@ -8,7 +8,7 @@ databaseChangeLog:
             columns:
               - column:
                   name: id
-                  type: uuid
+                  type: nvarchar(36)
                   constraints:
                     primaryKey: true
               - column:
@@ -19,7 +19,7 @@ databaseChangeLog:
                   type: int
               - column:
                   name: course_id
-                  type: uuid
+                  type: nvarchar(36)
         - addForeignKeyConstraint:
             baseTableName: lesson
             baseColumnNames: course_id
