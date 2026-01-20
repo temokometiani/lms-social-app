@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <configuration>
 
-    <!-- read values from application.yml -->
+    <!-- Spring properties -->
     <springProperty scope="context"
                     name="APP_NAME"
                     source="spring.application.name"
@@ -12,12 +12,15 @@
                     source="info.app.version"
                     defaultValue="dev"/>
 
-    <!-- LOCAL -->
+    <!-- ================= LOCAL ================= -->
     <springProfile name="local">
 
         <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
             <encoder>
-                <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - ${APP_NAME}:${APP_VERSION} - %msg%n</pattern>
+                <pattern>
+                    %d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36}
+                    - ${APP_NAME}:${APP_VERSION} - %msg%n
+                </pattern>
             </encoder>
         </appender>
 
@@ -27,13 +30,23 @@
 
     </springProfile>
 
-    <!-- CLOUD JSON -->
+    <!-- ================= CLOUD  ================= -->
     <springProfile name="cloud">
 
         <appender name="JSON_CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
             <encoder class="net.logstash.logback.encoder.LogstashEncoder">
-                <!-- add constant fields to every log line -->
-                <customFields>{"app_name":"${APP_NAME}","app_version":"${APP_VERSION}"}</customFields>
+
+                <includeLoggerName>true</includeLoggerName>
+                <includeThreadName>true</includeThreadName>
+                <includeLevel>true</includeLevel>
+
+                <customFields>
+                    {
+                    "app_name":"${APP_NAME}",
+                    "app_version":"${APP_VERSION}"
+                    }
+                </customFields>
+
             </encoder>
         </appender>
 
