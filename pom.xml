@@ -127,6 +127,12 @@
             <scope>test</scope>
         </dependency>
 
+        <!-- connectivity -->
+        <dependency>
+            <groupId>com.sap.cloud.sdk.cloudplatform</groupId>
+            <artifactId>cloudplatform-connectivity</artifactId>
+        </dependency>
+
         <!-- cf -->
         <dependency>
             <groupId>com.sap.cloud.sdk</groupId>
