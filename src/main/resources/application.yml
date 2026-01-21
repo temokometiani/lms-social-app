@@ -4,43 +4,14 @@ spring:
   profiles:
     default: local
 
-  #  datasource:
-#    url: ${DB_URL}
-#    driver-class-name: org.h2.Driver
-#    username: ${DB_USERNAME}
-#    password: ${DB_PASSWORD}
-
   jpa:
     hibernate:
       ddl-auto: none
     open-in-view: false
-#    properties:
-#      hibernate:
-#        format_sql: true
-#        show_sql: true
-
-#  h2:
-#    console:
-#      enabled: true
-#      path: /h2-console
 
   liquibase:
     enabled: true
     change-log: classpath:db/changelog/db.changelog-master.yml
-
-#  mail:
-#    host: sandbox.smtp.mailtrap.io
-#    port: 2525
-#    username: c8fa6d8049d201
-#    password: 84947cb75f32c6
-#    properties:
-#      mail:
-#        smtp:
-#          auth: true
-#          starttls:
-#            enable: true
-#            required: true
-
 
 springdoc:
   api-docs:
@@ -70,6 +41,53 @@ info:
     description: LMS - Stage 2 (Spring Basics)
     version: 1.0.0
 
+app:
+  mail:
+    from: no-reply@lms.local
+    enabled: false
+  async:
+    mail:
+      core-pool-size: 4
+      max-pool-size: 8
+      queue-capacity: 200
+      thread-name-prefix: mail-
+  SMTP:
+    destination-name: SMTP_SERVER_DEST
+    ups-name: lms-smtp
+
+server:
+  port: 8080
+
+  #  datasource:
+#    url: ${DB_URL}
+#    driver-class-name: org.h2.Driver
+#    username: ${DB_USERNAME}
+#    password: ${DB_PASSWORD}
+
+#    properties:
+#      hibernate:
+#        format_sql: true
+#        show_sql: true
+
+#  h2:
+#    console:
+#      enabled: true
+#      path: /h2-console
+
+#  mail:
+#    host: sandbox.smtp.mailtrap.io
+#    port: 2525
+#    username: c8fa6d8049d201
+#    password: 84947cb75f32c6
+#    properties:
+#      mail:
+#        smtp:
+#          auth: true
+#          starttls:
+#            enable: true
+#            required: true
+
+
 
 #logging:
 #  level:
@@ -77,15 +95,4 @@ info:
 #    org.hibernate.type.descriptor.sql: trace
 #    liquibase: info
 
-app:
-  mail:
-    from: no-reply@lms.local
-  async:
-    mail:
-      core-pool-size: 4
-      max-pool-size: 8
-      queue-capacity: 200
-      thread-name-prefix: mail-
 
-server:
-  port: 8080
