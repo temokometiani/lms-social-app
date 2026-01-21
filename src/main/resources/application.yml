@@ -51,7 +51,7 @@ app:
       max-pool-size: 8
       queue-capacity: 200
       thread-name-prefix: mail-
-  SMTP:
+  smtp:
     destination-name: SMTP_SERVER_DEST
     ups-name: lms-smtp
 

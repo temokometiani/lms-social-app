@@ -7,51 +7,66 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.util.Objects;
 
-public class VcapSmtpCredentialsProvider implements SmtpCredentialsProvider {
+public final class VcapSmtpCredentialsProvider implements SmtpCredentialsProvider {
 
     private final ObjectMapper objectMapper;
-    private final String serviceInstanceName;
+    private final String upsInstanceName;
 
-    public VcapSmtpCredentialsProvider(ObjectMapper objectMapper, String serviceInstanceName) {
-        this.objectMapper = Objects.requireNonNull(objectMapper);
-        this.serviceInstanceName = Objects.requireNonNull(serviceInstanceName);
+    // parse VCAP once (lazy)
+    private volatile SmtpCredentials cached;
+
+    public VcapSmtpCredentialsProvider(ObjectMapper objectMapper, String upsInstanceName) {
+        this.objectMapper = Objects.requireNonNull(objectMapper, "objectMapper");
+        this.upsInstanceName = Objects.requireNonNull(upsInstanceName, "upsInstanceName");
     }
 
     @Override
     public SmtpCredentials get() {
+        // fast path
+        SmtpCredentials result = cached;
+        if (result != null) return result;
+
+        synchronized (this) {
+            if (cached != null) return cached;
+            cached = readFromVcap();
+            return cached;
+        }
+    }
+
+    private SmtpCredentials readFromVcap() {
+        String vcap = System.getenv("VCAP_SERVICES");
+        if (vcap == null || vcap.isBlank()) {
+            throw new IllegalStateException("VCAP_SERVICES is missing/blank. UPS '" + upsInstanceName + "' cannot be read.");
+        }
+
         try {
-            String vcap = System.getenv("VCAP_SERVICES");
-            if (vcap == null || vcap.isBlank()) {
-                throw new IllegalStateException("VCAP_SERVICES not found");
-            }
-
             JsonNode root = objectMapper.readTree(vcap);
-            JsonNode upsArr = root.get("user-provided");
+            JsonNode userProvidedArr = root.get("user-provided");
 
-            if (upsArr == null || !upsArr.isArray()) {
-                throw new IllegalStateException("No 'user-provided' services found in VCAP_SERVICES");
+            if (userProvidedArr == null || !userProvidedArr.isArray()) {
+                throw new IllegalStateException("VCAP_SERVICES has no 'user-provided' section. UPS '" + upsInstanceName + "' not found.");
             }
 
             JsonNode match = null;
-            for (JsonNode item : upsArr) {
-                String name = item.path("name").asText();
-                if (serviceInstanceName.equals(name)) {
+            for (JsonNode item : userProvidedArr) {
+                String name = item.path("name").asText("");
+                if (upsInstanceName.equals(name)) {
                     match = item;
                     break;
                 }
             }
 
             if (match == null) {
-                throw new IllegalStateException("UPS '" + serviceInstanceName + "' not found in VCAP_SERVICES");
+                throw new IllegalStateException("UPS '" + upsInstanceName + "' not found in VCAP_SERVICES user-provided bindings.");
             }
 
             JsonNode creds = match.get("credentials");
             if (creds == null || creds.isNull()) {
-                throw new IllegalStateException("UPS '" + serviceInstanceName + "' has no credentials");
+                throw new IllegalStateException("UPS '" + upsInstanceName + "' has no 'credentials' object in VCAP_SERVICES.");
             }
 
             String host = required(creds, "host");
-            int port = Integer.parseInt(required(creds, "port"));
+            int port = requiredInt(creds, "port");
             String user = required(creds, "user");
             String password = required(creds, "password");
             String from = required(creds, "from");
@@ -59,15 +74,24 @@ public class VcapSmtpCredentialsProvider implements SmtpCredentialsProvider {
             return new SmtpCredentials(host, port, user, password, from);
 
         } catch (Exception e) {
-            throw new IllegalStateException("Failed to read SMTP credentials from UPS '" + serviceInstanceName + "'", e);
+            throw new IllegalStateException("Failed to parse SMTP UPS '" + upsInstanceName + "' from VCAP_SERVICES: " + e.getMessage(), e);
         }
     }
 
-    private static String required(JsonNode node, String key) {
-        String val = node.path(key).asText(null);
-        if (val == null || val.isBlank()) {
-            throw new IllegalStateException("Missing/blank UPS credential: " + key);
+    private static String required(JsonNode creds, String key) {
+        String v = creds.path(key).asText(null);
+        if (v == null || v.isBlank()) {
+            throw new IllegalStateException("UPS credentials missing/blank key: '" + key + "'");
         }
-        return val;
+        return v.trim();
+    }
+
+    private static int requiredInt(JsonNode creds, String key) {
+        String v = required(creds, key);
+        try {
+            return Integer.parseInt(v);
+        } catch (NumberFormatException ex) {
+            throw new IllegalStateException("UPS credential '" + key + "' must be an integer, but was: '" + v + "'");
+        }
     }
 }

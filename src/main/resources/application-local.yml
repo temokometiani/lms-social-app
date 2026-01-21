@@ -1,7 +1,3 @@
-app:
-  mail:
-    enabled: true
-
 spring:
   config:
     activate:
@@ -33,12 +29,13 @@ spring:
       mail:
         smtp:
           auth: true
-#          starttls:
-#            enable: true
-#            required: true
 
 logging:
   level:
     org.hibernate.SQL: debug
     org.hibernate.type.descriptor.sql: trace
     liquibase: info
+
+app:
+  mail:
+    enabled: true
