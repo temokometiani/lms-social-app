@@ -54,6 +54,7 @@ app:
   smtp:
     destination-name: SMTP_SERVER_DEST
     ups-name: lms-smtp
+    feature-flag-key: smtp.destination.enabled
 
 server:
   port: 8080

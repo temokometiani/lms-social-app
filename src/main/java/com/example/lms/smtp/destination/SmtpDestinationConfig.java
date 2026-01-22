@@ -1,7 +1,8 @@
 package com.example.lms.smtp.destination;
 
+import com.example.lms.featureflags.FeatureFlagService;
+import com.example.lms.smtp.FeatureFlagBasedSmtpCredentialsProvider;
 import com.example.lms.smtp.SmtpCredentialsProvider;
-import com.example.lms.smtp.SmtpDestinationProvider;
 import com.example.lms.smtp.vcap.VcapSmtpCredentialsProvider;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
@@ -52,14 +53,23 @@ public class SmtpDestinationConfig {
         return new VcapSmtpCredentialsProvider(objectMapper, upsName);
     }
 
-
-    // Final provider used by the app in cloud:
-
+    /**
+     * provider used by EmailSender in CLOUD:
+     * flag enabled -> Destination
+     * flag disabled -> UPS (VCAP)
+     */
     @Bean
     public SmtpCredentialsProvider smtpCredentialsProvider(
+            FeatureFlagService featureFlagService,
             DestinationSmtpCredentialsProvider destinationProvider,
-            VcapSmtpCredentialsProvider vcapProvider
+            VcapSmtpCredentialsProvider upsProvider,
+            @Value("${app.smtp.feature-flag-key:smtp.destination.enabled}") String flagKey
     ) {
-        return new SmtpDestinationProvider(destinationProvider, vcapProvider);
+        return new FeatureFlagBasedSmtpCredentialsProvider(
+                featureFlagService,
+                flagKey,
+                destinationProvider,
+                upsProvider
+        );
     }
 }

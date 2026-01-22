@@ -31,6 +31,10 @@ logging:
 app:
   mail:
     enabled: false
+  smtp:
+    destination-name: SMTP_SERVER_DEST
+    ups-name: lms-smtp
+    feature-flag-key: smtp.destination.enabled
 
 #    hikari:
 #      maximum-pool-size: 10
