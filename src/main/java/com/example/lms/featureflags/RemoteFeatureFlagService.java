@@ -10,11 +10,7 @@ public class RemoteFeatureFlagService implements FeatureFlagService {
     private final VcapServicesFeatureFlagsBindingReader bindingReader;
     private final FeatureFlagsClient client;
     private final ObjectMapper objectMapper;
-
-
-     //  /api/v1/flags/{key}
-
-    private final String pathTemplate;
+    private final String pathTemplate; // e.g. "/api/v2/evaluate/{key}"
 
     public RemoteFeatureFlagService(
             VcapServicesFeatureFlagsBindingReader bindingReader,
@@ -30,43 +26,17 @@ public class RemoteFeatureFlagService implements FeatureFlagService {
 
     @Override
     public boolean isEnabled(String key) {
-        FeatureFlagsBindingCredentials binding = bindingReader.read();
+        FeatureFlagsBindingCredentials c = bindingReader.read();
 
-        String path = pathTemplate.replace("{key}", key);
+        String path = pathTemplate.replace("{key}", FeatureFlagsClient.encodeKey(key));
+        String raw = client.getRaw(c, path);
 
-        String raw = client.getRaw(
-                binding.uri().toString(),
-                path,
-                binding.username(),
-                binding.password()
-        );
-
-        if (raw == null || raw.isBlank()) {
-            throw new IllegalStateException("Feature flags API returned empty response for key=" + key);
-        }
-
-        return parseEnabled(raw, key);
-    }
-
-    private boolean parseEnabled(String rawJson, String key) {
         try {
-            JsonNode json = objectMapper.readTree(rawJson);
-
-            JsonNode enabled =
-                    json.get("enabled") != null ? json.get("enabled")
-                            : json.path("flag").get("enabled") != null ? json.path("flag").get("enabled")
-                            : json.get("value") != null ? json.get("value")
-                            : null;
-
-            if (enabled == null || enabled.isNull()) {
-                throw new IllegalStateException("Cannot find 'enabled' (or 'value') in feature flag response for key=" + key
-                        + ". Raw=" + rawJson);
-            }
-
-            return enabled.asBoolean();
-
+            JsonNode json = objectMapper.readTree(raw);
+            // SAP Feature Flags: variation is "true"/"false"
+            return Boolean.parseBoolean(json.path("variation").asText("false"));
         } catch (Exception e) {
-            throw new IllegalStateException("Failed to parse feature flag response for key=" + key + ". Raw=" + rawJson, e);
+            throw new IllegalStateException("Failed to parse Feature Flags response: " + raw, e);
         }
     }
 }

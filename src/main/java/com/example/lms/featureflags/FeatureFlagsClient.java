@@ -1,7 +1,6 @@
 package com.example.lms.featureflags;
 
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
 import org.springframework.web.client.RestClient;
 
 import java.nio.charset.StandardCharsets;
@@ -16,22 +15,33 @@ public class FeatureFlagsClient {
         this.restClient = Objects.requireNonNull(restClient);
     }
 
-    public String getRaw(String baseUri, String path, String username, String password) {
-        String url = normalizeBase(baseUri) + path;
-
-        String basic = Base64.getEncoder()
-                .encodeToString((username + ":" + password).getBytes(StandardCharsets.UTF_8));
+    public String getRaw(FeatureFlagsBindingCredentials c, String path) {
+        String base = stripTrailingSlash(c.uri().toString());
+        String url = base + ensureLeadingSlash(path);
 
         return restClient.get()
                 .uri(url)
-                .header(HttpHeaders.AUTHORIZATION, "Basic " + basic)
-                .accept(MediaType.APPLICATION_JSON)
+                .header(HttpHeaders.AUTHORIZATION, basicAuth(c.username(), c.password()))
                 .retrieve()
                 .body(String.class);
     }
 
-    private static String normalizeBase(String base) {
-        if (base.endsWith("/")) return base.substring(0, base.length() - 1);
-        return base;
+    public static String encodeKey(String key) {
+        return org.springframework.web.util.UriUtils.encodePathSegment(key, StandardCharsets.UTF_8);
+    }
+
+
+    private static String basicAuth(String username, String password) {
+        String token = Base64.getEncoder().encodeToString((username + ":" + password)
+                .getBytes(StandardCharsets.UTF_8));
+        return "Basic " + token;
+    }
+
+    private static String stripTrailingSlash(String s) {
+        return s.endsWith("/") ? s.substring(0, s.length() - 1) : s;
+    }
+
+    private static String ensureLeadingSlash(String s) {
+        return s.startsWith("/") ? s : "/" + s;
     }
 }

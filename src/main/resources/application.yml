@@ -42,6 +42,8 @@ info:
     version: 1.0.0
 
 app:
+  feature-flags:
+    path-template: /api/v1/flags/{key}
   mail:
     from: no-reply@lms.local
     enabled: false
@@ -54,7 +56,8 @@ app:
   smtp:
     destination-name: SMTP_SERVER_DEST
     ups-name: lms-smtp
-    feature-flag-key: smtp.destination.enabled
+    feature-flags-path: /api/v2/evaluate/{key}
+    feature-flag-key: decider
 
 server:
   port: 8080

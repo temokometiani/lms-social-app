@@ -10,19 +10,19 @@ import java.util.Objects;
 public class DestinationSmtpCredentialsProvider implements SmtpCredentialsProvider {
 
     private final VcapServicesDestinationBindingReader bindingReader;
-    private final OAuthTokenClient tokenClient;
-    private final DestinationServiceClient destinationClient;
+    private final OAuthTokenClient oAuthTokenClient;
+    private final DestinationServiceClient destinationServiceClient;
     private final String destinationName;
 
     public DestinationSmtpCredentialsProvider(
             VcapServicesDestinationBindingReader bindingReader,
-            OAuthTokenClient tokenClient,
-            DestinationServiceClient destinationClient,
+            OAuthTokenClient oAuthTokenClient,
+            DestinationServiceClient destinationServiceClient,
             String destinationName
     ) {
         this.bindingReader = Objects.requireNonNull(bindingReader);
-        this.tokenClient = Objects.requireNonNull(tokenClient);
-        this.destinationClient = Objects.requireNonNull(destinationClient);
+        this.oAuthTokenClient = Objects.requireNonNull(oAuthTokenClient);
+        this.destinationServiceClient = Objects.requireNonNull(destinationServiceClient);
         this.destinationName = Objects.requireNonNull(destinationName);
     }
 
@@ -30,13 +30,13 @@ public class DestinationSmtpCredentialsProvider implements SmtpCredentialsProvid
     public SmtpCredentials get() {
         DestinationBindingCredentials binding = bindingReader.read();
 
-        String token = tokenClient.getClientCredentialsToken(
+        String token = oAuthTokenClient.getClientCredentialsToken(
                 binding.tokenUri().toString(),
                 binding.clientid(),
                 binding.clientsecret()
         );
 
-        DestinationResponse destination = destinationClient.getDestination(
+        DestinationResponse destination = destinationServiceClient.getDestination(
                 binding.destinationUri().toString(),
                 token,
                 destinationName
@@ -51,30 +51,38 @@ public class DestinationSmtpCredentialsProvider implements SmtpCredentialsProvid
             throw new IllegalStateException("Destination '" + destinationName + "' has no additionalProperties.");
         }
 
-        String host = requiredString(props, "mail.host");
-        int port = requiredInt(props, "mail.port");
-        String username = requiredString(props, "mail.username");
-        String password = requiredString(props, "mail.password");
-        String from = requiredString(props, "mail.from");
+        String host = requiredString(props, "mail.host", destinationName);
+        int port = requiredInt(props, "mail.port", destinationName);
+        String username = requiredString(props, "mail.username", destinationName);
+        String password = requiredString(props, "mail.password", destinationName);
+        String from = requiredString(props, "mail.from", destinationName);
 
         return new SmtpCredentials(host, port, username, password, from);
     }
 
-    private static String requiredString(Map<String, Object> props, String key) {
-        Object v = props.get(key);
-        if (v == null) throw new IllegalStateException("Missing destination property: " + key);
-        String s = String.valueOf(v).trim();
-        if (s.isBlank()) throw new IllegalStateException("Blank destination property: " + key);
+    private static String requiredString(Map<String, Object> props, String key, String destName) {
+        Object val = props.get(key);
+        if (val == null) {
+            throw new IllegalStateException("Destination '" + destName + "' missing additionalProperties key: " + key);
+        }
+        String s = String.valueOf(val).trim();
+        if (s.isBlank()) {
+            throw new IllegalStateException("Destination '" + destName + "' has blank additionalProperties key: " + key);
+        }
         return s;
     }
 
-    private static int requiredInt(Map<String, Object> props, String key) {
-        Object v = props.get(key);
-        if (v == null) throw new IllegalStateException("Missing destination property: " + key);
+    private static int requiredInt(Map<String, Object> props, String key, String destName) {
+        Object val = props.get(key);
+        if (val == null) {
+            throw new IllegalStateException("Destination '" + destName + "' missing additionalProperties key: " + key);
+        }
         try {
-            return Integer.parseInt(String.valueOf(v).trim());
+            return Integer.parseInt(String.valueOf(val).trim());
         } catch (Exception e) {
-            throw new IllegalStateException("Invalid int for destination property '" + key + "': " + v);
+            throw new IllegalStateException(
+                    "Destination '" + destName + "' key '" + key + "' is not a valid int: " + val, e
+            );
         }
     }
 }

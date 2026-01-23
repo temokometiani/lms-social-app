@@ -23,27 +23,32 @@ public class VcapServicesFeatureFlagsBindingReader {
 
             JsonNode root = objectMapper.readTree(vcap);
 
-            JsonNode ffArr = root.get("feature-flags");
-            if (ffArr == null || !ffArr.isArray() || ffArr.isEmpty()) {
+            // In your VCAP: label is "feature-flags"
+            JsonNode arr = root.get("feature-flags");
+            if (arr == null || !arr.isArray() || arr.isEmpty()) {
                 throw new IllegalStateException("No 'feature-flags' service binding found in VCAP_SERVICES");
             }
 
-            JsonNode creds = ffArr.get(0).path("credentials");
-            URI uri = URI.create(required(creds, "uri"));
+            JsonNode creds = arr.get(0).path("credentials");
+            String uri = required(creds, "uri");
             String username = required(creds, "username");
             String password = required(creds, "password");
 
-            return new FeatureFlagsBindingCredentials(uri, username, password);
+            return new FeatureFlagsBindingCredentials(
+                    URI.create(uri),
+                    username,
+                    password
+            );
 
         } catch (Exception e) {
             throw new IllegalStateException("Failed to read Feature Flags binding from VCAP_SERVICES", e);
         }
     }
 
-    private static String required(JsonNode node, String field) {
-        String val = node.path(field).asText(null);
+    private static String required(JsonNode node, String key) {
+        String val = node.path(key).asText(null);
         if (val == null || val.isBlank()) {
-            throw new IllegalStateException("Missing/blank feature-flags credential: " + field);
+            throw new IllegalStateException("Missing/blank Feature Flags credential: " + key);
         }
         return val;
     }

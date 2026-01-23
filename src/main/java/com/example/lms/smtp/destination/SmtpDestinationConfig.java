@@ -15,55 +15,53 @@ import org.springframework.web.client.RestClient;
 @Profile("cloud")
 public class SmtpDestinationConfig {
 
-    @Bean
-    public RestClient restClient(RestClient.Builder builder) {
-        return builder.build();
-    }
+//    @Bean
+//    public RestClient restClient(RestClient.Builder builder) {
+//        return builder.build();
+//    }
 
     @Bean
-    public VcapServicesDestinationBindingReader vcapServicesDestinationBindingReader(ObjectMapper objectMapper) {
+    public VcapServicesDestinationBindingReader vcapReader(ObjectMapper objectMapper) {
         return new VcapServicesDestinationBindingReader(objectMapper);
     }
 
     @Bean
-    public OAuthTokenClient oAuthTokenClient(RestClient restClient, ObjectMapper objectMapper) {
+    public OAuthTokenClient tokenClient(RestClient restClient, ObjectMapper objectMapper) {
         return new OAuthTokenClient(restClient, objectMapper);
     }
 
     @Bean
-    public DestinationServiceClient destinationServiceClient(RestClient restClient) {
+    public DestinationServiceClient destinationClient(RestClient restClient) {
         return new DestinationServiceClient(restClient);
     }
 
     @Bean
-    public DestinationSmtpCredentialsProvider destinationSmtpCredentialsProvider(
+    public DestinationSmtpCredentialsProvider destinationProvider(
             VcapServicesDestinationBindingReader reader,
             OAuthTokenClient tokenClient,
             DestinationServiceClient destinationClient,
-            @Value("${app.smtp.destination-name:SMTP_SERVER_DEST}") String destinationName
+            @Value("${app.smtp.destination-name}") String destinationName
     ) {
-        return new DestinationSmtpCredentialsProvider(reader, tokenClient, destinationClient, destinationName);
+        return new DestinationSmtpCredentialsProvider(
+                reader, tokenClient, destinationClient, destinationName
+        );
     }
 
     @Bean
-    public VcapSmtpCredentialsProvider vcapSmtpCredentialsProvider(
+    public VcapSmtpCredentialsProvider upsProvider(
             ObjectMapper objectMapper,
-            @Value("${app.smtp.ups-name:lms-smtp}") String upsName
+            @Value("${app.smtp.ups-name}") String upsName
     ) {
         return new VcapSmtpCredentialsProvider(objectMapper, upsName);
     }
 
-    /**
-     * provider used by EmailSender in CLOUD:
-     * flag enabled -> Destination
-     * flag disabled -> UPS (VCAP)
-     */
+    //  FINAL PROVIDER
     @Bean
     public SmtpCredentialsProvider smtpCredentialsProvider(
             FeatureFlagService featureFlagService,
             DestinationSmtpCredentialsProvider destinationProvider,
             VcapSmtpCredentialsProvider upsProvider,
-            @Value("${app.smtp.feature-flag-key:smtp.destination.enabled}") String flagKey
+            @Value("${app.smtp.feature-flag-key}") String flagKey
     ) {
         return new FeatureFlagBasedSmtpCredentialsProvider(
                 featureFlagService,
