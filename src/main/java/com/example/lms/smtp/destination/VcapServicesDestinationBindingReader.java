@@ -12,7 +12,7 @@ public class VcapServicesDestinationBindingReader {
     private final ObjectMapper objectMapper;
     private final Supplier<String> vcapSupplier;
 
-    // production constructor (no changes needed anywhere else)
+    // production constructor
     public VcapServicesDestinationBindingReader(ObjectMapper objectMapper) {
         this(objectMapper, () -> System.getenv("VCAP_SERVICES"));
     }

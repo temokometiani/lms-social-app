@@ -4,12 +4,14 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.retry.annotation.Backoff;
+import org.springframework.retry.annotation.Recover;
 import org.springframework.retry.annotation.Retryable;
 import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.ResourceAccessException;
-
 import java.util.Objects;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 public class RemoteFeatureFlagService implements FeatureFlagService {
 
     private final VcapServicesFeatureFlagsBindingReader bindingReader;
@@ -56,4 +58,12 @@ public class RemoteFeatureFlagService implements FeatureFlagService {
             throw new IllegalStateException("Failed to parse Feature Flags response: " + raw, e);
         }
     }
+
+    @SuppressWarnings("unused")
+    @Recover
+    public boolean recover(Exception ex, String key) {
+        log.error("Feature Flags failed after retries for key={}, defaulting to OFF", key, ex);
+        return false; // safe default
+    }
+
 }

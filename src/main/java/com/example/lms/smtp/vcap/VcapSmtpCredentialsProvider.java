@@ -12,7 +12,6 @@ public final class VcapSmtpCredentialsProvider implements SmtpCredentialsProvide
     private final ObjectMapper objectMapper;
     private final String upsInstanceName;
 
-    // parse VCAP once (lazy)
     private volatile SmtpCredentials cached;
 
     public VcapSmtpCredentialsProvider(ObjectMapper objectMapper, String upsInstanceName) {

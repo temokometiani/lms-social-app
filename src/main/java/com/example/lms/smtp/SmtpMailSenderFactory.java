@@ -17,6 +17,7 @@ public class SmtpMailSenderFactory {
         Properties props = sender.getJavaMailProperties();
         // props.put("mail.smtp.auth", "true");
         // enable if  SMTP needs it
+
         props.put("mail.smtp.starttls.enable", "true");
         props.put("mail.smtp.starttls.required", "true");
 

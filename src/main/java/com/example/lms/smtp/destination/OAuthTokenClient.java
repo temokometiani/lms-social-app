@@ -14,16 +14,18 @@ import java.util.Objects;
 
 public class OAuthTokenClient {
 
+    private static final String TOKEN_PATH = "/oauth/token";
+
     private final RestClient restClient;
     private final ObjectMapper objectMapper;
 
     public OAuthTokenClient(RestClient restClient, ObjectMapper objectMapper) {
-        this.restClient = Objects.requireNonNull(restClient);
-        this.objectMapper = Objects.requireNonNull(objectMapper);
+        this.restClient = Objects.requireNonNull(restClient, "restClient");
+        this.objectMapper = Objects.requireNonNull(objectMapper, "objectMapper");
     }
 
     public String getClientCredentialsToken(String xsuaaUrl, String clientId, String clientSecret) {
-        String tokenUrl = normalizeBase(xsuaaUrl) + "/oauth/token";
+        String tokenUrl = stripTrailingSlash(xsuaaUrl) + TOKEN_PATH;
 
         String basic = Base64.getEncoder()
                 .encodeToString((clientId + ":" + clientSecret).getBytes(StandardCharsets.UTF_8));
@@ -35,7 +37,7 @@ public class OAuthTokenClient {
                 .uri(tokenUrl)
                 .contentType(MediaType.APPLICATION_FORM_URLENCODED)
                 .header(HttpHeaders.AUTHORIZATION, "Basic " + basic)
-                .body(String.class)
+                .body(form) // ✅ correct
                 .retrieve()
                 .body(String.class);
 
@@ -43,8 +45,12 @@ public class OAuthTokenClient {
             throw new IllegalStateException("XSUAA token response is empty");
         }
 
+        return extractAccessToken(response);
+    }
+
+    private String extractAccessToken(String rawJson) {
         try {
-            JsonNode json = objectMapper.readTree(response);
+            JsonNode json = objectMapper.readTree(rawJson);
             JsonNode token = json.get("access_token");
             if (token == null || token.asText().isBlank()) {
                 throw new IllegalStateException("XSUAA token response has no access_token");
@@ -55,8 +61,7 @@ public class OAuthTokenClient {
         }
     }
 
-    private static String normalizeBase(String base) {
-        if (base.endsWith("/")) return base.substring(0, base.length() - 1);
-        return base;
+    private static String stripTrailingSlash(String base) {
+        return base.endsWith("/") ? base.substring(0, base.length() - 1) : base;
     }
 }

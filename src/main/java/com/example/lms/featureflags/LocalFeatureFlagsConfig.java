@@ -10,8 +10,6 @@ public class LocalFeatureFlagsConfig {
 
     @Bean
     public FeatureFlagService featureFlagService() {
-        // local testing via env var:
-        // set SMTP_DESTINATION_ENABLED=true
         return flagName -> "true".equalsIgnoreCase(System.getenv("SMTP_DESTINATION_ENABLED"));
     }
 }

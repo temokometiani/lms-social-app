@@ -14,6 +14,7 @@ public class VcapServicesFeatureFlagsBindingReader {
         this.objectMapper = Objects.requireNonNull(objectMapper);
     }
 
+
     public FeatureFlagsBindingCredentials read() {
         try {
             String vcap = System.getenv("VCAP_SERVICES");
@@ -23,7 +24,7 @@ public class VcapServicesFeatureFlagsBindingReader {
 
             JsonNode root = objectMapper.readTree(vcap);
 
-            // In your VCAP: label is "feature-flags"
+
             JsonNode arr = root.get("feature-flags");
             if (arr == null || !arr.isArray() || arr.isEmpty()) {
                 throw new IllegalStateException("No 'feature-flags' service binding found in VCAP_SERVICES");

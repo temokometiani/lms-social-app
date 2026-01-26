@@ -31,3 +31,4 @@ public class SmtpLocalConfig {
         return value;
     }
 }
+

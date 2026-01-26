@@ -11,10 +11,10 @@ import org.springframework.web.client.RestClient;
 @Profile("cloud")
 public class FeatureFlagsConfig {
 
-    @Bean
-    public RestClient restClient(RestClient.Builder builder) {
-        return builder.build();
-    }
+//    @Bean
+//    public RestClient restClient(RestClient.Builder builder) {
+//        return builder.build();
+//    }
 
     @Bean
     public VcapServicesFeatureFlagsBindingReader vcapServicesFeatureFlagsBindingReader(ObjectMapper om) {

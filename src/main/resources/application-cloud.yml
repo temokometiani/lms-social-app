@@ -34,24 +34,6 @@ app:
   smtp:
     destination-name: SMTP_SERVER_DEST
     ups-name: lms-smtp
-    feature-flag-key: smtp.destination.enabled
-
-#    hikari:
-#      maximum-pool-size: 10
-
-#  h2:
-#    console:
-#      enabled: false
-
-
-
-#management:
-#  health:
-#    mail:
-#      enabled: false
-#
-#scheduler:
-#  course-start-reminder:
-#    enabled: false
+    feature-flag-key: decider   
 
 

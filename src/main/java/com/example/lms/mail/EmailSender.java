@@ -16,9 +16,9 @@ import org.springframework.stereotype.Service;
 import java.nio.charset.StandardCharsets;
 
 @Slf4j
-@ConditionalOnProperty(name = "app.mail.enabled", havingValue = "true")
 @Service
 @RequiredArgsConstructor
+@ConditionalOnProperty(name = "app.mail.enabled", havingValue = "true")
 public class EmailSender {
 
     private final SmtpCredentialsProvider smtpCredentialsProvider;

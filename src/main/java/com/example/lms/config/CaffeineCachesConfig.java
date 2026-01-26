@@ -11,22 +11,25 @@ import java.time.Duration;
 @Configuration
 public class CaffeineCachesConfig {
 
+    public static final String FEATURE_FLAGS_CACHE = "featureFlags";
+    public static final String SMTP_DESTINATION_CACHE = "smtpDestination";
+
     @Bean
     public CacheManager cacheManager() {
         CaffeineCacheManager manager = new CaffeineCacheManager();
 
         // define caches that exist
-        manager.setCacheNames(java.util.List.of("featureFlags", "smtpDestination"));
+        manager.setCacheNames(java.util.List.of(FEATURE_FLAGS_CACHE, SMTP_DESTINATION_CACHE));
 
         // custom TTL per cache
-        manager.registerCustomCache("featureFlags",
+        manager.registerCustomCache(FEATURE_FLAGS_CACHE ,
                 Caffeine.newBuilder()
                         .maximumSize(1000)
                         .expireAfterWrite(Duration.ofSeconds(60))
                         .build()
         );
 
-        manager.registerCustomCache("smtpDestination",
+        manager.registerCustomCache(SMTP_DESTINATION_CACHE,
                 Caffeine.newBuilder()
                         .maximumSize(200)
                         .expireAfterWrite(Duration.ofMinutes(10))

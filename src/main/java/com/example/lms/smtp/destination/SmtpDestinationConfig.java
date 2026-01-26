@@ -15,10 +15,10 @@ import org.springframework.web.client.RestClient;
 @Profile("cloud")
 public class SmtpDestinationConfig {
 
-//    @Bean
-//    public RestClient restClient(RestClient.Builder builder) {
-//        return builder.build();
-//    }
+    @Bean
+    public RestClient restClient(RestClient.Builder builder) {
+        return builder.build();
+    }
 
     @Bean
     public VcapServicesDestinationBindingReader vcapReader(ObjectMapper objectMapper) {
