@@ -3,10 +3,18 @@ package com.example.lms.smtp.destination;
 import com.example.lms.smtp.SmtpCredentials;
 import com.example.lms.smtp.SmtpCredentialsProvider;
 import com.example.lms.smtp.dto.response.DestinationResponse;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.retry.annotation.Backoff;
+import org.springframework.retry.annotation.Retryable;
+import org.springframework.web.client.HttpServerErrorException;
+import org.springframework.web.client.ResourceAccessException;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.retry.annotation.Recover;
 
 import java.util.Map;
 import java.util.Objects;
 
+@Slf4j
 public class DestinationSmtpCredentialsProvider implements SmtpCredentialsProvider {
 
     private final VcapServicesDestinationBindingReader bindingReader;
@@ -27,8 +35,16 @@ public class DestinationSmtpCredentialsProvider implements SmtpCredentialsProvid
     }
 
     @Override
+    @Retryable(
+            retryFor = { ResourceAccessException.class, HttpServerErrorException.class },
+            maxAttempts = 3,
+            backoff = @Backoff(delay = 500, multiplier = 2.0)
+    )
+    @Cacheable(cacheNames = "smtpDestination")
     public SmtpCredentials get() {
         DestinationBindingCredentials binding = bindingReader.read();
+
+        log.debug("Fetching SMTP credentials from Destination '{}'", destinationName);
 
         String token = oAuthTokenClient.getClientCredentialsToken(
                 binding.tokenUri().toString(),
@@ -85,4 +101,22 @@ public class DestinationSmtpCredentialsProvider implements SmtpCredentialsProvid
             );
         }
     }
+
+    @SuppressWarnings("unused")
+    @Recover
+    public SmtpCredentials recover(Exception ex) {
+        log.error(
+                "Destination SMTP credentials failed after retries for destination={}",
+                destinationName,
+                ex
+        );
+
+        throw new IllegalStateException(
+                "Cannot fetch SMTP credentials from Destination after retries: " + destinationName,
+                ex
+        );
+    }
+
+
+
 }

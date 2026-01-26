@@ -8,7 +8,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.web.client.RestClient;
 
 @Configuration
-@Profile("Cloud")
+@Profile("cloud")
 public class FeatureFlagsConfig {
 
     @Bean

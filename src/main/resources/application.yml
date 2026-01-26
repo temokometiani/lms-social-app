@@ -4,6 +4,10 @@ spring:
   profiles:
     default: local
 
+  cache:
+    type: caffeine
+    cache-names: featureFlags, smtpDestination
+
   jpa:
     hibernate:
       ddl-auto: none
