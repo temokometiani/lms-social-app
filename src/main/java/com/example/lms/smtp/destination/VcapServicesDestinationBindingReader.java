@@ -5,18 +5,27 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.net.URI;
 import java.util.Objects;
+import java.util.function.Supplier;
 
 public class VcapServicesDestinationBindingReader {
 
     private final ObjectMapper objectMapper;
+    private final Supplier<String> vcapSupplier;
 
+    // production constructor (no changes needed anywhere else)
     public VcapServicesDestinationBindingReader(ObjectMapper objectMapper) {
+        this(objectMapper, () -> System.getenv("VCAP_SERVICES"));
+    }
+
+    // test constructor
+    public VcapServicesDestinationBindingReader(ObjectMapper objectMapper, Supplier<String> vcapSupplier) {
         this.objectMapper = Objects.requireNonNull(objectMapper);
+        this.vcapSupplier = Objects.requireNonNull(vcapSupplier);
     }
 
     public DestinationBindingCredentials read() {
         try {
-            String vcap = System.getenv("VCAP_SERVICES");
+            String vcap = vcapSupplier.get();
             if (vcap == null || vcap.isBlank()) {
                 throw new IllegalStateException("VCAP_SERVICES not found");
             }
@@ -28,11 +37,8 @@ public class VcapServicesDestinationBindingReader {
                 throw new IllegalStateException("No 'destination' service binding found in VCAP_SERVICES");
             }
 
-            JsonNode creds = destinationArr.get(0).get("credentials");
+            JsonNode creds = destinationArr.get(0).path("credentials");
 
-            // destination credentials
-            // uri = destination service base url
-            // url = xsuaa base url
             URI destinationUri = URI.create(text(creds, "uri"));
             URI tokenUri = URI.create(text(creds, "url"));
 
@@ -49,10 +55,10 @@ public class VcapServicesDestinationBindingReader {
     }
 
     private static String text(JsonNode node, String field) {
-        JsonNode v = node.get(field);
-        if (v == null || v.isNull() || v.asText().isBlank()) {
+        String val = node.path(field).asText(null);
+        if (val == null || val.isBlank()) {
             throw new IllegalStateException("Missing/blank field in destination credentials: " + field);
         }
-        return v.asText();
+        return val;
     }
 }
