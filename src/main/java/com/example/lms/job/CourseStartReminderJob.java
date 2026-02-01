@@ -19,31 +19,20 @@ import java.util.List;
  */
 
 @Slf4j
-@ConditionalOnProperty(name = "app.mail.enabled", havingValue = "true")
 @Component
 @RequiredArgsConstructor
+@ConditionalOnProperty(name = "app.mail.enabled", havingValue = "true")
 public class CourseStartReminderJob {
     private final CourseService courseService;
     private final CourseNotificationService courseNotificationService;
-
 
     @Scheduled(
             cron = "${scheduler.course-start-reminder.cron}",
             zone = "${scheduler.course-start-reminder.zone}"
     )
-    public void collectCoursesStartingTomorrow() {
-        List<Course> courses = courseService.getUpcomingCourses();
-
-
-        log.info("Found {} course(s) starting tomorrow ", courses.size());
-
-        //  log the results
-        for (Course c : courses) {
-            log.info("Course starting tomorrow: id={}, title={}", c.getId(), c.getTitle());
-
-            // send to all enrolled students
-            courseNotificationService.notifyEnrolledStudents(c);
-        }
-
+    public void run() {
+        log.info("CourseStartReminderJob started");
+        courseNotificationService.notifyCoursesStartingTomorrow();
+        log.info("CourseStartReminderJob finished");
     }
 }

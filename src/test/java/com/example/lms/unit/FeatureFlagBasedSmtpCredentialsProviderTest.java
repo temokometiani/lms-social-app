@@ -1,9 +1,9 @@
 package com.example.lms.unit;
 
-import com.example.lms.featureflags.FeatureFlagService;
-import com.example.lms.smtp.FeatureFlagBasedSmtpCredentialsProvider;
-import com.example.lms.smtp.SmtpCredentials;
-import com.example.lms.smtp.SmtpCredentialsProvider;
+import com.example.lms.btp.featureflags.FeatureFlagsService;
+import com.example.lms.btp.smtp.FeatureFlagBasedSmtpCredentialsProvider;
+import com.example.lms.btp.smtp.SmtpCredentials;
+import com.example.lms.btp.smtp.SmtpCredentialsProvider;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -13,7 +13,7 @@ class FeatureFlagBasedSmtpCredentialsProviderTest {
 
     @Test
     void usesDestinationProvider_whenFlagTrue() {
-        FeatureFlagService flags = mock(FeatureFlagService.class);
+        FeatureFlagsService flags = mock(FeatureFlagsService.class);
         SmtpCredentialsProvider destination = mock(SmtpCredentialsProvider.class);
         SmtpCredentialsProvider ups = mock(SmtpCredentialsProvider.class);
 
@@ -33,7 +33,7 @@ class FeatureFlagBasedSmtpCredentialsProviderTest {
 
     @Test
     void usesUpsProvider_whenFlagFalse() {
-        FeatureFlagService flags = mock(FeatureFlagService.class);
+        FeatureFlagsService flags = mock(FeatureFlagsService.class);
         SmtpCredentialsProvider destination = mock(SmtpCredentialsProvider.class);
         SmtpCredentialsProvider ups = mock(SmtpCredentialsProvider.class);
 

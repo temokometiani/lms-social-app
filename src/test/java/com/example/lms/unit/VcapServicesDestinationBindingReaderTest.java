@@ -1,6 +1,6 @@
 package com.example.lms.unit;
 
-import com.example.lms.smtp.destination.VcapServicesDestinationBindingReader;
+import com.example.lms.btp.smtp.destination.VcapServicesDestinationBindingReader;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 

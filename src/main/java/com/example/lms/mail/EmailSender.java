@@ -1,9 +1,8 @@
 package com.example.lms.mail;
 
-import com.example.lms.config.MailProperties;
-import com.example.lms.smtp.SmtpCredentials;
-import com.example.lms.smtp.SmtpCredentialsProvider;
-import com.example.lms.smtp.SmtpMailSenderFactory;
+import com.example.lms.btp.smtp.SmtpCredentials;
+import com.example.lms.btp.smtp.SmtpCredentialsProvider;
+import com.example.lms.btp.smtp.SmtpMailSenderFactory;
 import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -23,28 +22,26 @@ public class EmailSender {
 
     private final SmtpCredentialsProvider smtpCredentialsProvider;
     private final SmtpMailSenderFactory smtpMailSenderFactory;
-    private final MailProperties mailProperties;
 
     @Async("mailExecutor")
     public void sendAsync(String to, String subject, String body) {
         try {
             SmtpCredentials creds = smtpCredentialsProvider.get();
-            JavaMailSender mailSender = smtpMailSenderFactory.create(creds);
+            JavaMailSender mailSender = smtpMailSenderFactory.getOrCreate(creds);
 
             MimeMessage message = mailSender.createMimeMessage();
-            MimeMessageHelper helper = new MimeMessageHelper(message, false, StandardCharsets.UTF_8.name());
+            MimeMessageHelper helper =
+                    new MimeMessageHelper(message, false, StandardCharsets.UTF_8.name());
 
-            helper.setFrom(creds.from()); // IMPORTANT: use creds.from() or your MailProperties if you prefer
+            helper.setFrom(creds.from());
             helper.setTo(to);
             helper.setSubject(subject);
             helper.setText(body, false);
 
             mailSender.send(message);
-
-            log.info("Email SENT to={} subject='{}' smtpHost={} thread={}",
-                    to, subject, creds.host(), Thread.currentThread().getName());
+            log.info("Email SENT subject='{}'", subject);
         } catch (Exception ex) {
-            log.error("Email FAILED to={} subject='{}'", to, subject, ex);
+            log.error("Email FAILED subject='{}'", subject, ex);
         }
     }
 }

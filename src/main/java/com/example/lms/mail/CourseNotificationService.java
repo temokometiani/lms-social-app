@@ -1,6 +1,7 @@
 package com.example.lms.mail;
 
 import com.example.lms.course.model.Course;
+import com.example.lms.course.service.CourseService;
 import com.example.lms.student.model.Student;
 import com.example.lms.student.service.StudentService;
 import lombok.RequiredArgsConstructor;
@@ -19,8 +20,8 @@ import java.util.UUID;
  */
 @Slf4j
 @Service
-@ConditionalOnProperty(name = "app.mail.enabled", havingValue = "true")
 @RequiredArgsConstructor
+@ConditionalOnProperty(name = "app.mail.enabled", havingValue = "true")
 public class CourseNotificationService {
 
     private static final DateTimeFormatter DATE_TIME_FORMATTER =
@@ -30,54 +31,51 @@ public class CourseNotificationService {
 
     private static final String DEFAULT_START_TEXT = "tomorrow";
 
+    private static final String BODY_TEMPLATE = """
+            Hello!
+
+            This is a reminder that your course starts tomorrow.
+
+            Course: %s
+            Start: %s
+
+            See you soon!
+            """;
+
+    private final CourseService courseService;
     private final StudentService studentService;
     private final EmailSender emailSender;
 
+    public void notifyCoursesStartingTomorrow() {
+        List<Course> courses = courseService.getUpcomingCourses();
+        log.info("Found {} course(s) starting tomorrow", courses.size());
 
-    // Sends reminder emails to all students enrolled in the given course.
+        for (Course course : courses) {
+            notifyEnrolledStudents(course);
+        }
+    }
 
     public void notifyEnrolledStudents(Course course) {
         UUID courseId = course.getId();
-
         List<Student> students = studentService.getEnrolledStudents(courseId);
 
         if (students.isEmpty()) {
-            log.info(
-                    "No enrolled students to notify for courseId={} title='{}'",
-                    courseId,
-                    course.getTitle()
-            );
+            log.info("No enrolled students to notify for courseId={} title='{}'", courseId, course.getTitle());
             return;
         }
 
         String subject = SUBJECT_PATTERN.formatted(course.getTitle());
-
 
         String start = Objects.nonNull(course.getSettings())
                 && Objects.nonNull(course.getSettings().getStartDate())
                 ? course.getSettings().getStartDate().format(DATE_TIME_FORMATTER)
                 : DEFAULT_START_TEXT;
 
-        String body = """
-                Hello!
+        String body = BODY_TEMPLATE.formatted(course.getTitle(), start);
 
-                This is a reminder that your course starts tomorrow.
+        students.forEach(student -> emailSender.sendAsync(student.getEmail(), subject, body));
 
-                Course: %s
-                Start: %s
-
-                See you soon!
-                """.formatted(course.getTitle(), start);
-
-        students.forEach(student ->
-                emailSender.sendAsync(student.getEmail(), subject, body)
-        );
-
-        log.info(
-                "Triggered {} reminder email(s) for courseId={} title='{}'",
-                students.size(),
-                courseId,
-                course.getTitle()
-        );
+        log.info("Triggered {} reminder email(s) for courseId={} title='{}'",
+                students.size(), courseId, course.getTitle());
     }
 }

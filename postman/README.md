@@ -1,4 +1,4 @@
-# Postman – LMS Cloud External APIs
+``# Postman – LMS Cloud External APIs
 
 This folder contains Postman collections and environments used to validate
 integration with SAP BTP external services required by the LMS application.
@@ -25,3 +25,4 @@ Postman collection that validates the following external integrations:
     - Retrieves destination configuration from SAP Destination service.
     - Used to load external system configuration (e.g. SMTP).
 
+``

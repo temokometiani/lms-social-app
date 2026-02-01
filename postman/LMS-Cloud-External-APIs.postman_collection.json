@@ -30,6 +30,152 @@
         "header": []
       },
       "response": []
+    },
+    {
+      "name": "Auth – Get XSUAA Token (client_credentials)",
+      "request": {
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "password",
+              "value": "b70e2437-5de3-4494-b236-7dea458bd6e7$3pFudJ5oKeKth72JpkU9OkSvDruC662BShGgdHerj6w=",
+              "type": "string"
+            },
+            {
+              "key": "username",
+              "value": "sb-clonef5e4a2a085f64b0ba78dd952d36ebd1f!b581827|destination-xsappname!b62",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "grant_type",
+              "value": "client_credentials",
+              "type": "text",
+              "uuid": "f0e628cd-62b9-4f4c-807a-4d97140a3829"
+            }
+          ]
+        },
+        "url": {
+          "raw": "https://javamantis-565.authentication.us10.hana.ondemand.com/oauth/token",
+          "protocol": "https",
+          "host": [
+            "javamantis-565",
+            "authentication",
+            "us10",
+            "hana",
+            "ondemand",
+            "com"
+          ],
+          "path": [
+            "oauth",
+            "token"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Destination – Get destination config",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const token = pm.environment.get(\"access_token\");\r",
+              "const exp = parseInt(pm.environment.get(\"token_expires_at\") || \"0\", 10);\r",
+              "\r",
+              "if (!token || Date.now() > exp) {\r",
+              "  postman.setNextRequest(\"Auth – Get XSUAA Token (client_credentials)\");\r",
+              "}\r",
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://destination-configuration.cfapps.us10.hana.ondemand.com/destination-configuration/v1/destinations/SMTP_SERVER_DEST",
+          "protocol": "https",
+          "host": [
+            "destination-configuration",
+            "cfapps",
+            "us10",
+            "hana",
+            "ondemand",
+            "com"
+          ],
+          "path": [
+            "destination-configuration",
+            "v1",
+            "destinations",
+            "SMTP_SERVER_DEST"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Feature Flags – Evaluate flag",
+      "request": {
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "sbss_mrh5w5owycflky6jynlyy2nzjr3lb77aeauvn7yatnkhlhxxc1v6f0/l7us1+qbr2hs=",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "aa_hWnceeNoghp6Q/mxby5EQS2djRU=",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://feature-flags.cfapps.us10.hana.ondemand.com/api/v2/evaluate/decider",
+          "protocol": "https",
+          "host": [
+            "feature-flags",
+            "cfapps",
+            "us10",
+            "hana",
+            "ondemand",
+            "com"
+          ],
+          "path": [
+            "api",
+            "v2",
+            "evaluate",
+            "decider"
+          ]
+        }
+      },
+      "response": []
     }
   ]
 }
