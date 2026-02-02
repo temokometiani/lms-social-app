@@ -1,5 +1,7 @@
 package com.example.lms.btp.featureflags;
 
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
@@ -8,26 +10,28 @@ import org.springframework.web.util.UriUtils;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
-import java.util.Objects;
 
 @Component
+@RequiredArgsConstructor
 public class FeatureFlagsClient {
+
+    private static final String BASIC_PREFIX = "Basic ";
+    private static final String CREDENTIALS_SEPARATOR = ":";
 
     private final RestClient restClient;
 
-    public FeatureFlagsClient(RestClient restClient) {
-        this.restClient = Objects.requireNonNull(restClient);
-    }
+    @Value("${app.smtp.feature-flags-path:%s/api/v2/evaluate/%s}")
+    private String urlTemplate;
 
-    public ResponseEntity<String> getRawResponse(FeatureFlagsProperties p, String path) {
-        String base = stripTrailingSlash(p.uri().toString());
-        String url = base + ensureLeadingSlash(path);
+    public ResponseEntity<FlagDto> getByName(FeatureFlagsProperties properties, String key) {
+        String encodedKey = encodeKey(key);
+        String url = urlTemplate.formatted(properties.uri().toString(), encodedKey);
 
         return restClient.get()
                 .uri(url)
-                .header(HttpHeaders.AUTHORIZATION, basicAuth(p.username(), p.password()))
+                .header(HttpHeaders.AUTHORIZATION, basicAuth(properties.username(), properties.password()))
                 .retrieve()
-                .toEntity(String.class);
+                .toEntity(FlagDto.class);
     }
 
     public static String encodeKey(String key) {
@@ -36,15 +40,7 @@ public class FeatureFlagsClient {
 
     private static String basicAuth(String username, String password) {
         String token = Base64.getEncoder()
-                .encodeToString((username + ":" + password).getBytes(StandardCharsets.UTF_8));
-        return "Basic " + token;
-    }
-
-    private static String stripTrailingSlash(String s) {
-        return s.endsWith("/") ? s.substring(0, s.length() - 1) : s;
-    }
-
-    private static String ensureLeadingSlash(String s) {
-        return s.startsWith("/") ? s : "/" + s;
+                .encodeToString((username + CREDENTIALS_SEPARATOR + password).getBytes(StandardCharsets.UTF_8));
+        return BASIC_PREFIX + token;
     }
 }

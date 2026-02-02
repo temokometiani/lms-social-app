@@ -1,6 +1,5 @@
 package com.example.lms.job;
-import com.example.lms.course.model.Course;
-import com.example.lms.course.service.CourseService;
+
 import com.example.lms.mail.CourseNotificationService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -23,7 +22,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @ConditionalOnProperty(name = "app.mail.enabled", havingValue = "true")
 public class CourseStartReminderJob {
-    private final CourseService courseService;
+
     private final CourseNotificationService courseNotificationService;
 
     @Scheduled(

@@ -10,30 +10,6 @@
     {
       "name": "Auth – Get XSUAA Token (client_credentials)",
       "request": {
-        "method": "GET",
-        "header": []
-      },
-      "response": []
-    },
-    {
-      "name": "Feature Flags – Evaluate flag",
-      "request": {
-        "method": "GET",
-        "header": []
-      },
-      "response": []
-    },
-    {
-      "name": "Destination – Get destination config",
-      "request": {
-        "method": "GET",
-        "header": []
-      },
-      "response": []
-    },
-    {
-      "name": "Auth – Get XSUAA Token (client_credentials)",
-      "request": {
         "auth": {
           "type": "basic",
           "basic": [

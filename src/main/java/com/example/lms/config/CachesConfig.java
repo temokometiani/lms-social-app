@@ -14,6 +14,7 @@ public class CachesConfig {
 
     public static final String FEATURE_FLAGS_CACHE = "featureFlags";
     public static final String SMTP_DESTINATION_CACHE = "smtpDestination";
+    private static final long FEATURE_FLAGS_CACHE_MAX_SIZE = 1_000;
 
     @Bean
     public CacheManager cacheManager() {
@@ -25,7 +26,7 @@ public class CachesConfig {
         // custom TTL per cache
         manager.registerCustomCache(FEATURE_FLAGS_CACHE ,
                 Caffeine.newBuilder()
-                        .maximumSize(1000)
+                        .maximumSize(FEATURE_FLAGS_CACHE_MAX_SIZE)
                         .expireAfterWrite(Duration.ofSeconds(60))
                         .build()
         );

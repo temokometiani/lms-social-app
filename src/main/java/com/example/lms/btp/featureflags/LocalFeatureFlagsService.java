@@ -7,8 +7,9 @@ import org.springframework.stereotype.Service;
 @Profile("local")
 public class LocalFeatureFlagsService implements FeatureFlagsService {
 
+    private static final String SMTP_DESTINATION_ENABLED="SMTP_DESTINATION_ENABLED";
+
     @Override
     public boolean isEnabled(String key) {
-        return "true".equalsIgnoreCase(System.getenv("SMTP_DESTINATION_ENABLED"));
-    }
-}
+        return Boolean.parseBoolean(System.getenv(SMTP_DESTINATION_ENABLED));
+    }}
