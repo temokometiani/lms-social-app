@@ -32,12 +32,6 @@ public class Course {
     @OneToMany(mappedBy = "course", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<StudentCourse> studentCourses;
 
-//    public Set<Student> getStudents() {
-//        return studentCourses == null ? Set.of() :
-//                studentCourses.stream()
-//                        .map(StudentCourse::getStudent)
-//                        .collect(Collectors.toSet());
-//    }
 
     @OneToMany(mappedBy = "course", cascade = CascadeType.ALL)
     private Set<Lesson> lessons;

@@ -3,108 +3,142 @@ package com.example.lms.unit;
 import com.example.lms.btp.smtp.SmtpCredentials;
 import com.example.lms.btp.smtp.destination.*;
 import com.example.lms.btp.smtp.dto.response.DestinationResponse;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 
 import java.net.URI;
-import java.util.HashMap;
-import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class DestinationSmtpApiClientTest {
 
+    private static final String DEST_NAME = "MY_DEST";
+    private static final URI DEST_URI = URI.create("https://destination.example");
+    private static final URI TOKEN_URI = URI.create("https://token.example");
+
     @Test
     void returnsSmtpCredentials_whenDestinationHasProps() {
-        var reader = mock(VcapServicesDestinationBindingReader.class);
-        var tokenClient = mock(OAuthTokenClient.class);
-        var destClient = mock(DestinationServiceClient.class);
+        // arrange
+        OAuthTokenClient tokenClient = mock(OAuthTokenClient.class);
+        DestinationServiceClient destClient = mock(DestinationServiceClient.class);
+        ObjectMapper objectMapper = new ObjectMapper();
 
-        when(reader.read()).thenReturn(new DestinationBindingCredentials(
+        DestinationServiceProperties binding = new DestinationServiceProperties(
                 "clientId",
                 "clientSecret",
-                URI.create("https://destination.example"),
-                URI.create("https://token.example")
-        ));
-        when(tokenClient.getClientCredentialsToken(anyString(), anyString(), anyString()))
+                DEST_URI,
+                TOKEN_URI
+        );
+
+        when(tokenClient.getClientCredentialsToken(TOKEN_URI.toString(), "clientId", "clientSecret"))
                 .thenReturn("TOKEN");
 
-        Map<String, Object> props = new HashMap<>();
-        props.put("mail.host", "smtp.example.com");
-        props.put("mail.port", "587");
-        props.put("mail.username", "u1");
-        props.put("mail.password", "p1");
-        props.put("mail.from", "noreply@example.com");
-
         DestinationResponse resp = mock(DestinationResponse.class);
-        when(resp.smtpProps()).thenReturn(props);
+        when(resp.smtpProps(any(ObjectMapper.class)))
+                .thenReturn(new SmtpDestinationProperties(
+                        "smtp.example.com",
+                        587,
+                        "u1",
+                        "p1",
+                        "noreply@example.com"
+                ));
 
-        when(destClient.getDestination(anyString(), anyString(), eq("MY_DEST")))
+        when(destClient.getDestination(DEST_URI.toString(), "TOKEN", DEST_NAME))
                 .thenReturn(resp);
 
-        var api = new DestinationSmtpApiClient(reader, tokenClient, destClient, "MY_DEST");
+        DestinationSmtpApiClient api =
+                new DestinationSmtpApiClient(binding, tokenClient, destClient, objectMapper, DEST_NAME);
 
+        // act
         SmtpCredentials creds = api.fetchCreds();
 
-        assertEquals("smtp.example.com", creds.host());
-        assertEquals(587, creds.port());
-        assertEquals("u1", creds.username());
-        assertEquals("p1", creds.password());
-        assertEquals("noreply@example.com", creds.from());
+        // assert
+        assertAll(
+                () -> assertEquals("smtp.example.com", creds.host()),
+                () -> assertEquals(587, creds.port()),
+                () -> assertEquals("u1", creds.username()),
+                () -> assertEquals("p1", creds.password()),
+                () -> assertEquals("noreply@example.com", creds.from())
+        );
+
+        verify(tokenClient).getClientCredentialsToken(TOKEN_URI.toString(), "clientId", "clientSecret");
+        verify(destClient).getDestination(DEST_URI.toString(), "TOKEN", DEST_NAME);
+        verify(resp).smtpProps(same(objectMapper));
+        verifyNoMoreInteractions(tokenClient, destClient, resp);
     }
 
     @Test
     void throws_whenDestinationNull() {
-        var reader = mock(VcapServicesDestinationBindingReader.class);
-        var tokenClient = mock(OAuthTokenClient.class);
-        var destClient = mock(DestinationServiceClient.class);
+        // arrange
+        OAuthTokenClient tokenClient = mock(OAuthTokenClient.class);
+        DestinationServiceClient destClient = mock(DestinationServiceClient.class);
+        ObjectMapper objectMapper = new ObjectMapper();
 
-        when(reader.read()).thenReturn(new DestinationBindingCredentials(
+        DestinationServiceProperties binding = new DestinationServiceProperties(
                 "clientId",
                 "clientSecret",
-                URI.create("https://destination.example"),
-                URI.create("https://token.example")
-        ));
-        when(tokenClient.getClientCredentialsToken(anyString(), anyString(), anyString()))
+                DEST_URI,
+                TOKEN_URI
+        );
+
+        when(tokenClient.getClientCredentialsToken(TOKEN_URI.toString(), "clientId", "clientSecret"))
                 .thenReturn("TOKEN");
-        when(destClient.getDestination(anyString(), anyString(), anyString()))
+
+        when(destClient.getDestination(DEST_URI.toString(), "TOKEN", DEST_NAME))
                 .thenReturn(null);
 
-        var api = new DestinationSmtpApiClient(reader, tokenClient, destClient, "MY_DEST");
+        DestinationSmtpApiClient api =
+                new DestinationSmtpApiClient(binding, tokenClient, destClient, objectMapper, DEST_NAME);
 
-        assertThrows(IllegalStateException.class, api::fetchCreds);
+        // act + assert
+        IllegalStateException ex = assertThrows(IllegalStateException.class, api::fetchCreds);
+        assertTrue(ex.getMessage().contains("returned null"));
+
+        verify(tokenClient).getClientCredentialsToken(TOKEN_URI.toString(), "clientId", "clientSecret");
+        verify(destClient).getDestination(DEST_URI.toString(), "TOKEN", DEST_NAME);
+        verifyNoMoreInteractions(tokenClient, destClient);
     }
 
     @Test
     void throws_whenMissingRequiredProp() {
-        var reader = mock(VcapServicesDestinationBindingReader.class);
-        var tokenClient = mock(OAuthTokenClient.class);
-        var destClient = mock(DestinationServiceClient.class);
+        // arrange
+        OAuthTokenClient tokenClient = mock(OAuthTokenClient.class);
+        DestinationServiceClient destClient = mock(DestinationServiceClient.class);
+        ObjectMapper objectMapper = new ObjectMapper();
 
-        when(reader.read()).thenReturn(new DestinationBindingCredentials(
+        DestinationServiceProperties binding = new DestinationServiceProperties(
                 "clientId",
                 "clientSecret",
-                URI.create("https://destination.example"),
-                URI.create("https://token.example")
-        ));
-        when(tokenClient.getClientCredentialsToken(anyString(), anyString(), anyString()))
+                DEST_URI,
+                TOKEN_URI
+        );
+
+        when(tokenClient.getClientCredentialsToken(TOKEN_URI.toString(), "clientId", "clientSecret"))
                 .thenReturn("TOKEN");
 
-        Map<String, Object> props = new HashMap<>();
-        props.put("mail.port", "587");
-        props.put("mail.username", "u1");
-        props.put("mail.password", "p1");
-        props.put("mail.from", "noreply@example.com");
-
         DestinationResponse resp = mock(DestinationResponse.class);
-        when(resp.smtpProps()).thenReturn(props);
+        when(resp.smtpProps(any(ObjectMapper.class)))
+                .thenReturn(new SmtpDestinationProperties(
+                        null, // missing host
+                        587,
+                        "u1",
+                        "p1",
+                        "noreply@example.com"
+                ));
 
-        when(destClient.getDestination(anyString(), anyString(), eq("MY_DEST")))
+        when(destClient.getDestination(DEST_URI.toString(), "TOKEN", DEST_NAME))
                 .thenReturn(resp);
 
-        var api = new DestinationSmtpApiClient(reader, tokenClient, destClient, "MY_DEST");
+        DestinationSmtpApiClient api =
+                new DestinationSmtpApiClient(binding, tokenClient, destClient, objectMapper, DEST_NAME);
 
-        var ex = assertThrows(IllegalStateException.class, api::fetchCreds);
-        assertTrue(ex.getMessage().contains("missing key: mail.host"));
+        IllegalStateException ex = assertThrows(IllegalStateException.class, api::fetchCreds);
+        assertTrue(ex.getMessage().contains("mail.host"));
+
+        verify(tokenClient).getClientCredentialsToken(TOKEN_URI.toString(), "clientId", "clientSecret");
+        verify(destClient).getDestination(DEST_URI.toString(), "TOKEN", DEST_NAME);
+        verify(resp).smtpProps(same(objectMapper));
+        verifyNoMoreInteractions(tokenClient, destClient, resp);
     }
 }

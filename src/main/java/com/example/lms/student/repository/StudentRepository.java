@@ -28,13 +28,6 @@ public interface StudentRepository extends JpaRepository<Student, UUID> {
     @Query("select s from Student s where s.id = :id")
     Student findByIdForUpdate(@Param("id") UUID id);
 
-//    @Query("""
-//        select s
-//        from Student s
-//        join StudentCourse e on e.student = s
-//        where e.course.id = :courseId
-//    """)
-//    List<Student> findEnrolledStudents(@Param("courseId") UUID courseId);
 
 }
 

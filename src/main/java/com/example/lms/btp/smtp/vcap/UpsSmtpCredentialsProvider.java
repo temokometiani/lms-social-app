@@ -5,14 +5,16 @@ import com.example.lms.btp.smtp.SmtpCredentialsProvider;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 
+import java.util.Objects;
+
 @Service
 @Profile("cloud")
 public class UpsSmtpCredentialsProvider implements SmtpCredentialsProvider {
 
-    private final CloudUpsSmtpProperties props;
+    private final UpsSmtpProperties props;
 
-    public UpsSmtpCredentialsProvider(CloudUpsSmtpProperties props) {
-        this.props = props;
+    public UpsSmtpCredentialsProvider(UpsSmtpProperties props) {
+        this.props = Objects.requireNonNull(props);
     }
 
     @Override

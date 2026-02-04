@@ -6,11 +6,19 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
 @Validated
-@ConfigurationProperties("email")
+@ConfigurationProperties(prefix = "email")
 public record SmtpCredentials(
-        @NotBlank String host,
+        @NotBlank
+        String host,
+
         int port,
-        @NotBlank String username,
-        @NotNull String password,
-        @NotBlank String from
+
+        @NotBlank
+        String username,
+
+        @NotNull
+        String password,
+
+        @NotBlank
+        String from
 ) {}

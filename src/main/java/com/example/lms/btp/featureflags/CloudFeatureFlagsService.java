@@ -7,7 +7,7 @@ import org.springframework.stereotype.Service;
 @Service
 @Profile("cloud")
 @RequiredArgsConstructor
-public class CloudeFeatureFlagsService implements FeatureFlagsService {
+public class CloudFeatureFlagsService implements FeatureFlagsService {
 
     private final FeatureFlagsApiClient apiClient;
 

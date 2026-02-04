@@ -8,10 +8,18 @@ import org.springframework.validation.annotation.Validated;
 @Validated
 @Profile("cloud")
 @ConfigurationProperties(prefix = "app.smtp.ups")
-public record CloudUpsSmtpProperties(
-        @NotBlank String host,
+public record UpsSmtpProperties(
+        @NotBlank
+        String host,
+
         int port,
-        @NotBlank String user,
-        @NotBlank String password,
-        @NotBlank String from
+
+        @NotBlank
+        String user,
+
+        @NotBlank
+        String password,
+
+        @NotBlank
+        String from
 ) {}

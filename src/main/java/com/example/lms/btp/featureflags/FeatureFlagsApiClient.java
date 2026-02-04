@@ -10,6 +10,7 @@ import org.springframework.retry.annotation.Retryable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.ResourceAccessException;
+import org.springframework.http.HttpStatus;
 
 @Slf4j
 @Service
@@ -26,17 +27,20 @@ public class FeatureFlagsApiClient {
     )
     public boolean isEnabled(String key) {
         ResponseEntity<FlagDto> response = client.getByName(properties, key);
-        int status = response.getStatusCode().value();
+        HttpStatus status = HttpStatus.valueOf(response.getStatusCode().value());
 
-        if (status == 200) return true;
-        if (status == 204) return false;
-
-        FlagDto dto = response.getBody();
-        if (dto == null || dto.variation() == null) {
-            throw new IllegalStateException("Unexpected status=" + status + " with empty body for key=" + key);
+        if (status == HttpStatus.OK) {
+            return true;
+        } else if (status == HttpStatus.NO_CONTENT) {
+            return false;
+        } else {
+            return java.util.Optional.ofNullable(response.getBody())
+                    .map(FlagDto::variation)
+                    .map(Boolean::parseBoolean)
+                    .orElseThrow(() -> new IllegalStateException(
+                            "Unexpected status=%s with empty body for key=%s".formatted(status, key)
+                    ));
         }
-
-        return Boolean.parseBoolean(dto.variation());
     }
 
     @Recover

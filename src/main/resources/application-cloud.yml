@@ -37,4 +37,11 @@ app:
     uri: ${vcap.services.feature-flags.credentials.uri}
     username: ${vcap.services.feature-flags.credentials.username}
     password: ${vcap.services.feature-flags.credentials.password}
+btp:
+  services:
+    destination-service:
+      uri: ${vcap.services.lms-destination.credentials.uri}
+      token-url: ${vcap.services.lms-destination.credentials.url}
+      client-id: ${vcap.services.lms-destination.credentials.clientid}
+      client-secret: ${vcap.services.lms-destination.credentials.clientsecret}
 
