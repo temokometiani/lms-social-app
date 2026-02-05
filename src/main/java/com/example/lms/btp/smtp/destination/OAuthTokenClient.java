@@ -1,6 +1,7 @@
 package com.example.lms.btp.smtp.destination;
 
-import com.example.lms.btp.smtp.destination.dto.OAuthTokenResponse;
+import com.example.lms.btp.smtp.destination.dto.OAuthTokenDto;
+import com.example.lms.btp.util.AuthHeaders;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpHeaders;
@@ -11,9 +12,6 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.util.UriComponentsBuilder;
 
-import java.nio.charset.StandardCharsets;
-import java.util.Base64;
-
 import static java.util.Objects.isNull;
 
 @Component
@@ -22,32 +20,27 @@ import static java.util.Objects.isNull;
 public class OAuthTokenClient {
 
     private static final String TOKEN_PATH = "/oauth/token";
-    private static final String BASIC_PREFIX = "Basic ";
-    private static final String CREDENTIALS_SEPARATOR = ":";
 
     private final RestClient restClient;
 
-    public String getClientCredentialsToken(String xsuaaUrl, String clientId, String clientSecret) {
+    public String getToken(String url, String clientId, String clientSecret) {
 
         String tokenUrl = UriComponentsBuilder
-                .fromUriString(xsuaaUrl)
+                .fromUriString(url)
                 .path(TOKEN_PATH)
                 .build(true)
                 .toUriString();
 
-        String basic = Base64.getEncoder()
-                .encodeToString((clientId + CREDENTIALS_SEPARATOR + clientSecret).getBytes(StandardCharsets.UTF_8));
-
         MultiValueMap<String, String> form = new LinkedMultiValueMap<>();
         form.add("grant_type", "client_credentials");
 
-        OAuthTokenResponse response = restClient.post()
+        OAuthTokenDto response = restClient.post()
                 .uri(tokenUrl)
                 .contentType(MediaType.APPLICATION_FORM_URLENCODED)
-                .header(HttpHeaders.AUTHORIZATION, BASIC_PREFIX + basic)
+                .header(HttpHeaders.AUTHORIZATION, AuthHeaders.basicAuth(clientId, clientSecret))
                 .body(form)
                 .retrieve()
-                .body(OAuthTokenResponse.class);
+                .body(OAuthTokenDto.class);
 
         if (isNull(response) || isNull(response.accessToken()) || response.accessToken().isBlank()) {
             throw new IllegalStateException("XSUAA token response has no access_token");

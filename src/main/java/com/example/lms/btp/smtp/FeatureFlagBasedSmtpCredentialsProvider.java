@@ -1,32 +1,27 @@
 package com.example.lms.btp.smtp;
 
 import com.example.lms.btp.featureflags.FeatureFlagsService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import com.example.lms.btp.smtp.destination.DestinationService;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Primary;
+import org.springframework.context.annotation.Profile;
+import org.springframework.stereotype.Service;
 
-import java.util.Objects;
-
+@Slf4j
+@Service
+@Profile("cloud")
+@Primary
+@RequiredArgsConstructor
 public class FeatureFlagBasedSmtpCredentialsProvider implements SmtpCredentialsProvider {
 
-    private static final Logger log = LoggerFactory.getLogger(FeatureFlagBasedSmtpCredentialsProvider.class);
-
     private final FeatureFlagsService featureFlagsService;
-    private final String flagKey;
+    private final DestinationService destinationService;
+    private final SmtpCredentials credentials;
 
-    private final SmtpCredentialsProvider destinationProvider;
-    private final SmtpCredentialsProvider upsProvider;
-
-    public FeatureFlagBasedSmtpCredentialsProvider(
-            FeatureFlagsService featureFlagsService,
-            String flagKey,
-            SmtpCredentialsProvider destinationProvider,
-            SmtpCredentialsProvider upsProvider
-    ) {
-        this.featureFlagsService = Objects.requireNonNull(featureFlagsService);
-        this.flagKey = Objects.requireNonNull(flagKey);
-        this.destinationProvider = Objects.requireNonNull(destinationProvider);
-        this.upsProvider = Objects.requireNonNull(upsProvider);
-    }
+    @Value("${app.smtp.feature-flag-key}")
+    private String flagKey;
 
     @Override
     public SmtpCredentials get() {
@@ -34,10 +29,10 @@ public class FeatureFlagBasedSmtpCredentialsProvider implements SmtpCredentialsP
 
         if (useDestination) {
             log.info("Feature flag '{}' is ENABLED -> using Destination SMTP credentials", flagKey);
-            return destinationProvider.get();
+            return destinationService.fetchCredentials();
         }
 
         log.info("Feature flag '{}' is DISABLED -> using UPS(Vcap) SMTP credentials", flagKey);
-        return upsProvider.get();
+        return credentials;
     }
 }

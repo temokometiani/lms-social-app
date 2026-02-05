@@ -1,5 +1,6 @@
 package com.example.lms.btp.featureflags;
 
+import com.example.lms.btp.util.AuthHeaders;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
@@ -9,14 +10,10 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.util.UriUtils;
 
 import java.nio.charset.StandardCharsets;
-import java.util.Base64;
 
 @Component
 @RequiredArgsConstructor
 public class FeatureFlagsClient {
-
-    private static final String BASIC_PREFIX = "Basic ";
-    private static final String CREDENTIALS_SEPARATOR = ":";
 
     private final RestClient restClient;
 
@@ -24,23 +21,13 @@ public class FeatureFlagsClient {
     private String urlTemplate;
 
     public ResponseEntity<FlagDto> getByName(FeatureFlagsProperties properties, String key) {
-        String encodedKey = encodeKey(key);
+        String encodedKey = UriUtils.encodePathSegment(key, StandardCharsets.UTF_8);
         String url = urlTemplate.formatted(properties.uri().toString(), encodedKey);
 
         return restClient.get()
                 .uri(url)
-                .header(HttpHeaders.AUTHORIZATION, basicAuth(properties.username(), properties.password()))
+                .header(HttpHeaders.AUTHORIZATION, AuthHeaders.basicAuth(properties.username(), properties.password()))
                 .retrieve()
                 .toEntity(FlagDto.class);
-    }
-
-    public static String encodeKey(String key) {
-        return UriUtils.encodePathSegment(key, StandardCharsets.UTF_8);
-    }
-
-    private static String basicAuth(String username, String password) {
-        String token = Base64.getEncoder()
-                .encodeToString((username + CREDENTIALS_SEPARATOR + password).getBytes(StandardCharsets.UTF_8));
-        return BASIC_PREFIX + token;
     }
 }

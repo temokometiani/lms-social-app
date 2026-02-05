@@ -45,22 +45,20 @@ info:
     version: 1.0.0
 
 app:
-  feature-flags:
-    path-template: /api/v1/evaluate/{key}
   mail:
-    from: no-reply@lms.local
     enabled: false
+
   async:
     mail:
       core-pool-size: 4
       max-pool-size: 8
       queue-capacity: 200
       thread-name-prefix: mail-
+
   smtp:
     destination-name: SMTP_SERVER_DEST
-    ups-name: lms-smtp
-    feature-flags-path: /api/v2/evaluate/{key}
     feature-flag-key: decider
+    feature-flags-path: /api/v2/evaluate/{key}
 
 server:
   port: 8080

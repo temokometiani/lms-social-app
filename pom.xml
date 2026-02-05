@@ -41,7 +41,7 @@
 
     <dependencyManagement>
         <dependencies>
-            <!-- SAP Cloud SDK BOM (manages many SAP SDK artifact versions) -->
+            <!-- SAP Cloud SDK BOM  -->
             <dependency>
                 <groupId>com.sap.cloud.sdk</groupId>
                 <artifactId>sdk-bom</artifactId>
@@ -164,23 +164,23 @@
             <version>${logstash.encoder.version}</version>
         </dependency>
 
-        <!-- HTTP client (Feature Flags / Destination API calls, etc.) -->
-        <dependency>
-            <groupId>org.apache.httpcomponents.client5</groupId>
-            <artifactId>httpclient5</artifactId>
-        </dependency>
+<!--        &lt;!&ndash; HTTP client (Feature Flags / Destination API calls, etc.) &ndash;&gt;-->
+<!--        <dependency>-->
+<!--            <groupId>org.apache.httpcomponents.client5</groupId>-->
+<!--            <artifactId>httpclient5</artifactId>-->
+<!--        </dependency>-->
 
-        <!-- Crypto -->
-        <dependency>
-            <groupId>org.bouncycastle</groupId>
-            <artifactId>bcprov-jdk18on</artifactId>
-            <version>${bouncycastle.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>org.bouncycastle</groupId>
-            <artifactId>bcpkix-jdk18on</artifactId>
-            <version>${bouncycastle.version}</version>
-        </dependency>
+<!--        &lt;!&ndash; Crypto &ndash;&gt;-->
+<!--        <dependency>-->
+<!--            <groupId>org.bouncycastle</groupId>-->
+<!--            <artifactId>bcprov-jdk18on</artifactId>-->
+<!--            <version>${bouncycastle.version}</version>-->
+<!--        </dependency>-->
+<!--        <dependency>-->
+<!--            <groupId>org.bouncycastle</groupId>-->
+<!--            <artifactId>bcpkix-jdk18on</artifactId>-->
+<!--            <version>${bouncycastle.version}</version>-->
+<!--        </dependency>-->
 
         <!-- Cache + Retry -->
         <dependency>

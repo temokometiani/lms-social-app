@@ -1,5 +1,4 @@
 spring:
-
   datasource:
     url: ${vcap.services.lms-hana-db.credentials.url}
     username: ${vcap.services.lms-hana-db.credentials.user}
@@ -28,15 +27,17 @@ logging:
 app:
   mail:
     enabled: false
+
   smtp:
     destination-name: SMTP_SERVER_DEST
-    ups-name: lms-smtp
     feature-flag-key: decider
     feature-flags-path: "%s/api/v2/evaluate/%s"
+
   feature-flags:
     uri: ${vcap.services.feature-flags.credentials.uri}
     username: ${vcap.services.feature-flags.credentials.username}
     password: ${vcap.services.feature-flags.credentials.password}
+
 btp:
   services:
     destination-service:
@@ -45,3 +46,9 @@ btp:
       client-id: ${vcap.services.lms-destination.credentials.clientid}
       client-secret: ${vcap.services.lms-destination.credentials.clientsecret}
 
+email:
+  host: ${vcap.services.lms-smtp.credentials.host}
+  port: ${vcap.services.lms-smtp.credentials.port}
+  username: ${vcap.services.lms-smtp.credentials.user}
+  password: ${vcap.services.lms-smtp.credentials.password}
+  from: ${vcap.services.lms-smtp.credentials.from}

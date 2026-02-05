@@ -1,25 +1,20 @@
 package com.example.lms.btp.smtp.destination;
 
 import com.example.lms.btp.smtp.SmtpCredentials;
-import com.example.lms.btp.smtp.SmtpCredentialsProvider;
+import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 
 @Service
 @Profile("cloud")
-public class DestinationSmtpCredentialsProvider implements SmtpCredentialsProvider {
+@RequiredArgsConstructor
+public class DestinationService {
 
     private final DestinationSmtpApiClient apiClient;
 
-    public DestinationSmtpCredentialsProvider(DestinationSmtpApiClient apiClient) {
-        this.apiClient = apiClient;
-    }
-
-    @Override
     @Cacheable(cacheNames = "smtpDestination")
-    public SmtpCredentials get() {
-        return apiClient.fetchCreds();
+    public SmtpCredentials fetchCredentials() {
+        return apiClient.fetchFromDestination();
     }
 }
-

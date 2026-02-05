@@ -9,10 +9,10 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class LocalSmtpCredentialsProvider implements SmtpCredentialsProvider {
 
-    private final SmtpCredentials props;
+    private final SmtpCredentials creds;
 
     @Override
     public SmtpCredentials get() {
-        return props;
+        return creds;
     }
 }

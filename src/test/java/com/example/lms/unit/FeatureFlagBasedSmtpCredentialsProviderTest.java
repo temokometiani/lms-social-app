@@ -3,8 +3,9 @@ package com.example.lms.unit;
 import com.example.lms.btp.featureflags.FeatureFlagsService;
 import com.example.lms.btp.smtp.FeatureFlagBasedSmtpCredentialsProvider;
 import com.example.lms.btp.smtp.SmtpCredentials;
-import com.example.lms.btp.smtp.SmtpCredentialsProvider;
+import com.example.lms.btp.smtp.destination.DestinationService;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -12,42 +13,40 @@ import static org.mockito.Mockito.*;
 class FeatureFlagBasedSmtpCredentialsProviderTest {
 
     @Test
-    void usesDestinationProvider_whenFlagTrue() {
+    void usesDestinationService_whenFlagTrue() {
         FeatureFlagsService flags = mock(FeatureFlagsService.class);
-        SmtpCredentialsProvider destination = mock(SmtpCredentialsProvider.class);
-        SmtpCredentialsProvider ups = mock(SmtpCredentialsProvider.class);
+        DestinationService destinationService = mock(DestinationService.class);
+
+        SmtpCredentials fallback = new SmtpCredentials("fallback", 25, "u", "p", "from");
+        SmtpCredentials expected = new SmtpCredentials("dest", 587, "du", "dp", "dfrom");
 
         when(flags.isEnabled("decider")).thenReturn(true);
+        when(destinationService.fetchCredentials()).thenReturn(expected);
 
-        SmtpCredentials expected = new SmtpCredentials("h", 25, "u", "p", "from");
-        when(destination.get()).thenReturn(expected);
-
-        var provider = new FeatureFlagBasedSmtpCredentialsProvider(flags, "decider", destination, ups);
+        var provider = new FeatureFlagBasedSmtpCredentialsProvider(flags, destinationService, fallback);
+        ReflectionTestUtils.setField(provider, "flagKey", "decider");
 
         var result = provider.get();
 
         assertSame(expected, result);
-        verify(destination, times(1)).get();
-        verify(ups, never()).get();
+        verify(destinationService).fetchCredentials();
+        verifyNoMoreInteractions(destinationService);
     }
 
     @Test
-    void usesUpsProvider_whenFlagFalse() {
+    void returnsFallbackCredentials_whenFlagFalse() {
         FeatureFlagsService flags = mock(FeatureFlagsService.class);
-        SmtpCredentialsProvider destination = mock(SmtpCredentialsProvider.class);
-        SmtpCredentialsProvider ups = mock(SmtpCredentialsProvider.class);
+        DestinationService destinationService = mock(DestinationService.class);
 
+        SmtpCredentials fallback = new SmtpCredentials("fallback", 25, "u", "p", "from");
         when(flags.isEnabled("decider")).thenReturn(false);
 
-        SmtpCredentials expected = new SmtpCredentials("h2", 25, "u2", "p2", "from2");
-        when(ups.get()).thenReturn(expected);
-
-        var provider = new FeatureFlagBasedSmtpCredentialsProvider(flags, "decider", destination, ups);
+        var provider = new FeatureFlagBasedSmtpCredentialsProvider(flags, destinationService, fallback);
+        ReflectionTestUtils.setField(provider, "flagKey", "decider");
 
         var result = provider.get();
 
-        assertSame(expected, result);
-        verify(ups, times(1)).get();
-        verify(destination, never()).get();
+        assertSame(fallback, result);
+        verifyNoInteractions(destinationService);
     }
 }

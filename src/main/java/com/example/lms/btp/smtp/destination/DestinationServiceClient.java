@@ -1,6 +1,6 @@
 package com.example.lms.btp.smtp.destination;
 
-import com.example.lms.btp.smtp.dto.response.DestinationResponse;
+import com.example.lms.btp.smtp.destination.dto.DestinationDto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpHeaders;
@@ -19,9 +19,11 @@ public class DestinationServiceClient {
 
     private final RestClient restClient;
 
-    public DestinationResponse getDestination(String destinationBaseUri,
-                                              String bearerToken,
-                                              String destinationName) {
+    private static final String BEARER_PREFIX = "Bearer ";
+
+    public DestinationDto getDestination(String destinationBaseUri,
+                                         String bearerToken,
+                                         String destinationName) {
 
         URI uri = UriComponentsBuilder
                 .fromUriString(destinationBaseUri)
@@ -36,8 +38,8 @@ public class DestinationServiceClient {
 
         return restClient.get()
                 .uri(uri)
-                .header(HttpHeaders.AUTHORIZATION, "Bearer " + bearerToken)
+                .header(HttpHeaders.AUTHORIZATION, BEARER_PREFIX + bearerToken)
                 .retrieve()
-                .body(DestinationResponse.class);
+                .body(DestinationDto.class);
     }
 }
