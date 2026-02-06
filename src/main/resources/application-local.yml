@@ -23,9 +23,6 @@ logging:
     org.hibernate.type.descriptor.sql: trace
     liquibase: info
 
-app:
-  mail:
-    enabled: true
 email:
   host: sandbox.smtp.mailtrap.io
   port: 2525

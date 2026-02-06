@@ -3,7 +3,7 @@ package com.example.lms.unit;
 import com.example.lms.btp.featureflags.FeatureFlagsService;
 import com.example.lms.btp.smtp.FeatureFlagBasedSmtpCredentialsProvider;
 import com.example.lms.btp.smtp.SmtpCredentials;
-import com.example.lms.btp.smtp.destination.DestinationService;
+import com.example.lms.btp.destination.DestinationService;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 

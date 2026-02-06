@@ -1,10 +1,9 @@
-package com.example.lms.btp.smtp.destination;
+package com.example.lms.btp.destination;
 
+import com.example.lms.btp.destination.dto.DestinationDto;
 import com.example.lms.btp.smtp.SmtpCredentials;
-import com.example.lms.btp.smtp.destination.dto.DestinationDto;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
 import org.springframework.retry.annotation.Backoff;
 import org.springframework.retry.annotation.Recover;
@@ -25,14 +24,11 @@ public class DestinationSmtpApiClient {
     private final OAuthTokenClient oAuthTokenClient;
     private final DestinationServiceClient destinationServiceClient;
 
-    @Value("${app.smtp.destination-name}")
-    private String destinationName;
-
     @Retryable(
             retryFor = {ResourceAccessException.class, HttpServerErrorException.class},
             backoff = @Backoff(delay = 500, multiplier = 2.0)
     )
-    public SmtpCredentials fetchFromDestination() {
+    public SmtpCredentials getByName(String destinationName) {
         log.debug("Fetching SMTP credentials from Destination '{}'", destinationName);
 
         String token = oAuthTokenClient.getToken(
@@ -57,16 +53,16 @@ public class DestinationSmtpApiClient {
         }
 
         return new SmtpCredentials(
-                requireNonBlank(smtp.host(), "mail.host"),
-                requirePort(smtp.port(), "mail.port"),
-                requireNonBlank(smtp.username(), "mail.username"),
-                requireNonBlank(smtp.password(), "mail.password"),
-                requireNonBlank(smtp.from(), "mail.from")
+                requireNonBlank(smtp.host(), "mail.host", destinationName),
+                requirePort(smtp.port(), "mail.port", destinationName),
+                requireNonBlank(smtp.username(), "mail.username", destinationName),
+                requireNonBlank(smtp.password(), "mail.password", destinationName),
+                requireNonBlank(smtp.from(), "mail.from", destinationName)
         );
     }
 
     @Recover
-    public SmtpCredentials recover(Exception ex) {
+    public SmtpCredentials recover(Exception ex, String destinationName) {
         log.error("Destination SMTP fetch failed after retries for destination={}", destinationName, ex);
         throw new IllegalStateException(
                 "Cannot fetch SMTP credentials from Destination after retries: %s".formatted(destinationName),
@@ -74,14 +70,14 @@ public class DestinationSmtpApiClient {
         );
     }
 
-    private String requireNonBlank(String value, String key) {
+    private String requireNonBlank(String value, String key, String destinationName) {
         if (value == null || value.isBlank()) {
             throw new IllegalStateException("Destination '%s' missing/blank key: %s".formatted(destinationName, key));
         }
         return value.trim();
     }
 
-    private int requirePort(Integer value, String key) {
+    private int requirePort(Integer value, String key, String destinationName) {
         if (value == null || value <= 0) {
             throw new IllegalStateException("Destination '%s' missing/invalid key: %s".formatted(destinationName, key));
         }

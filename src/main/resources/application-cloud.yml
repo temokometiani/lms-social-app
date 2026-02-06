@@ -28,18 +28,17 @@ app:
   mail:
     enabled: false
 
-  smtp:
-    destination-name: SMTP_SERVER_DEST
-    feature-flag-key: decider
-    feature-flags-path: "%s/api/v2/evaluate/%s"
-
-  feature-flags:
-    uri: ${vcap.services.feature-flags.credentials.uri}
-    username: ${vcap.services.feature-flags.credentials.username}
-    password: ${vcap.services.feature-flags.credentials.password}
+  cache:
+    smtp-destination:
+      expire-after-write-minutes: 5
 
 btp:
   services:
+    feature-flags:
+      uri: ${vcap.services.feature-flags.credentials.uri}
+      username: ${vcap.services.feature-flags.credentials.username}
+      password: ${vcap.services.feature-flags.credentials.password}
+
     destination-service:
       uri: ${vcap.services.lms-destination.credentials.uri}
       token-url: ${vcap.services.lms-destination.credentials.url}

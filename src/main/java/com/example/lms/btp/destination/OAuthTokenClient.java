@@ -1,7 +1,7 @@
-package com.example.lms.btp.smtp.destination;
+package com.example.lms.btp.destination;
 
-import com.example.lms.btp.smtp.destination.dto.OAuthTokenDto;
-import com.example.lms.btp.util.AuthHeaders;
+import com.example.lms.btp.destination.dto.OAuthTokenDto;
+import com.example.lms.btp.util.AuthUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpHeaders;
@@ -37,7 +37,7 @@ public class OAuthTokenClient {
         OAuthTokenDto response = restClient.post()
                 .uri(tokenUrl)
                 .contentType(MediaType.APPLICATION_FORM_URLENCODED)
-                .header(HttpHeaders.AUTHORIZATION, AuthHeaders.basicAuth(clientId, clientSecret))
+                .header(HttpHeaders.AUTHORIZATION, AuthUtils.basicAuth(clientId, clientSecret))
                 .body(form)
                 .retrieve()
                 .body(OAuthTokenDto.class);

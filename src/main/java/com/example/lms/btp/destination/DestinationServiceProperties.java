@@ -1,4 +1,4 @@
-package com.example.lms.btp.smtp.destination;
+package com.example.lms.btp.destination;
 
 
 import jakarta.validation.constraints.NotBlank;

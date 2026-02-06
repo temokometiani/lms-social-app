@@ -35,29 +35,29 @@ class CloudFeatureFlagsServiceTest {
 
     @Test
     void returnsTrue_whenStatusIs200() {
-        when(client.getByName(eq(properties), eq("decider")))
+        when(client.getByKey(eq(properties), eq("decider")))
                 .thenReturn(ResponseEntity.status(200).body(null));
 
         assertTrue(api.isEnabled("decider"));
 
-        verify(client).getByName(eq(properties), eq("decider"));
+        verify(client).getByKey(eq(properties), eq("decider"));
         verifyNoMoreInteractions(client);
     }
 
     @Test
     void returnsFalse_whenStatusIs204() {
-        when(client.getByName(eq(properties), eq("decider")))
+        when(client.getByKey(eq(properties), eq("decider")))
                 .thenReturn(ResponseEntity.status(204).build());
 
         assertFalse(api.isEnabled("decider"));
 
-        verify(client).getByName(eq(properties), eq("decider"));
+        verify(client).getByKey(eq(properties), eq("decider"));
         verifyNoMoreInteractions(client);
     }
 
     @Test
     void parsesVariationTrue_whenStatusNot200or204_andDtoHasTrue() {
-        when(client.getByName(eq(properties), eq("decider")))
+        when(client.getByKey(eq(properties), eq("decider")))
                 .thenReturn(ResponseEntity.status(500)
                         .body(new FlagDto(200, "decider", "BOOLEAN", "true")));
 
@@ -66,7 +66,7 @@ class CloudFeatureFlagsServiceTest {
 
     @Test
     void parsesVariationFalse_whenStatusNot200or204_andDtoHasFalse() {
-        when(client.getByName(eq(properties), eq("decider")))
+        when(client.getByKey(eq(properties), eq("decider")))
                 .thenReturn(ResponseEntity.status(500)
                         .body(new FlagDto(200, "decider", "BOOLEAN", "false")));
 
@@ -75,7 +75,7 @@ class CloudFeatureFlagsServiceTest {
 
     @Test
     void throws_whenStatusNot200or204_andBodyNull() {
-        when(client.getByName(eq(properties), eq("decider")))
+        when(client.getByKey(eq(properties), eq("decider")))
                 .thenReturn(ResponseEntity.status(500).body(null));
 
         assertThrows(IllegalStateException.class, () -> api.isEnabled("decider"));
@@ -83,7 +83,7 @@ class CloudFeatureFlagsServiceTest {
 
     @Test
     void throws_whenStatusNot200or204_andVariationNull() {
-        when(client.getByName(eq(properties), eq("decider")))
+        when(client.getByKey(eq(properties), eq("decider")))
                 .thenReturn(ResponseEntity.status(500)
                         .body(new FlagDto(200, "decider", "BOOLEAN", null)));
 

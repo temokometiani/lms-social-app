@@ -1,4 +1,4 @@
-package com.example.lms.btp.smtp.destination.dto;
+package com.example.lms.btp.destination.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 

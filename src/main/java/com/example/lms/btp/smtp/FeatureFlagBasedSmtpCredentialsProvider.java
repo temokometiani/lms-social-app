@@ -1,7 +1,7 @@
 package com.example.lms.btp.smtp;
 
 import com.example.lms.btp.featureflags.FeatureFlagsService;
-import com.example.lms.btp.smtp.destination.DestinationService;
+import com.example.lms.btp.destination.DestinationService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;

@@ -1,4 +1,4 @@
-package com.example.lms.btp.smtp.destination;
+package com.example.lms.btp.destination;
 
 import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;

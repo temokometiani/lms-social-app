@@ -1,6 +1,7 @@
 spring:
   application:
     name: lms
+
   profiles:
     default: local
 
@@ -59,6 +60,15 @@ app:
     destination-name: SMTP_SERVER_DEST
     feature-flag-key: decider
     feature-flags-path: /api/v2/evaluate/{key}
+
+  cache:
+    feature-flags:
+      maximum-size: 1000
+      expire-after-write-seconds: 60
+
+    smtp-destination:
+      maximum-size: 200
+      expire-after-write-minutes: 10
 
 server:
   port: 8080

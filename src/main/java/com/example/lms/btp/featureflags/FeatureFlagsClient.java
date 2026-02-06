@@ -1,6 +1,6 @@
 package com.example.lms.btp.featureflags;
 
-import com.example.lms.btp.util.AuthHeaders;
+import com.example.lms.btp.util.AuthUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
@@ -20,13 +20,13 @@ public class FeatureFlagsClient {
     @Value("${app.smtp.feature-flags-path:%s/api/v2/evaluate/%s}")
     private String urlTemplate;
 
-    public ResponseEntity<FlagDto> getByName(FeatureFlagsProperties properties, String key) {
+    public ResponseEntity<FlagDto> getByKey(FeatureFlagsProperties properties, String key) {
         String encodedKey = UriUtils.encodePathSegment(key, StandardCharsets.UTF_8);
         String url = urlTemplate.formatted(properties.uri().toString(), encodedKey);
 
         return restClient.get()
                 .uri(url)
-                .header(HttpHeaders.AUTHORIZATION, AuthHeaders.basicAuth(properties.username(), properties.password()))
+                .header(HttpHeaders.AUTHORIZATION, AuthUtils.basicAuth(properties.username(), properties.password()))
                 .retrieve()
                 .toEntity(FlagDto.class);
     }

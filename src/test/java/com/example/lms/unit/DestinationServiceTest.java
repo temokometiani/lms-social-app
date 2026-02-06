@@ -1,28 +1,33 @@
 package com.example.lms.unit;
 
+import com.example.lms.btp.destination.DestinationService;
+import com.example.lms.btp.destination.DestinationSmtpApiClient;
 import com.example.lms.btp.smtp.SmtpCredentials;
-import com.example.lms.btp.smtp.destination.DestinationService;
-import com.example.lms.btp.smtp.destination.DestinationSmtpApiClient;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.Mockito.*;
 
 class DestinationServiceTest {
 
+    private static final String DEST_NAME = "MY_DEST";
+
     @Test
     void delegatesToApiClient() {
+
         DestinationSmtpApiClient apiClient = mock(DestinationSmtpApiClient.class);
         SmtpCredentials expected = new SmtpCredentials("h", 25, "u", "p", "from");
 
-        when(apiClient.fetchFromDestination()).thenReturn(expected);
+        when(apiClient.getByName(DEST_NAME)).thenReturn(expected);
 
         DestinationService service = new DestinationService(apiClient);
+        ReflectionTestUtils.setField(service, "destinationName", DEST_NAME);
 
         SmtpCredentials result = service.fetchCredentials();
 
         assertSame(expected, result);
-        verify(apiClient).fetchFromDestination();
+        verify(apiClient, times(1)).getByName(DEST_NAME);
         verifyNoMoreInteractions(apiClient);
     }
 }

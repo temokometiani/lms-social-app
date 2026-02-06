@@ -1,10 +1,9 @@
 package com.example.lms.unit;
 
+import com.example.lms.btp.destination.*;
+import com.example.lms.btp.destination.dto.DestinationDto;
 import com.example.lms.btp.smtp.SmtpCredentials;
-import com.example.lms.btp.smtp.destination.*;
-import com.example.lms.btp.smtp.destination.dto.DestinationDto;
 import org.junit.jupiter.api.Test;
-import org.springframework.test.util.ReflectionTestUtils;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -42,9 +41,8 @@ class DestinationSmtpApiClientTest {
         when(destClient.getDestination(DEST_URI, "TOKEN", DEST_NAME)).thenReturn(resp);
 
         DestinationSmtpApiClient client = new DestinationSmtpApiClient(props, tokenClient, destClient);
-        ReflectionTestUtils.setField(client, "destinationName", DEST_NAME);
 
-        SmtpCredentials creds = client.fetchFromDestination();
+        SmtpCredentials creds = client.getByName(DEST_NAME);
 
         assertAll(
                 () -> assertEquals("smtp.example.com", creds.host()),
@@ -79,9 +77,9 @@ class DestinationSmtpApiClientTest {
                 .thenReturn(null);
 
         DestinationSmtpApiClient client = new DestinationSmtpApiClient(props, tokenClient, destClient);
-        ReflectionTestUtils.setField(client, "destinationName", DEST_NAME);
 
-        IllegalStateException ex = assertThrows(IllegalStateException.class, client::fetchFromDestination);
+        IllegalStateException ex =
+                assertThrows(IllegalStateException.class, () -> client.getByName(DEST_NAME));
         assertTrue(ex.getMessage().contains("returned null"));
 
         verify(tokenClient).getToken(TOKEN_URI, "clientId", "clientSecret");
@@ -117,9 +115,9 @@ class DestinationSmtpApiClientTest {
                 .thenReturn(resp);
 
         DestinationSmtpApiClient client = new DestinationSmtpApiClient(props, tokenClient, destClient);
-        ReflectionTestUtils.setField(client, "destinationName", DEST_NAME);
 
-        IllegalStateException ex = assertThrows(IllegalStateException.class, client::fetchFromDestination);
+        IllegalStateException ex =
+                assertThrows(IllegalStateException.class, () -> client.getByName(DEST_NAME));
         assertTrue(ex.getMessage().contains("mail.host"));
 
         verify(tokenClient).getToken(TOKEN_URI, "clientId", "clientSecret");
