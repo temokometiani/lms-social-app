@@ -1,5 +1,6 @@
 package com.example.lms.btp.destination;
 
+import com.example.lms.btp.destination.dto.DestinationConfigurationDto;
 import com.example.lms.btp.destination.dto.DestinationDto;
 import com.example.lms.btp.smtp.SmtpCredentials;
 import lombok.RequiredArgsConstructor;
@@ -47,17 +48,17 @@ public class DestinationSmtpApiClient {
             throw new IllegalStateException("Destination '%s' returned null response.".formatted(destinationName));
         }
 
-        SmtpDestinationProperties smtp = destination.smtpProps();
-        if (isNull(smtp)) {
-            throw new IllegalStateException("Destination '%s' has no SMTP properties.".formatted(destinationName));
+        DestinationConfigurationDto cfg = destination.getDestinationConfiguration();
+        if (cfg == null) {
+            throw new IllegalStateException("Destination '%s' has no destinationConfiguration.".formatted(destinationName));
         }
 
         return new SmtpCredentials(
-                requireNonBlank(smtp.host(), "mail.host", destinationName),
-                requirePort(smtp.port(), "mail.port", destinationName),
-                requireNonBlank(smtp.username(), "mail.username", destinationName),
-                requireNonBlank(smtp.password(), "mail.password", destinationName),
-                requireNonBlank(smtp.from(), "mail.from", destinationName)
+                requireNonBlank(cfg.getHost(), "mail.host", destinationName),
+                requirePort(cfg.getPort(), "mail.port", destinationName),
+                requireNonBlank(cfg.getUsername(), "mail.username", destinationName),
+                requireNonBlank(cfg.getPassword(), "mail.password", destinationName),
+                requireNonBlank(cfg.getFrom(), "mail.from", destinationName)
         );
     }
 

@@ -1,25 +1,13 @@
 package com.example.lms.btp.destination.dto;
 
-import com.example.lms.btp.destination.SmtpDestinationProperties;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import lombok.Getter;
+import lombok.Setter;
 
-
+@Getter
+@Setter
 @JsonIgnoreProperties(ignoreUnknown = true)
-public record DestinationDto(
-        DestinationConfiguration destinationConfiguration,
-        SmtpDestinationProperties additionalProperties
-) {
+public class DestinationDto {
 
-    @JsonIgnoreProperties(ignoreUnknown = true)
-    public record DestinationConfiguration(
-            SmtpDestinationProperties additionalProperties
-    ) {}
-
-    public SmtpDestinationProperties smtpProps() {
-        if (destinationConfiguration != null && destinationConfiguration.additionalProperties() != null) {
-            return destinationConfiguration.additionalProperties();
-        }
-        return additionalProperties;
-    }
+    private DestinationConfigurationDto destinationConfiguration;
 }
-

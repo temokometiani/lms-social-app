@@ -1,6 +1,7 @@
 package com.example.lms.unit;
 
 import com.example.lms.btp.destination.*;
+import com.example.lms.btp.destination.dto.DestinationConfigurationDto;
 import com.example.lms.btp.destination.dto.DestinationDto;
 import com.example.lms.btp.smtp.SmtpCredentials;
 import org.junit.jupiter.api.Test;
@@ -29,14 +30,15 @@ class DestinationSmtpApiClientTest {
         when(tokenClient.getToken(TOKEN_URI, "clientId", "clientSecret"))
                 .thenReturn("TOKEN");
 
-        DestinationDto resp = mock(DestinationDto.class);
-        when(resp.smtpProps()).thenReturn(new SmtpDestinationProperties(
-                "smtp.example.com",
-                587,
-                "u1",
-                "p1",
-                "noreply@example.com"
-        ));
+        DestinationConfigurationDto cfg = new DestinationConfigurationDto();
+        cfg.setHost("smtp.example.com");
+        cfg.setPort(587);
+        cfg.setUsername("u1");
+        cfg.setPassword("p1");
+        cfg.setFrom("noreply@example.com");
+
+        DestinationDto resp = new DestinationDto();
+        resp.setDestinationConfiguration(cfg);
 
         when(destClient.getDestination(DEST_URI, "TOKEN", DEST_NAME)).thenReturn(resp);
 
@@ -54,8 +56,7 @@ class DestinationSmtpApiClientTest {
 
         verify(tokenClient).getToken(TOKEN_URI, "clientId", "clientSecret");
         verify(destClient).getDestination(DEST_URI, "TOKEN", DEST_NAME);
-        verify(resp).smtpProps();
-        verifyNoMoreInteractions(tokenClient, destClient, resp);
+        verifyNoMoreInteractions(tokenClient, destClient);
     }
 
     @Test
@@ -78,8 +79,7 @@ class DestinationSmtpApiClientTest {
 
         DestinationSmtpApiClient client = new DestinationSmtpApiClient(props, tokenClient, destClient);
 
-        IllegalStateException ex =
-                assertThrows(IllegalStateException.class, () -> client.getByName(DEST_NAME));
+        IllegalStateException ex = assertThrows(IllegalStateException.class, () -> client.getByName(DEST_NAME));
         assertTrue(ex.getMessage().contains("returned null"));
 
         verify(tokenClient).getToken(TOKEN_URI, "clientId", "clientSecret");
@@ -102,27 +102,26 @@ class DestinationSmtpApiClientTest {
         when(tokenClient.getToken(TOKEN_URI, "clientId", "clientSecret"))
                 .thenReturn("TOKEN");
 
-        DestinationDto resp = mock(DestinationDto.class);
-        when(resp.smtpProps()).thenReturn(new SmtpDestinationProperties(
-                null, // missing host
-                587,
-                "u1",
-                "p1",
-                "noreply@example.com"
-        ));
+        DestinationConfigurationDto cfg = new DestinationConfigurationDto();
+        cfg.setHost(null);
+        cfg.setPort(587);
+        cfg.setUsername("u1");
+        cfg.setPassword("p1");
+        cfg.setFrom("noreply@example.com");
+
+        DestinationDto resp = new DestinationDto();
+        resp.setDestinationConfiguration(cfg);
 
         when(destClient.getDestination(DEST_URI, "TOKEN", DEST_NAME))
                 .thenReturn(resp);
 
         DestinationSmtpApiClient client = new DestinationSmtpApiClient(props, tokenClient, destClient);
 
-        IllegalStateException ex =
-                assertThrows(IllegalStateException.class, () -> client.getByName(DEST_NAME));
+        IllegalStateException ex = assertThrows(IllegalStateException.class, () -> client.getByName(DEST_NAME));
         assertTrue(ex.getMessage().contains("mail.host"));
 
         verify(tokenClient).getToken(TOKEN_URI, "clientId", "clientSecret");
         verify(destClient).getDestination(DEST_URI, "TOKEN", DEST_NAME);
-        verify(resp).smtpProps();
-        verifyNoMoreInteractions(tokenClient, destClient, resp);
+        verifyNoMoreInteractions(tokenClient, destClient);
     }
 }
