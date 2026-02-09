@@ -16,6 +16,7 @@ public class LocalSecurityConfig {
         return http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
                         .requestMatchers("/actuator/**").hasRole("MANAGER")
                         .anyRequest().authenticated()
                 )

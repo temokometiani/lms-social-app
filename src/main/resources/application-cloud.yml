@@ -16,6 +16,12 @@ spring:
         type:
           preferred_uuid_jdbc_type: CHAR
 
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${vcap.services.lms-xsuaa.credentials.url}
+
 server:
   port: ${PORT:8080}
 
@@ -23,14 +29,22 @@ logging:
   level:
     root: INFO
     liquibase: INFO
+    org.springframework.security: DEBUG
 
 app:
   mail:
     enabled: false
+#
+#  security:
+#    users:
+#      - username: manager
+#        password: manager123
+#        roles: [ MANAGER ]
 
   cache:
     smtp-destination:
       expire-after-write-minutes: 5
+
 
 btp:
   services:

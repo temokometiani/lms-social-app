@@ -13,6 +13,8 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
 
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -142,6 +144,36 @@ public class GlobalExceptionHandler {
                 "Unexpected error",
                 request.getRequestURI(),
                 null);
+    }
+
+    /**
+     * Handles unauthenticated access (401).
+     * Example: no Basic Auth / no Bearer token / invalid token
+     */
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<ApiErrorResponse> handleAuthentication(AuthenticationException ex,
+                                                                 HttpServletRequest request) {
+        return build(
+                HttpStatus.UNAUTHORIZED,
+                "Authentication required",
+                request.getRequestURI(),
+                null
+        );
+    }
+
+    /**
+     * Handles forbidden access (403).
+     * Example: authenticated user without MANAGER role
+     */
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ApiErrorResponse> handleAccessDenied(AccessDeniedException ex,
+                                                               HttpServletRequest request) {
+        return build(
+                HttpStatus.FORBIDDEN,
+                "Access denied",
+                request.getRequestURI(),
+                null
+        );
     }
 
     /**

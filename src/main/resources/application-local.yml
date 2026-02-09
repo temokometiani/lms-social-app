@@ -30,12 +30,12 @@ email:
   password: ${MAILTRAP_PASS:84947cb75f32c6}
   from: no-reply@lms.local
 
-app:
-  security:
-    users:
-      - username: user
-        password: user123
-        roles: [USER]
-      - username: manager
-        password: manager123
-        roles: [MANAGER]
+#app:
+#  security:
+#    users:
+#      - username: user
+#        password: user123
+#        roles: [USER]
+#      - username: manager
+#        password: manager123
+#        roles: [MANAGER]
