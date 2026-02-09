@@ -34,12 +34,6 @@ logging:
 app:
   mail:
     enabled: false
-#
-#  security:
-#    users:
-#      - username: manager
-#        password: manager123
-#        roles: [ MANAGER ]
 
   cache:
     smtp-destination:

@@ -9,22 +9,7 @@ spring:
     username: lms
     password: lms
     driver-class-name: org.postgresql.Driver
-#
-#  h2:
-#    console:
-#      enabled: true
-#      path: /h2-console
 
-#  jpa:
-#    properties:
-#      hibernate:
-#        show_sql: true
-#        format_sql: true
-
-
-#  properties:
-#    hibernate:
-#      dialect: org.hibernate.dialect.PostgreSQLDialect
 
 liquibase:
   enabled: true
@@ -41,12 +26,3 @@ email:
   password: ${MAILTRAP_PASS:84947cb75f32c6}
   from: no-reply@lms.local
 
-#app:
-#  security:
-#    users:
-#      - username: user
-#        password: user123
-#        roles: [USER]
-#      - username: manager
-#        password: manager123
-#        roles: [MANAGER]
