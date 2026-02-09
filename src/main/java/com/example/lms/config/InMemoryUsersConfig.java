@@ -1,4 +1,4 @@
-package com.example.lms.config.security;
+package com.example.lms.config;
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;

@@ -1,0 +1,51 @@
+_schema-version: "3.3"
+ID: lms-kometiani
+version: 1.0.0
+
+modules:
+  - name: lms-kometiani
+    type: java
+    path: .
+    parameters:
+      memory: 1000M
+      instances: 1
+      buildpacks:
+        - sap_java_buildpack_jakarta
+      env:
+        SPRING_PROFILES_ACTIVE: cloud
+        JBP_CONFIG_COMPONENTS: "jres: ['com.sap.xs.java.buildpack.jdk.SAPMachineJDK']"
+        JBP_CONFIG_OPEN_JDK_JRE: '{ jre: { version: 21.+ } }'
+        JBP_CONFIG_SAP_MACHINE_JDK: '{ version: 21.+ }'
+        TZ: Asia/Tbilisi
+        JBP_CONFIG_SAPJVM_MEMORY_STACK_THREADS: "50"
+    build-parameters:
+      builder: custom
+      commands:
+        - mvn -DskipTests package
+      build-result: target
+    requires:
+      - name: lms-hana-db
+      - name: lms-logging
+      - name: lms-destination
+      - name: lms-feature-flags
+      - name: lms-autoscaler
+      - name: lms-xsuaa
+
+resources:
+  - name: lms-hana-db
+    type: org.cloudfoundry.existing-service
+
+  - name: lms-logging
+    type: org.cloudfoundry.existing-service
+
+  - name: lms-destination
+    type: org.cloudfoundry.existing-service
+
+  - name: lms-feature-flags
+    type: org.cloudfoundry.existing-service
+
+  - name: lms-autoscaler
+    type: org.cloudfoundry.existing-service
+
+  - name: lms-xsuaa
+    type: org.cloudfoundry.existing-service
