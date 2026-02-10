@@ -6,7 +6,7 @@ import java.net.URI;
 
 @ConfigurationProperties(prefix = "btp.services.feature-flags")
 public record FeatureFlagsProperties(
-        URI uri,
+        String uri,
         String username,
         String password
 ) {}

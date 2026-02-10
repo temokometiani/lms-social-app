@@ -8,8 +8,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.ResponseEntity;
 
-import java.net.URI;
-
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
@@ -17,7 +15,7 @@ import static org.mockito.Mockito.*;
 class CloudFeatureFlagsServiceTest {
 
     private FeatureFlagsClient client;
-    private CloudFeatureFlagsService api;
+    private CloudFeatureFlagsService service;
     private FeatureFlagsProperties properties;
 
     @BeforeEach
@@ -25,20 +23,20 @@ class CloudFeatureFlagsServiceTest {
         client = mock(FeatureFlagsClient.class);
 
         properties = new FeatureFlagsProperties(
-                URI.create("https://feature-flags.example"),
+                "https://feature-flags.example",
                 "u",
                 "p"
         );
 
-        api = new CloudFeatureFlagsService(properties, client);
+        service = new CloudFeatureFlagsService(properties, client);
     }
 
     @Test
     void returnsTrue_whenStatusIs200() {
         when(client.getByKey(eq(properties), eq("decider")))
-                .thenReturn(ResponseEntity.status(200).body(null));
+                .thenReturn(ResponseEntity.ok(null));
 
-        assertTrue(api.isEnabled("decider"));
+        assertTrue(service.isEnabled("decider"));
 
         verify(client).getByKey(eq(properties), eq("decider"));
         verifyNoMoreInteractions(client);
@@ -47,46 +45,58 @@ class CloudFeatureFlagsServiceTest {
     @Test
     void returnsFalse_whenStatusIs204() {
         when(client.getByKey(eq(properties), eq("decider")))
-                .thenReturn(ResponseEntity.status(204).build());
+                .thenReturn(ResponseEntity.noContent().build());
 
-        assertFalse(api.isEnabled("decider"));
+        assertFalse(service.isEnabled("decider"));
 
         verify(client).getByKey(eq(properties), eq("decider"));
         verifyNoMoreInteractions(client);
     }
 
     @Test
-    void parsesVariationTrue_whenStatusNot200or204_andDtoHasTrue() {
+    void parsesVariationTrue_whenStatusIsNot200or204_andDtoVariationIsTrue() {
         when(client.getByKey(eq(properties), eq("decider")))
                 .thenReturn(ResponseEntity.status(500)
                         .body(new FlagDto(200, "decider", "BOOLEAN", "true")));
 
-        assertTrue(api.isEnabled("decider"));
+        assertTrue(service.isEnabled("decider"));
+
+        verify(client).getByKey(eq(properties), eq("decider"));
+        verifyNoMoreInteractions(client);
     }
 
     @Test
-    void parsesVariationFalse_whenStatusNot200or204_andDtoHasFalse() {
+    void parsesVariationFalse_whenStatusIsNot200or204_andDtoVariationIsFalse() {
         when(client.getByKey(eq(properties), eq("decider")))
                 .thenReturn(ResponseEntity.status(500)
                         .body(new FlagDto(200, "decider", "BOOLEAN", "false")));
 
-        assertFalse(api.isEnabled("decider"));
+        assertFalse(service.isEnabled("decider"));
+
+        verify(client).getByKey(eq(properties), eq("decider"));
+        verifyNoMoreInteractions(client);
     }
 
     @Test
-    void throws_whenStatusNot200or204_andBodyNull() {
-        when(client.getByKey(eq(properties), eq("decider")))
-                .thenReturn(ResponseEntity.status(500).body(null));
-
-        assertThrows(IllegalStateException.class, () -> api.isEnabled("decider"));
-    }
-
-    @Test
-    void throws_whenStatusNot200or204_andVariationNull() {
+    void returnsFalse_whenStatusIsNot200or204_andDtoVariationIsNull() {
         when(client.getByKey(eq(properties), eq("decider")))
                 .thenReturn(ResponseEntity.status(500)
                         .body(new FlagDto(200, "decider", "BOOLEAN", null)));
 
-        assertThrows(IllegalStateException.class, () -> api.isEnabled("decider"));
+        assertThrows(IllegalStateException.class, () -> service.isEnabled("decider"));
+
+        verify(client).getByKey(eq(properties), eq("decider"));
+        verifyNoMoreInteractions(client);
+    }
+
+    @Test
+    void throws_whenStatusIsNot200or204_andBodyIsNull() {
+        when(client.getByKey(eq(properties), eq("decider")))
+                .thenReturn(ResponseEntity.status(500).body(null));
+
+        assertThrows(IllegalStateException.class, () -> service.isEnabled("decider"));
+
+        verify(client).getByKey(eq(properties), eq("decider"));
+        verifyNoMoreInteractions(client);
     }
 }

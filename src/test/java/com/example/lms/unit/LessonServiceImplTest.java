@@ -1,11 +1,11 @@
 package com.example.lms.unit;
 
+import com.example.lms.course.model.Course;
+import com.example.lms.course.repository.CourseRepository;
 import com.example.lms.lesson.dto.request.LessonRequestDto;
 import com.example.lms.lesson.dto.response.LessonResponseDto;
 import com.example.lms.lesson.mapper.LessonMapper;
-import com.example.lms.course.model.Course;
 import com.example.lms.lesson.model.Lesson;
-import com.example.lms.course.repository.CourseRepository;
 import com.example.lms.lesson.repository.LessonRepository;
 import com.example.lms.lesson.service.impl.LessonServiceImpl;
 import jakarta.persistence.EntityNotFoundException;
@@ -13,20 +13,12 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-/**
- * Unit tests for LessonServiceImpl
- * Key points:
- *  create() depends on Course existence
- *  mapper.applyToEntity is used to fill Lesson fields
- *  update() does NOT call save(), relies on JPA dirty checking (so unit test verifies mapper call + returned dto)
- */
 class LessonServiceImplTest {
 
     private LessonRepository lessonRepository;
@@ -44,14 +36,6 @@ class LessonServiceImplTest {
         service = new LessonServiceImpl(lessonRepository, courseRepository, lessonMapper);
     }
 
-    /**
-     * create():
-     *  course exists
-     *  service creates empty lesson, sets course
-     *  mapper.applyToEntity fills lesson fields from request
-     *  repository saves
-     *  mapper converts saved to dto
-     */
     @Test
     void create_whenCourseExists_savesLessonAndReturnsDto() {
         UUID courseId = UUID.randomUUID();
@@ -78,25 +62,21 @@ class LessonServiceImplTest {
 
         LessonResponseDto result = service.create(courseId, req);
 
-        assertThat(result.getId()).isEqualTo(saved.getId());
+        assertThat(result).isEqualTo(dto);
 
-        // Capture the Lesson passed to save() to verify course was set
         ArgumentCaptor<Lesson> captor = ArgumentCaptor.forClass(Lesson.class);
         verify(lessonRepository).save(captor.capture());
 
         Lesson toSave = captor.getValue();
         assertThat(toSave.getCourse()).isEqualTo(course);
 
-        // Ensure request was applied by mapper
-        verify(lessonMapper).updateFrom (toSave, req);
+        verify(courseRepository).findById(courseId);
+        verify(lessonMapper).updateFrom(toSave, req);
         verify(lessonMapper).toDto(saved);
+
+        verifyNoMoreInteractions(lessonRepository, courseRepository, lessonMapper);
     }
 
-    /**
-     * create():
-     * course missing ,EntityNotFoundException
-     * must not save lesson
-     */
     @Test
     void create_whenCourseMissing_throws_andDoesNotSave() {
         UUID courseId = UUID.randomUUID();
@@ -107,14 +87,13 @@ class LessonServiceImplTest {
                 .isInstanceOf(EntityNotFoundException.class)
                 .hasMessageContaining("Course not found");
 
+        verify(courseRepository).findById(courseId);
         verify(lessonRepository, never()).save(any());
-        verify(lessonMapper, never()).updateFrom (any(), any());
+        verifyNoInteractions(lessonMapper);
+
+        verifyNoMoreInteractions(courseRepository, lessonRepository);
     }
 
-    /**
-     * getById():
-     *  exists , returns dto
-     */
     @Test
     void getById_whenExists_returnsDto() {
         UUID id = UUID.randomUUID();
@@ -126,14 +105,13 @@ class LessonServiceImplTest {
 
         LessonResponseDto result = service.getById(id);
 
-        assertThat(result.getId()).isEqualTo(id);
+        assertThat(result).isEqualTo(dto);
+
+        verify(lessonRepository).findById(id);
         verify(lessonMapper).toDto(lesson);
+        verifyNoMoreInteractions(lessonRepository, lessonMapper);
     }
 
-    /**
-     * getById():
-     *  missing , EntityNotFoundException
-     */
     @Test
     void getById_whenMissing_throws() {
         UUID id = UUID.randomUUID();
@@ -143,18 +121,11 @@ class LessonServiceImplTest {
                 .isInstanceOf(EntityNotFoundException.class)
                 .hasMessageContaining("Lesson not found");
 
-        verify(lessonMapper, never()).toDto(any());
+        verify(lessonRepository).findById(id);
+        verifyNoInteractions(lessonMapper);
+        verifyNoMoreInteractions(lessonRepository);
     }
 
-
-
-
-
-
-    /**
-     * update():
-     *  missing , EntityNotFoundException
-     */
     @Test
     void update_whenMissing_throws() {
         UUID id = UUID.randomUUID();
@@ -164,13 +135,11 @@ class LessonServiceImplTest {
                 .isInstanceOf(EntityNotFoundException.class)
                 .hasMessageContaining("Lesson not found");
 
-        verify(lessonMapper, never()).updateFrom (any(), any());
+        verify(lessonRepository).findById(id);
+        verifyNoInteractions(lessonMapper);
+        verifyNoMoreInteractions(lessonRepository);
     }
 
-    /**
-     * delete():
-     *  exists , deleteById called
-     */
     @Test
     void delete_whenExists_deletes() {
         UUID id = UUID.randomUUID();
@@ -178,13 +147,12 @@ class LessonServiceImplTest {
 
         service.deleteById(id);
 
+        verify(lessonRepository).existsById(id);
         verify(lessonRepository).deleteById(id);
+        verifyNoMoreInteractions(lessonRepository);
+        verifyNoInteractions(lessonMapper, courseRepository);
     }
 
-    /**
-     * delete():
-     *  missing , EntityNotFoundException
-     */
     @Test
     void delete_whenMissing_throws() {
         UUID id = UUID.randomUUID();
@@ -194,6 +162,9 @@ class LessonServiceImplTest {
                 .isInstanceOf(EntityNotFoundException.class)
                 .hasMessageContaining("Lesson not found");
 
+        verify(lessonRepository).existsById(id);
         verify(lessonRepository, never()).deleteById(any());
+        verifyNoMoreInteractions(lessonRepository);
+        verifyNoInteractions(lessonMapper, courseRepository);
     }
 }

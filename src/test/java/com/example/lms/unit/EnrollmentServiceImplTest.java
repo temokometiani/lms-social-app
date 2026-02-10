@@ -21,17 +21,10 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class EnrollmentServiceImplTest {
 
-    @Mock
-    private StudentService studentService;
-
-    @Mock
-    private CourseService courseService;
-
-    @Mock
-    private StudentCourseRepository studentCourseRepository;
-
-    @Mock
-    private EnrollmentValidator enrollmentValidator;
+    @Mock private StudentService studentService;
+    @Mock private CourseService courseService;
+    @Mock private StudentCourseRepository studentCourseRepository;
+    @Mock private EnrollmentValidator enrollmentValidator;
 
     @InjectMocks
     private EnrollmentServiceImpl service;
@@ -52,12 +45,13 @@ class EnrollmentServiceImplTest {
         assertThatThrownBy(() -> service.enrollAndPay(req))
                 .isInstanceOf(AlreadyEnrolledException.class);
 
-        verify(studentCourseRepository, never()).save(any());
         verify(enrollmentValidator).validateNotAlreadyEnrolled(studentId, courseId);
+        verifyNoMoreInteractions(enrollmentValidator);
 
-        // fails before any locking / loading happens
+        verify(studentCourseRepository, never()).save(any());
+
+        // fails before any loading happens
         verifyNoInteractions(studentService, courseService);
+        verifyNoMoreInteractions(studentCourseRepository);
     }
-
 }
-

@@ -1,4 +1,4 @@
-package com.example.lms.config;
+package com.example.lms.config.security;
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
@@ -12,7 +12,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 
 @Configuration
-@Profile({"local", "cloud"})
+@Profile("local")
 public class InMemoryUsersConfig {
 
     private static final String ROLE_MANAGER = "MANAGER";

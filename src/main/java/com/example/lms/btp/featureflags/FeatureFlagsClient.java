@@ -22,7 +22,7 @@ public class FeatureFlagsClient {
 
     public ResponseEntity<FlagDto> getByKey(FeatureFlagsProperties properties, String key) {
         String encodedKey = UriUtils.encodePathSegment(key, StandardCharsets.UTF_8);
-        String url = urlTemplate.formatted(properties.uri().toString(), encodedKey);
+        String url = urlTemplate.formatted(properties.uri(), encodedKey);
 
         return restClient.get()
                 .uri(url)

@@ -27,7 +27,6 @@ class CourseServiceImplTest {
 
     @Mock private CourseRepository courseRepository;
     @Mock private CourseMapper courseMapper;
-
     @Mock private CourseSettingsRepository courseSettingsRepository;
 
     @InjectMocks
@@ -57,7 +56,7 @@ class CourseServiceImplTest {
         verify(courseMapper).toEntity(req);
         verify(courseRepository).save(entity);
         verify(courseMapper).toDto(saved);
-        verifyNoMoreInteractions(courseRepository, courseMapper);
+        verifyNoMoreInteractions(courseRepository, courseMapper, courseSettingsRepository);
     }
 
     @Test
@@ -75,7 +74,7 @@ class CourseServiceImplTest {
 
         verify(courseRepository).findById(id);
         verify(courseMapper).toDto(entity);
-        verifyNoMoreInteractions(courseRepository, courseMapper);
+        verifyNoMoreInteractions(courseRepository, courseMapper, courseSettingsRepository);
     }
 
     @Test
@@ -88,7 +87,7 @@ class CourseServiceImplTest {
                 .hasMessageContaining("Course not found");
 
         verify(courseRepository).findById(id);
-        verifyNoMoreInteractions(courseRepository);
+        verifyNoMoreInteractions(courseRepository, courseSettingsRepository);
         verifyNoInteractions(courseMapper);
     }
 
@@ -113,7 +112,7 @@ class CourseServiceImplTest {
 
         verify(courseRepository).findAll();
         verify(courseMapper).toDtos(entities);
-        verifyNoMoreInteractions(courseRepository, courseMapper);
+        verifyNoMoreInteractions(courseRepository, courseMapper, courseSettingsRepository);
     }
 
     @Test
@@ -130,6 +129,8 @@ class CourseServiceImplTest {
         when(courseRepository.save(existing)).thenReturn(saved);
         when(courseMapper.toDto(saved)).thenReturn(dto);
 
+        doNothing().when(courseMapper).updateEntity(existing, req);
+
         CourseResponseDto result = service.updateById(id, req);
 
         assertThat(result).isEqualTo(dto);
@@ -139,7 +140,7 @@ class CourseServiceImplTest {
         verify(courseRepository).save(existing);
         verify(courseMapper).toDto(saved);
 
-        verifyNoMoreInteractions(courseRepository, courseMapper);
+        verifyNoMoreInteractions(courseRepository, courseMapper, courseSettingsRepository);
     }
 
     @Test
@@ -152,7 +153,7 @@ class CourseServiceImplTest {
                 .hasMessageContaining("Course not found");
 
         verify(courseRepository).findById(id);
-        verifyNoMoreInteractions(courseRepository);
+        verifyNoMoreInteractions(courseRepository, courseSettingsRepository);
         verifyNoInteractions(courseMapper);
     }
 
@@ -165,7 +166,7 @@ class CourseServiceImplTest {
 
         verify(courseRepository).existsById(id);
         verify(courseRepository).deleteById(id);
-        verifyNoMoreInteractions(courseRepository);
+        verifyNoMoreInteractions(courseRepository, courseSettingsRepository);
         verifyNoInteractions(courseMapper);
     }
 
@@ -179,7 +180,7 @@ class CourseServiceImplTest {
                 .hasMessageContaining("Course not found");
 
         verify(courseRepository).existsById(id);
-        verifyNoMoreInteractions(courseRepository);
+        verifyNoMoreInteractions(courseRepository, courseSettingsRepository);
         verifyNoInteractions(courseMapper);
     }
 }
