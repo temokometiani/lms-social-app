@@ -8,19 +8,24 @@ import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
 
+
 @Configuration
 @Profile("cloud")
 public class CloudSecurityConfig {
+
+    private static final String ACTUATOR_ALL = "/actuator/**";
+    private static final String[] ACTUATOR_HEALTH = {"/actuator/health", "/actuator/health/**"};
+    private static final String ROLE_MANAGER = "MANAGER";
 
     @Bean
     @Order(1)
     SecurityFilterChain cloudActuatorSecurityFilterChain(HttpSecurity http) throws Exception {
         return http
-                .securityMatcher("/actuator/**")
+                .securityMatcher(ACTUATOR_ALL)
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
-                        .anyRequest().hasRole("MANAGER")
+                        .requestMatchers(ACTUATOR_HEALTH).permitAll()
+                        .anyRequest().hasRole(ROLE_MANAGER)
                 )
                 .httpBasic(Customizer.withDefaults())
                 .build();
@@ -33,12 +38,11 @@ public class CloudSecurityConfig {
                 .securityMatcher("/**")
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/actuator/**").permitAll()
                         .anyRequest().authenticated()
                 )
                 .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()))
                 .build();
     }
-
 }
+
 
