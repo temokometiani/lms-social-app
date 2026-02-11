@@ -25,9 +25,14 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class CourseServiceImplTest {
 
-    @Mock private CourseRepository courseRepository;
-    @Mock private CourseMapper courseMapper;
-    @Mock private CourseSettingsRepository courseSettingsRepository;
+    @Mock
+    private CourseRepository courseRepository;
+
+    @Mock
+    private CourseMapper courseMapper;
+
+    @Mock
+    private CourseSettingsRepository courseSettingsRepository;
 
     @InjectMocks
     private CourseServiceImpl service;

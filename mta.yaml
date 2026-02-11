@@ -5,10 +5,12 @@ version: 1.0.0
 modules:
   - name: lms-kometiani
     type: java
-    path: target/lms-1.0.0.jar
+    path: .
     build-parameters:
       builder: custom
-      commands: [ ]
+      commands:
+        - mvn clean package -DskipTests
+      build-result: target/lms-1.1.0.jar
     parameters:
       memory: 1000M
       instances: 1

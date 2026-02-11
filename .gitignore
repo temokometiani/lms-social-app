@@ -8,3 +8,12 @@ target/
 # Local H2 data
 data/
 
+# MTA
+mta_archives/
+*.mtar
+
+# CF operation logs
+mta-op-*/
+OPERATION.log
+lms-kometiani.log
+

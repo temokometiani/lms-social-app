@@ -5,14 +5,15 @@ spring:
       ddl-auto: none
 
   datasource:
-    url: jdbc:postgresql://localhost:5433/lms
-    username: lms
-    password: lms
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/lms}
+    username: ${DB_USERNAME:lms}
+    password: ${DB_PASSWORD:lms}
     driver-class-name: org.postgresql.Driver
 
 
 liquibase:
   enabled: true
+
 logging:
   level:
     org.hibernate.SQL: debug
@@ -26,3 +27,12 @@ email:
   password: ${MAILTRAP_PASS:84947cb75f32c6}
   from: no-reply@lms.local
 
+app:
+  security:
+    users:
+      manager:
+        username: ${LOCAL_MANAGER_USERNAME:manager}
+        password: ${LOCAL_MANAGER_PASSWORD:manager123}
+      user:
+        username: ${LOCAL_USER_USERNAME:user}
+        password: ${LOCAL_USER_PASSWORD:user123}

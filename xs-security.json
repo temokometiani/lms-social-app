@@ -1,4 +1,30 @@
 {
   "xsappname": "lms-kometiani",
-  "tenant-mode": "dedicated"
+  "tenant-mode": "dedicated",
+  "scopes": [
+    {
+      "name": "$XSAPPNAME.user",
+      "description": "Access to LMS API"
+    },
+    {
+      "name": "$XSAPPNAME.manager",
+      "description": "Manager access"
+    }
+  ],
+  "role-templates": [
+    {
+      "name": "User",
+      "description": "LMS user",
+      "scope-references": [
+        "$XSAPPNAME.user"
+      ]
+    },
+    {
+      "name": "Manager",
+      "description": "LMS manager",
+      "scope-references": [
+        "$XSAPPNAME.manager"
+      ]
+    }
+  ]
 }

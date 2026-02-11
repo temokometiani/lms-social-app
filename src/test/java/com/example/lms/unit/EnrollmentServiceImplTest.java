@@ -21,10 +21,17 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class EnrollmentServiceImplTest {
 
-    @Mock private StudentService studentService;
-    @Mock private CourseService courseService;
-    @Mock private StudentCourseRepository studentCourseRepository;
-    @Mock private EnrollmentValidator enrollmentValidator;
+    @Mock
+    private StudentService studentService;
+
+    @Mock
+    private CourseService courseService;
+
+    @Mock
+    private StudentCourseRepository studentCourseRepository;
+
+    @Mock
+    private EnrollmentValidator enrollmentValidator;
 
     @InjectMocks
     private EnrollmentServiceImpl service;

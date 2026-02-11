@@ -17,10 +17,14 @@ spring:
           preferred_uuid_jdbc_type: CHAR
 
   security:
+    user:
+      name: ${ACTUATOR_USERNAME:manager}
+      password: ${ACTUATOR_PASSWORD:manager123}
+      roles: MANAGER
     oauth2:
       resourceserver:
         jwt:
-          issuer-uri: ${vcap.services.lms-xsuaa.credentials.url}
+          issuer-uri: ${vcap.services.lms-xsuaa.credentials.url}/oauth/token
 
 server:
   port: ${PORT:8080}

@@ -67,3 +67,50 @@ All notable changes to this project will be documented in this file.
 - Maven build system
 - Custom async executor configuration
 - Mailtrap SMTP for safe email testing
+
+
+---
+
+## [1.1.0] – 11-02-2026
+### Stage 2–3 – Security & Cloud Deployment
+
+### Added
+- Basic Authentication for local profile
+- In-memory users configurable via application-local.yml
+- Role-based authorization (USER / MANAGER)
+- Actuator endpoint protection:
+  - Local: Basic Auth (MANAGER only)
+  - Cloud: Basic Auth (MANAGER only)
+- OAuth2 Resource Server configuration for cloud profile
+- XSUAA integration for JWT-based authentication
+- Separate SecurityFilterChain configurations for:
+  - Actuator endpoints
+  - Application API endpoints
+- Profile-based security separation (local vs cloud)
+- SecurityPaths constants class
+- SecurityOrder constants class
+- Role enum for centralized role management
+- PasswordEncoder configuration (BCrypt)
+
+### Changed
+- Replaced H2 with PostgreSQL for local development
+- Added Docker Compose configuration for PostgreSQL
+- Migrated Cloud deployment from manifest.yaml to mta.yaml
+- Removed in-memory users from cloud profile
+- Actuator authentication in cloud now relies on Spring Boot security user
+
+### Removed
+- Hardcoded credentials in Java classes
+- CloudActuatorUsersConfig (replaced with property-based user configuration)
+
+### Infrastructure
+- PostgreSQL 16 (Docker)
+- Cloud Foundry deployment via MTA
+- SAP BTP XSUAA integration
+- JWT-based authentication in cloud environment
+
+### Security
+- Stateless session configuration in cloud
+- Proper separation of filter chains using @Order
+- CSRF disabled for REST API
+- Environment-based credential configuration
