@@ -70,47 +70,83 @@ All notable changes to this project will be documented in this file.
 
 
 ---
+## [1.0.0] – 11-02-2026
+
+### Stage 2 – Cloud Integration, Logging & External Services
+
+#### Cloud Foundry
+- Configured `manifest.yaml` for Cloud Foundry deployment
+- Created cloud profile
+- Created SAP BTP trial account
+- Deployed application to SAP BTP
+- Bound application to:
+  - SAP HANA Cloud (schema plan)
+  - Application Logging Service
+  - Application Autoscaler
+  - Destination Service
+  - Feature Flags Service
+
+#### Logging
+- Configured plain text logging format locally
+  - Added timestamp
+  - Added thread name
+  - Added application name
+  - Added application version
+- Configured JSON log encoding for cloud environment (Logstash encoder)
+
+#### Feature: SMTP Integration
+- Created User-Provided Service with SMTP credentials
+- Created Destination with SMTP credentials
+- Implemented retrieval of SMTP credentials via:
+  - Destination Service API
+  - User-provided service (VCAP)
+- Implemented dynamic switching strategy via Feature Flag:
+  - Disabled → retrieve from User-provided service
+  - Enabled → retrieve from Destination Service
+
+#### Resilience
+- Added Caffeine cache for external service calls
+- Added Retry mechanism for external API calls
+
+#### Debugging & Tooling
+- Enabled remote debugging for Cloud environment
+- Prepared Postman requests for:
+  - Destination Service API
+  - Feature Flags Service API
+- Exported and stored Postman collection in project
+
+
+---
 
 ## [1.1.0] – 11-02-2026
-### Stage 2–3 – Security & Cloud Deployment
 
-### Added
-- Basic Authentication for local profile
-- In-memory users configurable via application-local.yml
-- Role-based authorization (USER / MANAGER)
-- Actuator endpoint protection:
-  - Local: Basic Auth (MANAGER only)
-  - Cloud: Basic Auth (MANAGER only)
-- OAuth2 Resource Server configuration for cloud profile
-- XSUAA integration for JWT-based authentication
-- Separate SecurityFilterChain configurations for:
+### Stage 3 – Security & Local Database Migration
+
+#### Security (Local)
+- Implemented Basic Authentication for local profile
+- Stored user details in memory for Basic Auth flow
+- Secured API endpoints locally (all authenticated users)
+- Restricted Actuator endpoints locally to MANAGER role only
+
+#### Security (Cloud)
+- Integrated SAP XSUAA (OAuth2 Resource Server)
+- Secured API endpoints in cloud using JWT authentication
+- Secured Actuator endpoints in cloud using Basic Auth
+  - `/actuator/health` publicly accessible
+  - Other actuator endpoints require MANAGER role
+- Implemented separate SecurityFilterChains for:
+  - API endpoints
   - Actuator endpoints
-  - Application API endpoints
-- Profile-based security separation (local vs cloud)
-- SecurityPaths constants class
-- SecurityOrder constants class
-- Role enum for centralized role management
-- PasswordEncoder configuration (BCrypt)
-
-### Changed
-- Replaced H2 with PostgreSQL for local development
-- Added Docker Compose configuration for PostgreSQL
-- Migrated Cloud deployment from manifest.yaml to mta.yaml
-- Removed in-memory users from cloud profile
-- Actuator authentication in cloud now relies on Spring Boot security user
-
-### Removed
-- Hardcoded credentials in Java classes
-- CloudActuatorUsersConfig (replaced with property-based user configuration)
-
-### Infrastructure
-- PostgreSQL 16 (Docker)
-- Cloud Foundry deployment via MTA
-- SAP BTP XSUAA integration
-- JWT-based authentication in cloud environment
-
-### Security
-- Stateless session configuration in cloud
-- Proper separation of filter chains using @Order
+- Introduced centralized `Role` enum
+- Introduced `SecurityPaths` and `SecurityOrder` constants
+- Stateless session configuration
 - CSRF disabled for REST API
-- Environment-based credential configuration
+
+#### Database
+- Replaced H2 with PostgreSQL for local development
+- Configured PostgreSQL via Docker
+- Updated datasource configuration
+
+#### Cloud Deployment
+- Replaced `manifest.yaml` with `mta.yaml`
+- Redeployed application using MTA

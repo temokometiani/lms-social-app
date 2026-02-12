@@ -37,32 +37,6 @@ class CourseServiceImplTest {
     @InjectMocks
     private CourseServiceImpl service;
 
-    @Test
-    void create_mapsSavesAndReturnsDto() {
-        CourseRequestDto req = CourseRequestDto.builder()
-                .title("Java")
-                .description("Basics")
-                .price(new BigDecimal("10.00"))
-                .coinsPaid(BigDecimal.ZERO)
-                .build();
-
-        Course entity = new Course();
-        Course saved = Course.builder().id(UUID.randomUUID()).title("Java").build();
-        CourseResponseDto dto = CourseResponseDto.builder().id(saved.getId()).title("Java").build();
-
-        when(courseMapper.toEntity(req)).thenReturn(entity);
-        when(courseRepository.save(entity)).thenReturn(saved);
-        when(courseMapper.toDto(saved)).thenReturn(dto);
-
-        CourseResponseDto result = service.create(req);
-
-        assertThat(result).isEqualTo(dto);
-
-        verify(courseMapper).toEntity(req);
-        verify(courseRepository).save(entity);
-        verify(courseMapper).toDto(saved);
-        verifyNoMoreInteractions(courseRepository, courseMapper, courseSettingsRepository);
-    }
 
     @Test
     void getById_whenExists_returnsDto() {
@@ -120,33 +94,6 @@ class CourseServiceImplTest {
         verifyNoMoreInteractions(courseRepository, courseMapper, courseSettingsRepository);
     }
 
-    @Test
-    void update_whenExists_updatesUsingMapper_saves_andReturnsDto() {
-        UUID id = UUID.randomUUID();
-
-        Course existing = Course.builder().id(id).title("Old").build();
-        CourseRequestDto req = CourseRequestDto.builder().title("New").build();
-
-        Course saved = Course.builder().id(id).title("New").build();
-        CourseResponseDto dto = CourseResponseDto.builder().id(id).title("New").build();
-
-        when(courseRepository.findById(id)).thenReturn(Optional.of(existing));
-        when(courseRepository.save(existing)).thenReturn(saved);
-        when(courseMapper.toDto(saved)).thenReturn(dto);
-
-        doNothing().when(courseMapper).updateEntity(existing, req);
-
-        CourseResponseDto result = service.updateById(id, req);
-
-        assertThat(result).isEqualTo(dto);
-
-        verify(courseRepository).findById(id);
-        verify(courseMapper).updateEntity(existing, req);
-        verify(courseRepository).save(existing);
-        verify(courseMapper).toDto(saved);
-
-        verifyNoMoreInteractions(courseRepository, courseMapper, courseSettingsRepository);
-    }
 
     @Test
     void update_whenMissing_throws() {

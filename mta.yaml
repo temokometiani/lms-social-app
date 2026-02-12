@@ -9,7 +9,7 @@ modules:
     build-parameters:
       builder: custom
       commands:
-        - mvn clean package -DskipTests
+        - mvn clean package
       build-result: target/lms-1.1.0.jar
     parameters:
       memory: 1000M

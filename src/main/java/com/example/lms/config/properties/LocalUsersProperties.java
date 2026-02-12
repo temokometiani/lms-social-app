@@ -4,18 +4,21 @@ import lombok.Getter;
 import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
+import java.util.List;
+
+
 @Getter
 @Setter
-@ConfigurationProperties(prefix = "app.security.users")
+@ConfigurationProperties(prefix = "app.security")
 public class LocalUsersProperties {
 
-    private Credentials manager;
-    private Credentials user;
+    private List<Credentials> users;
 
     @Getter
     @Setter
     public static class Credentials {
         private String username;
         private String password;
+        private String roles;
     }
 }

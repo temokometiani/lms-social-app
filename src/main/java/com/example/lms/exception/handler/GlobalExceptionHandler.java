@@ -18,6 +18,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Global exception handler for the LMS REST API.
@@ -194,7 +195,7 @@ public class GlobalExceptionHandler {
                 .error(status.getReasonPhrase())
                 .message(message)
                 .path(path)
-                .fieldViolations(violations == null ? List.of() : violations)
+                .fieldViolations(Objects.requireNonNullElse(violations, List.of()))
                 .build();
 
         return ResponseEntity.status(status).body(body);

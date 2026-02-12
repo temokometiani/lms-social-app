@@ -1,7 +1,6 @@
 package com.example.lms.config.security;
 
 import com.example.lms.config.properties.LocalUsersProperties;
-import com.example.lms.enums.Role;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -14,30 +13,40 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 
+import java.util.Arrays;
+import java.util.List;
+
 @Configuration
 @Profile("local")
 @EnableConfigurationProperties(LocalUsersProperties.class)
 @RequiredArgsConstructor
 public class InMemoryUsersConfig {
 
-    private final LocalUsersProperties users;
+    private final LocalUsersProperties props;
 
     @Bean
     @ConditionalOnMissingBean(UserDetailsService.class)
     public UserDetailsService userDetailsService(PasswordEncoder encoder) {
 
-        UserDetails manager = User.builder()
-                .username(users.getManager().getUsername())
-                .password(encoder.encode(users.getManager().getPassword()))
-                .roles(Role.MANAGER.name())
-                .build();
+        List<UserDetails> userDetails = props.getUsers().stream()
+                .map(u -> User.builder()
+                        .username(u.getUsername())
+                        .password(encoder.encode(u.getPassword()))
+                        .roles(parseRoles(u.getRoles()))
+                        .build()
+                )
+                .toList();
 
-        UserDetails user = User.builder()
-                .username(users.getUser().getUsername())
-                .password(encoder.encode(users.getUser().getPassword()))
-                .roles(Role.USER.name())
-                .build();
+        return new InMemoryUserDetailsManager(userDetails);
+    }
 
-        return new InMemoryUserDetailsManager(manager, user);
+    private String[] parseRoles(String roles) {
+        if (roles == null || roles.isBlank()) {
+            return new String[0];
+        }
+        return Arrays.stream(roles.split(","))
+                .map(String::trim)
+                .filter(s -> !s.isBlank())
+                .toArray(String[]::new);
     }
 }

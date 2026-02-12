@@ -152,6 +152,128 @@
         }
       },
       "response": []
+    },
+    {
+      "name": "New Request",
+      "request": {
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "password",
+              "value": "c6309ce6-519a-49e1-b740-216fd49ec950$3veFfAjausYvlfrsRGhJSH-ugIRe_x-WvD-3GLqEWAk=",
+              "type": "string"
+            },
+            {
+              "key": "username",
+              "value": "sb-lms-kometiani!t581827",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "grant_type",
+              "value": "client_credentials",
+              "type": "text",
+              "uuid": "b9b87e95-21df-444f-8141-481ac942c5a0"
+            }
+          ]
+        },
+        "url": {
+          "raw": "https://javamantis-565.authentication.us10.hana.ondemand.com/oauth/token",
+          "protocol": "https",
+          "host": [
+            "javamantis-565",
+            "authentication",
+            "us10",
+            "hana",
+            "ondemand",
+            "com"
+          ],
+          "path": [
+            "oauth",
+            "token"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "New Request",
+      "request": {
+        "method": "GET",
+        "header": []
+      },
+      "response": []
+    },
+    {
+      "name": "New Request",
+      "request": {
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "sb-lms-kometiani!t581827",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "c6309ce6-519a-49e1-b740-216fd49ec950$3veFfAjausYvlfrsRGhJSH-ugIRe_x-WvD-3GLqEWAk=",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "grant_type",
+              "value": "client_credentials",
+              "type": "text",
+              "uuid": "99ac4a2d-34d9-4533-9ac1-41c286168ad2"
+            },
+            {
+              "key": "scope",
+              "value": "lms-kometiani!t581827.USER",
+              "type": "text",
+              "uuid": "36262d71-802d-4e9b-81ab-dd2481cfc834"
+            }
+          ]
+        },
+        "url": {
+          "raw": "https://javamantis-565.authentication.us10.hana.ondemand.com/oauth/token",
+          "protocol": "https",
+          "host": [
+            "javamantis-565",
+            "authentication",
+            "us10",
+            "hana",
+            "ondemand",
+            "com"
+          ],
+          "path": [
+            "oauth",
+            "token"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "New Request",
+      "request": {
+        "method": "GET",
+        "header": []
+      },
+      "response": []
     }
   ]
 }

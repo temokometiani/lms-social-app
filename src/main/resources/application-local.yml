@@ -30,9 +30,10 @@ email:
 app:
   security:
     users:
-      manager:
-        username: ${LOCAL_MANAGER_USERNAME:manager}
+      - username: ${LOCAL_MANAGER_USERNAME:manager}
         password: ${LOCAL_MANAGER_PASSWORD:manager123}
-      user:
-        username: ${LOCAL_USER_USERNAME:user}
+        roles: ${LOCAL_MANAGER_ROLES:MANAGER}
+
+      - username: ${LOCAL_USER_USERNAME:user}
         password: ${LOCAL_USER_PASSWORD:user123}
+        roles: ${LOCAL_USER_ROLES:USER}
