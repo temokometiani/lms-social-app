@@ -12,4 +12,14 @@ public class LessonResponseDto {
     private String title;
     private Integer duration;
     private UUID courseId;
+
+    private String type;
+
+    // classroom
+    private String location;
+    private String room;
+    private Integer capacity;
+
+    // video
+    private String url;
 }

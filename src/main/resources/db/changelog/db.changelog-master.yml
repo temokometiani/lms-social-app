@@ -9,3 +9,5 @@ databaseChangeLog:
       file: db/changelog/changes/004-create-lesson.yml
   - include:
       file: db/changelog/changes/005-create-student-course.yml
+  - include:
+      file: db/changelog/changes/006-create-lesson-subtypes.yml

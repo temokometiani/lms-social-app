@@ -1,0 +1,64 @@
+databaseChangeLog:
+  - changeSet:
+      id: 006-create-lesson-subtypes
+      author: teimurazkometiani
+      changes:
+        - createTable:
+            tableName: classroom_lesson
+            columns:
+              - column:
+                  name: id
+                  type: varchar(36)
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+
+              - column:
+                  name: location
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: room
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: capacity
+                  type: int
+                  constraints:
+                    nullable: false
+
+        - addForeignKeyConstraint:
+            baseTableName: classroom_lesson
+            baseColumnNames: id
+            referencedTableName: lesson
+            referencedColumnNames: id
+            constraintName: fk_classroom_lesson_lesson
+            onDelete: CASCADE
+
+        - createTable:
+            tableName: video_lesson
+            columns:
+              - column:
+                  name: id
+                  type: varchar(36)
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+
+              - column:
+                  name: url
+                  type: varchar(2048)
+                  constraints:
+                    nullable: false
+
+        - addForeignKeyConstraint:
+            baseTableName: video_lesson
+            baseColumnNames: id
+            referencedTableName: lesson
+            referencedColumnNames: id
+            constraintName: fk_video_lesson_lesson
+            onDelete: CASCADE

@@ -3,15 +3,17 @@ package com.example.lms.lesson.model;
 import com.example.lms.course.model.Course;
 import jakarta.persistence.*;
 import lombok.*;
+import lombok.experimental.SuperBuilder;
+
 import java.util.UUID;
 
 @Entity
-@Table(name = "lesson")
 @Getter
 @Setter
+@SuperBuilder
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
+@Table(name = "lesson")
 @Inheritance(strategy = InheritanceType.JOINED)
 @DiscriminatorColumn(name = "lesson_type")
 public class Lesson {

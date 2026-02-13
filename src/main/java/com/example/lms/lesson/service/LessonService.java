@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.UUID;
 
 public interface LessonService {
+
     LessonResponseDto create(UUID courseId, LessonRequestDto request);
 
     LessonResponseDto getById(UUID id);
@@ -17,4 +18,3 @@ public interface LessonService {
 
     void deleteById(UUID id);
 }
-

@@ -50,8 +50,9 @@ public class CourseController {
     })
     @PostMapping("/{courseId}/lessons")
     @ResponseStatus(HttpStatus.CREATED)
-    public LessonResponseDto createLesson(@PathVariable UUID courseId, @Valid @RequestBody LessonRequestDto lessonRequestDto) {
-        return lessonService.create(courseId, lessonRequestDto);
+    public LessonResponseDto createLesson(@PathVariable UUID courseId,
+                                          @Valid @RequestBody LessonRequestDto request) {
+        return lessonService.create(courseId, request);
     }
 
     @Operation(summary = "Get course by id (includes settings)")

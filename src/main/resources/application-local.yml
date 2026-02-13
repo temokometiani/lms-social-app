@@ -1,18 +1,9 @@
 spring:
-
-  jpa:
-    hibernate:
-      ddl-auto: none
-
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5433/lms}
     username: ${DB_USERNAME:lms}
     password: ${DB_PASSWORD:lms}
     driver-class-name: org.postgresql.Driver
-
-
-liquibase:
-  enabled: true
 
 logging:
   level:
@@ -33,7 +24,6 @@ app:
       - username: ${LOCAL_MANAGER_USERNAME:manager}
         password: ${LOCAL_MANAGER_PASSWORD:manager123}
         roles: ${LOCAL_MANAGER_ROLES:MANAGER}
-
       - username: ${LOCAL_USER_USERNAME:user}
         password: ${LOCAL_USER_PASSWORD:user123}
         roles: ${LOCAL_USER_ROLES:USER}

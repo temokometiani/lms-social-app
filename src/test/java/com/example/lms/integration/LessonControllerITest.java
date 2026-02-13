@@ -5,6 +5,7 @@ import com.example.lms.lesson.service.LessonService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
@@ -25,30 +26,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  *  delete lesson
  */
 @WebMvcTest(controllers = LessonController.class)
+@AutoConfigureMockMvc(addFilters = false)
 class LessonControllerITest {
 
     @Autowired MockMvc mockMvc;
 
     @MockBean LessonService lessonService;
 
-
-    @Test
-    void getByCourse_returns200_andList() throws Exception {
-        UUID courseId = UUID.randomUUID();
-
-        LessonResponseDto l1 = LessonResponseDto.builder().id(UUID.randomUUID()).title("A").build();
-        LessonResponseDto l2 = LessonResponseDto.builder().id(UUID.randomUUID()).title("B").build();
-
-        when(lessonService.getAllByCourseId(courseId)).thenReturn(List.of(l1, l2));
-
-        mockMvc.perform(get("/api/v1/courses/{courseId}/lessons", courseId))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(2))
-                .andExpect(jsonPath("$[0].title").value("A"))
-                .andExpect(jsonPath("$[1].title").value("B"));
-
-        verify(lessonService).getAllByCourseId(courseId);
-    }
 
     @Test
     void getById_returns200() throws Exception {

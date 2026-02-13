@@ -1,3 +1,4 @@
+// src/main/java/com/example/lms/lesson/controller/LessonController.java
 package com.example.lms.lesson.controller;
 
 import com.example.lms.lesson.dto.request.LessonRequestDto;
@@ -13,67 +14,46 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 import java.util.UUID;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1")
+@RequestMapping("/api/v1/lessons")
 public class LessonController {
 
     private final LessonService lessonService;
-
-
-    @Operation(summary = "Get lessons by course id")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Lessons returned",
-                    content = @Content(schema = @Schema(implementation = LessonResponseDto.class))),
-            @ApiResponse(responseCode = "400", description = "Bad request (invalid UUID format)",
-                    content = @Content),
-            @ApiResponse(responseCode = "404", description = "Course not found",
-                    content = @Content)
-    })
-    @GetMapping("/courses/{courseId}/lessons")
-    public List<LessonResponseDto> getLessonByCourseId(@PathVariable UUID courseId) {
-        return lessonService.getAllByCourseId(courseId);
-    }
 
     @Operation(summary = "Get lesson by id")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Lesson found",
                     content = @Content(schema = @Schema(implementation = LessonResponseDto.class))),
-            @ApiResponse(responseCode = "400", description = "Bad request (invalid UUID format)",
-                    content = @Content),
-            @ApiResponse(responseCode = "404", description = "Lesson not found",
-                    content = @Content)
+            @ApiResponse(responseCode = "400", description = "Bad request (invalid UUID format)", content = @Content),
+            @ApiResponse(responseCode = "404", description = "Lesson not found", content = @Content)
     })
-    @GetMapping("/lessons/{id}")
+    @GetMapping("/{id}")
     public LessonResponseDto getById(@PathVariable UUID id) {
         return lessonService.getById(id);
     }
 
-    @Operation(summary = "Update lesson")
+    @Operation(summary = "Update lesson (type cannot be changed)")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Lesson updated",
                     content = @Content(schema = @Schema(implementation = LessonResponseDto.class))),
-            @ApiResponse(responseCode = "400", description = "Validation error",
-                    content = @Content),
-            @ApiResponse(responseCode = "404", description = "Lesson not found",
-                    content = @Content)
+            @ApiResponse(responseCode = "400", description = "Validation error", content = @Content),
+            @ApiResponse(responseCode = "404", description = "Lesson not found", content = @Content)
     })
-    @PutMapping("/lessons/{id}")
-    public LessonResponseDto updateById(@PathVariable UUID id, @Valid @RequestBody LessonRequestDto lessonRequestDto) {
-        return lessonService.updateById(id, lessonRequestDto);
+    @PutMapping("/{id}")
+    public LessonResponseDto updateById(@PathVariable UUID id, @Valid @RequestBody LessonRequestDto request) {
+        return lessonService.updateById(id, request);
     }
 
     @Operation(summary = "Delete lesson")
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Lesson deleted"),
             @ApiResponse(responseCode = "400", description = "Bad request (invalid UUID format)", content = @Content),
-            @ApiResponse(responseCode = "404", description = "Lesson not found",
-                    content = @Content)
+            @ApiResponse(responseCode = "404", description = "Lesson not found", content = @Content)
     })
-    @DeleteMapping("/lessons/{id}")
+    @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteById(@PathVariable UUID id) {
         lessonService.deleteById(id);
