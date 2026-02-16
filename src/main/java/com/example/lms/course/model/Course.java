@@ -39,6 +39,6 @@ public class Course extends AuditableEntity {
     @OneToMany(mappedBy = "course", cascade = CascadeType.ALL)
     private Set<Lesson> lessons;
 
-    @OneToOne(mappedBy = "course", cascade = CascadeType.ALL)
+    @OneToOne(mappedBy = "course", cascade = CascadeType.ALL,fetch = FetchType.LAZY)
     private CourseSettings settings;
 }

@@ -19,7 +19,7 @@ public interface LessonMapper {
                 .id(entity.getId())
                 .title(entity.getTitle())
                 .duration(entity.getDuration())
-                .courseId(entity.getCourse() == null ? null : entity.getCourse().getId());
+                .courseId(entity.getCourseId());
 
         if (entity instanceof ClassroomLesson cl) {
             return b.type("CLASSROOM")

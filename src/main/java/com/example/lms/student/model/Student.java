@@ -45,10 +45,5 @@ public class Student extends AuditableEntity {
     @Column(nullable = false, length = 10)
     private String locale;
 
-    public Set<Course> getCourses() {
-        return studentCourses == null ? Set.of() :
-                studentCourses.stream()
-                        .map(StudentCourse::getCourse)
-                        .collect(Collectors.toSet());
-    }
+
 }

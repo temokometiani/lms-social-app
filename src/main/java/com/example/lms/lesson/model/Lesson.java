@@ -29,5 +29,8 @@ public class Lesson extends AuditableEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "course_id")
     private Course course;
+
+    @Column(name = "course_id", insertable = false, updatable = false)
+    private UUID courseId;
 }
 
