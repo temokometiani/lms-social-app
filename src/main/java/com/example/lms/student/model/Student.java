@@ -37,6 +37,9 @@ public class Student {
     @OneToMany(mappedBy = "student", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<StudentCourse> studentCourses;
 
+    @Column(nullable = false, length = 10)
+    private String locale;
+
     public Set<Course> getCourses() {
         return studentCourses == null ? Set.of() :
                 studentCourses.stream()

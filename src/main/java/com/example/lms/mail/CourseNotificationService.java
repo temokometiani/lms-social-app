@@ -9,42 +9,20 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
-import java.time.format.DateTimeFormatter;
+import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Objects;
 import java.util.UUID;
 
-/**
- * Builds and sends reminder notifications to students.
- * Uses EmailSender which runs async on the mailExecutor thread pool.
- */
 @Slf4j
 @Service
 @RequiredArgsConstructor
 @ConditionalOnProperty(name = "app.mail.enabled", havingValue = "true")
 public class CourseNotificationService {
 
-    private static final DateTimeFormatter DATE_TIME_FORMATTER =
-            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
-
-    private static final String SUBJECT_PATTERN = "Reminder: course starts tomorrow - %s";
-
-    private static final String DEFAULT_START_TEXT = "tomorrow";
-
-    private static final String BODY_TEMPLATE = """
-            Hello!
-
-            This is a reminder that your course starts tomorrow.
-
-            Course: %s
-            Start: %s
-
-            See you soon!
-            """;
-
     private final CourseService courseService;
     private final StudentService studentService;
     private final EmailSender emailSender;
+    private final LocalizedEmailComposer localizedEmailComposer;
 
     public void notifyCoursesStartingTomorrow() {
         List<Course> courses = courseService.getUpcomingCourses();
@@ -64,16 +42,14 @@ public class CourseNotificationService {
             return;
         }
 
-        String subject = SUBJECT_PATTERN.formatted(course.getTitle());
+        LocalDateTime startDate = (course.getSettings() != null) ? course.getSettings().getStartDate() : null;
 
-        String start = Objects.nonNull(course.getSettings())
-                && Objects.nonNull(course.getSettings().getStartDate())
-                ? course.getSettings().getStartDate().format(DATE_TIME_FORMATTER)
-                : DEFAULT_START_TEXT;
+        for (Student student : students) {
+            String subject = localizedEmailComposer.courseReminderSubject(student, course.getTitle());
+            String body = localizedEmailComposer.courseReminderBody(student, course.getTitle(), startDate);
 
-        String body = BODY_TEMPLATE.formatted(course.getTitle(), start);
-
-        students.forEach(student -> emailSender.sendAsync(student.getEmail(), subject, body));
+            emailSender.sendAsync(student.getEmail(), subject, body);
+        }
 
         log.info("Triggered {} reminder email(s) for courseId={} title='{}'",
                 students.size(), courseId, course.getTitle());

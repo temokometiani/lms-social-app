@@ -60,7 +60,8 @@ public class StudentServiceImpl implements StudentService {
         entity.setLastName(request.getLastName());
         entity.setEmail(request.getEmail());
         entity.setDateOfBirth(request.getDateOfBirth());
-        entity.setCoins(request.getCoins()); // BigDecimal
+        entity.setCoins(request.getCoins());
+        entity.setLocale(request.getLocale());
 
         return studentMapper.toDto(entity);
     }
