@@ -61,7 +61,12 @@ public class StudentServiceImpl implements StudentService {
         entity.setEmail(request.getEmail());
         entity.setDateOfBirth(request.getDateOfBirth());
         entity.setCoins(request.getCoins());
-        entity.setLocale(request.getLocale());
+
+        String locale = (request.getLocale() == null || request.getLocale().isBlank())
+                ? "en"
+                : request.getLocale().trim().toLowerCase();
+
+        entity.setLocale(locale);
 
         return studentMapper.toDto(entity);
     }

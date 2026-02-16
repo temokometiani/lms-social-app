@@ -17,6 +17,10 @@ import static org.mapstruct.MappingConstants.ComponentModel.SPRING;
 public interface StudentMapper {
 
     @Mapping(target = "coins", expression = "java(dto.getCoins() != null ? dto.getCoins() : BigDecimal.ZERO)")
+    @Mapping(
+            target = "locale",
+            expression = "java(dto.getLocale() == null || dto.getLocale().isBlank() ? \"en\" : dto.getLocale())"
+    )
     Student toEntity(StudentRequestDto dto);
 
     StudentResponseDto toDto(Student entity);

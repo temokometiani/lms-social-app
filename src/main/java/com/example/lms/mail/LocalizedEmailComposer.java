@@ -3,12 +3,12 @@ package com.example.lms.mail;
 import com.example.lms.config.i18n.StudentLocaleResolver;
 import com.example.lms.student.model.Student;
 import lombok.RequiredArgsConstructor;
-import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
+import java.util.Map;
 
 @Component
 @RequiredArgsConstructor
@@ -17,43 +17,49 @@ public class LocalizedEmailComposer {
     private static final DateTimeFormatter DATE_TIME_FORMATTER =
             DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
-    private final MessageSource messageSource;
+    private static final String DEFAULT_START_TEXT_EN = "tomorrow";
+    private static final String DEFAULT_START_TEXT_KA = "ხვალ";
+
     private final StudentLocaleResolver localeResolver;
+    private final MustacheTemplateRenderer templateRenderer;
 
     public String courseReminderSubject(Student student, String courseTitle) {
-        Locale locale = localeResolver.resolve(student.getLocale());
-        return messageSource.getMessage(
-                "mail.course.reminder.subject",
-                new Object[]{courseTitle},
-                locale
-        );
+        String lang = resolveLang(student);
+
+        String template = "mail/course-reminder_subject_" + lang + ".mustache";
+
+        return templateRenderer.render(template, Map.of(
+                "courseTitle", courseTitle
+        ));
     }
 
     public String courseReminderBody(Student student, String courseTitle, LocalDateTime startDate) {
-        Locale locale = localeResolver.resolve(student.getLocale());
-
-        String greeting = messageSource.getMessage(
-                "mail.course.reminder.greeting",
-                new Object[]{student.getFirstName()},
-                locale
-        );
+        String lang = resolveLang(student);
 
         String startText = (startDate != null)
                 ? startDate.format(DATE_TIME_FORMATTER)
-                : messageSource.getMessage("mail.course.reminder.start.default", null, locale);
+                : defaultStartText(lang);
 
-        String body = messageSource.getMessage(
-                "mail.course.reminder.body",
-                new Object[]{courseTitle, startText},
-                locale
-        );
+        String template = "mail/course-reminder_body_" + lang + ".mustache";
 
-        String footer = messageSource.getMessage(
-                "mail.course.reminder.footer",
-                null,
-                locale
-        );
+        return templateRenderer.render(template, Map.of(
+                "firstName", safe(student.getFirstName()),
+                "courseTitle", courseTitle,
+                "startText", startText
+        ));
+    }
 
-        return greeting + "\n\n" + body + "\n\n" + footer;
+    private String resolveLang(Student student) {
+        Locale locale = localeResolver.resolve(student.getLocale());
+        String lang = locale.getLanguage();
+        return ("ka".equals(lang) ? "ka" : "en");
+    }
+
+    private String defaultStartText(String lang) {
+        return "ka".equals(lang) ? DEFAULT_START_TEXT_KA : DEFAULT_START_TEXT_EN;
+    }
+
+    private String safe(String value) {
+        return value == null ? "" : value;
     }
 }

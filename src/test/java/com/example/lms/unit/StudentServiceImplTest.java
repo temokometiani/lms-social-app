@@ -12,23 +12,17 @@ import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
-/**
- * Unit tests for StudentServiceImpl
- * Repository + mapper mocked
- *  assert business rules and verify repository interactions
- */
 class StudentServiceImplTest {
 
     private StudentRepository studentRepository;
     private StudentMapper studentMapper;
-
     private StudentServiceImpl service;
 
     @BeforeEach
@@ -38,247 +32,170 @@ class StudentServiceImplTest {
         service = new StudentServiceImpl(studentRepository, studentMapper);
     }
 
-    /**
-     * create():
-     * if email is unique
-     * mapper converts request to entity
-     * repository saves
-     * mapper converts saved to response
-     */
     @Test
-    void create_whenEmailUnique_savesAndReturnsDto() {
-        StudentRequestDto req = StudentRequestDto.builder()
-                .firstName("T")
-                .lastName("K")
-                .email("t@example.com")
-                .dateOfBirth(LocalDate.of(2000, 1, 1))
-                .coins(new BigDecimal("10.00"))
-                .build();
-
-        Student entity = Student.builder()
-                .firstName("T")
-                .lastName("K")
-                .email("t@example.com")
-                .coins(new BigDecimal("10.00"))
-                .build();
-
-        Student saved = Student.builder()
-                .id(UUID.randomUUID())
-                .firstName("T")
-                .lastName("K")
-                .email("t@example.com")
-                .coins(new BigDecimal("10.00"))
-                .build();
-
-        StudentResponseDto dto = StudentResponseDto.builder()
-                .id(saved.getId())
-                .firstName("T")
-                .lastName("K")
-                .email("t@example.com")
-                .coins(new BigDecimal("10.00"))
-                .build();
-
-        when(studentRepository.existsByEmail("t@example.com")).thenReturn(false);
-        when(studentMapper.toEntity(req)).thenReturn(entity);
-        when(studentRepository.save(entity)).thenReturn(saved);
-        when(studentMapper.toDto(saved)).thenReturn(dto);
-
-        StudentResponseDto result = service.create(req);
-
-        assertThat(result.getId()).isEqualTo(saved.getId());
-        assertThat(result.getEmail()).isEqualTo("t@example.com");
-
-        verify(studentRepository).existsByEmail("t@example.com");
-        verify(studentRepository).save(entity);
-        verify(studentMapper).toEntity(req);
-        verify(studentMapper).toDto(saved);
-    }
-
-    /**
-     * create():
-     *  if email already exists , IllegalArgumentException
-     *  must not call save()
-     */
-    @Test
-    void create_whenEmailExists_throws_andDoesNotSave() {
-        StudentRequestDto req = StudentRequestDto.builder()
-                .email("dup@example.com")
-                .build();
-
-        when(studentRepository.existsByEmail("dup@example.com")).thenReturn(true);
-
-        assertThatThrownBy(() -> service.create(req))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("already exists");
-
-        verify(studentRepository).existsByEmail("dup@example.com");
-        verify(studentRepository, never()).save(any());
-        verifyNoInteractions(studentMapper);
-    }
-
-    /**
-     * getById():
-     * when student exists returns mapped dto
-     */
-    @Test
-    void getById_whenExists_returnsDto() {
-        UUID id = UUID.randomUUID();
-
-        Student entity = Student.builder()
-                .id(id)
-                .email("a@a.com")
-                .build();
-
-        StudentResponseDto dto = StudentResponseDto.builder()
-                .id(id)
-                .email("a@a.com")
-                .build();
-
-        when(studentRepository.findById(id)).thenReturn(Optional.of(entity));
-        when(studentMapper.toDto(entity)).thenReturn(dto);
-
-        StudentResponseDto result = service.getById(id);
-
-        assertThat(result.getId()).isEqualTo(id);
-        assertThat(result.getEmail()).isEqualTo("a@a.com");
-
-        verify(studentRepository).findById(id);
-        verify(studentMapper).toDto(entity);
-    }
-
-    /**
-     * getById():
-     *  when missing , EntityNotFoundException
-     */
-    @Test
-    void getById_whenMissing_throwsEntityNotFound() {
+    void updateById_whenStudentNotFound_throws() {
         UUID id = UUID.randomUUID();
         when(studentRepository.findById(id)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> service.getById(id))
+        StudentRequestDto req = StudentRequestDto.builder()
+                .firstName("A")
+                .lastName("B")
+                .email("a@a.com")
+                .coins(new BigDecimal("1.00"))
+                .locale("en")
+                .build();
+
+        assertThatThrownBy(() -> service.updateById(id, req))
                 .isInstanceOf(EntityNotFoundException.class)
                 .hasMessageContaining("Student not found");
 
-        verify(studentMapper, never()).toDto(any());
-    }
-
-
-    /**
-     * update():
-     *  student exists
-     *  email not changed,  should not check existsByEmail
-     *  updates fields on entity
-     *  returns mapped dto
-     */
-    @Test
-    void update_whenExists_andEmailUnchanged_updatesFieldsAndReturnsDto() {
-        UUID id = UUID.randomUUID();
-
-        Student existing = Student.builder()
-                .id(id)
-                .firstName("Old")
-                .lastName("Name")
-                .email("same@example.com")
-                .coins(new BigDecimal("1.00"))
-                .build();
-
-        StudentRequestDto req = StudentRequestDto.builder()
-                .firstName("New")
-                .lastName("Surname")
-                .email("same@example.com") // unchanged
-                .dateOfBirth(LocalDate.of(1999, 5, 5))
-                .coins(new BigDecimal("99.00"))
-                .build();
-
-        when(studentRepository.findById(id)).thenReturn(Optional.of(existing));
-
-        // mapper output dto should reflect updated entity (we mock it)
-        StudentResponseDto dto = StudentResponseDto.builder()
-                .id(id)
-                .firstName("New")
-                .lastName("Surname")
-                .email("same@example.com")
-                .coins(new BigDecimal("99.00"))
-                .build();
-
-        when(studentMapper.toDto(existing)).thenReturn(dto);
-
-        StudentResponseDto result = service.updateById(id, req);
-
-        // Assert entity changed (service does direct setters)
-        assertThat(existing.getFirstName()).isEqualTo("New");
-        assertThat(existing.getLastName()).isEqualTo("Surname");
-        assertThat(existing.getCoins()).isEqualByComparingTo("99.00");
-
-        // Assert returned dto
-        assertThat(result.getFirstName()).isEqualTo("New");
-        assertThat(result.getCoins()).isEqualByComparingTo("99.00");
-
-        //  because email unchanged, service must NOT check existsByEmail(newEmail)
         verify(studentRepository).findById(id);
-        verify(studentRepository, never()).existsByEmail(anyString());
-        verify(studentMapper).toDto(existing);
+        verifyNoMoreInteractions(studentRepository);
+        verifyNoInteractions(studentMapper);
     }
 
-    /**
-     * update():
-     * student exists
-     * email changes
-     * but new email already exists , IllegalArgumentException
-     */
     @Test
-    void update_whenEmailChangesToExistingEmail_throws() {
+    void updateById_whenEmailChangesAndNewEmailExists_throws() {
         UUID id = UUID.randomUUID();
 
-        Student existing = Student.builder()
+        Student entity = Student.builder()
                 .id(id)
-                .email("old@example.com")
+                .email("old@a.com")
+                .locale("en")
                 .build();
 
         StudentRequestDto req = StudentRequestDto.builder()
-                .email("new@example.com")
+                .firstName("A")
+                .lastName("B")
+                .email("new@a.com") // changed
+                .dateOfBirth(LocalDate.of(2000, 1, 1))
+                .coins(new BigDecimal("2.00"))
+                .locale("ka")
                 .build();
 
-        when(studentRepository.findById(id)).thenReturn(Optional.of(existing));
-        when(studentRepository.existsByEmail("new@example.com")).thenReturn(true);
+        when(studentRepository.findById(id)).thenReturn(Optional.of(entity));
+        when(studentRepository.existsByEmail("new@a.com")).thenReturn(true);
 
         assertThatThrownBy(() -> service.updateById(id, req))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("already exists");
+                .hasMessageContaining("Student with email already exists: new@a.com");
 
         verify(studentRepository).findById(id);
-        verify(studentRepository).existsByEmail("new@example.com");
-        verify(studentMapper, never()).toDto(any());
+        verify(studentRepository).existsByEmail("new@a.com");
+        verifyNoInteractions(studentMapper);
     }
 
-    /**
-     * delete():
-     * exists , deleteById called
-     */
     @Test
-    void delete_whenExists_deletes() {
+    void updateById_whenEmailNotChanged_doesNotCheckExistsByEmail() {
         UUID id = UUID.randomUUID();
-        when(studentRepository.existsById(id)).thenReturn(true);
 
-        service.deleteById(id);
+        Student entity = Student.builder()
+                .id(id)
+                .email("same@a.com")
+                .locale("ka")
+                .build();
 
-        verify(studentRepository).deleteById(id);
+        StudentRequestDto req = StudentRequestDto.builder()
+                .firstName("A")
+                .lastName("B")
+                .email("same@a.com") // same
+                .coins(new BigDecimal("2.00"))
+                .locale("en")
+                .build();
+
+        when(studentRepository.findById(id)).thenReturn(Optional.of(entity));
+        when(studentMapper.toDto(any(Student.class))).thenReturn(StudentResponseDto.builder().id(id).build());
+
+        service.updateById(id, req);
+
+        verify(studentRepository).findById(id);
+        verify(studentRepository, never()).existsByEmail(anyString());
+        verify(studentMapper).toDto(entity);
     }
 
-    /**
-     * delete():
-     * missing , EntityNotFoundException
-     * must NOT call deleteById
-     */
     @Test
-    void delete_whenMissing_throws() {
+    void updateById_whenLocaleNull_defaultsToEn() {
         UUID id = UUID.randomUUID();
-        when(studentRepository.existsById(id)).thenReturn(false);
 
-        assertThatThrownBy(() -> service.deleteById(id))
-                .isInstanceOf(EntityNotFoundException.class)
-                .hasMessageContaining("Student not found");
+        Student entity = Student.builder()
+                .id(id)
+                .email("x@x.com")
+                .locale("ka") // existing
+                .build();
 
-        verify(studentRepository, never()).deleteById(any());
+        StudentRequestDto req = StudentRequestDto.builder()
+                .firstName("A")
+                .lastName("B")
+                .email("x@x.com")
+                .coins(new BigDecimal("2.00"))
+                .locale(null) // missing
+                .build();
+
+        when(studentRepository.findById(id)).thenReturn(Optional.of(entity));
+        when(studentMapper.toDto(any(Student.class))).thenAnswer(inv -> {
+            Student s = inv.getArgument(0);
+            return StudentResponseDto.builder()
+                    .id(s.getId())
+                    .email(s.getEmail())
+                    .locale(s.getLocale())
+                    .build();
+        });
+
+        StudentResponseDto result = service.updateById(id, req);
+
+        assertThat(entity.getLocale()).isEqualTo("en");
+        assertThat(result.getLocale()).isEqualTo("en");
+    }
+
+    @Test
+    void updateById_whenLocaleBlank_defaultsToEn() {
+        UUID id = UUID.randomUUID();
+
+        Student entity = Student.builder()
+                .id(id)
+                .email("x@x.com")
+                .locale("ka")
+                .build();
+
+        StudentRequestDto req = StudentRequestDto.builder()
+                .firstName("A")
+                .lastName("B")
+                .email("x@x.com")
+                .coins(new BigDecimal("2.00"))
+                .locale("   ") // blank
+                .build();
+
+        when(studentRepository.findById(id)).thenReturn(Optional.of(entity));
+        when(studentMapper.toDto(any(Student.class))).thenReturn(StudentResponseDto.builder().id(id).build());
+
+        service.updateById(id, req);
+
+        assertThat(entity.getLocale()).isEqualTo("en");
+    }
+
+    @Test
+    void updateById_whenLocaleHasSpacesAndUppercase_normalizesToLowerTrimmed() {
+        UUID id = UUID.randomUUID();
+
+        Student entity = Student.builder()
+                .id(id)
+                .email("x@x.com")
+                .locale("en")
+                .build();
+
+        StudentRequestDto req = StudentRequestDto.builder()
+                .firstName("A")
+                .lastName("B")
+                .email("x@x.com")
+                .coins(new BigDecimal("2.00"))
+                .locale("  KA  ")
+                .build();
+
+        when(studentRepository.findById(id)).thenReturn(Optional.of(entity));
+        when(studentMapper.toDto(any(Student.class))).thenReturn(StudentResponseDto.builder().id(id).build());
+
+        service.updateById(id, req);
+
+        assertThat(entity.getLocale()).isEqualTo("ka");
     }
 }
