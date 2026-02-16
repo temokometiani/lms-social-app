@@ -13,3 +13,6 @@ databaseChangeLog:
       file: db/changelog/changes/006-create-lesson-subtypes.yml
   - include:
       file: db/changelog/changes/007-add-locale-to-student.yml
+  - include:
+      file: db/changelog/changes/008-add-audit-columns.yml
+

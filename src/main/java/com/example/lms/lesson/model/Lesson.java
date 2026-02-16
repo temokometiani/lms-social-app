@@ -1,5 +1,6 @@
 package com.example.lms.lesson.model;
 
+import com.example.lms.common.model.AuditableEntity;
 import com.example.lms.course.model.Course;
 import jakarta.persistence.*;
 import lombok.*;
@@ -16,7 +17,7 @@ import java.util.UUID;
 @Table(name = "lesson")
 @Inheritance(strategy = InheritanceType.JOINED)
 @DiscriminatorColumn(name = "lesson_type")
-public class Lesson {
+public class Lesson extends AuditableEntity {
 
     @Id
     @GeneratedValue

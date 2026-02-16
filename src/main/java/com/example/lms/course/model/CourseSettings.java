@@ -1,5 +1,6 @@
 package com.example.lms.course.model;
 
+import com.example.lms.common.model.AuditableEntity;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -13,16 +14,19 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class CourseSettings {
+public class CourseSettings extends AuditableEntity {
 
     @Id
     @GeneratedValue
     private UUID id;
 
+    @Column(name = "start_date")
     private LocalDateTime startDate;
 
+    @Column(name = "end_date")
     private LocalDateTime endDate;
 
+    @Column(name = "is_public")
     private Boolean isPublic;
 
     @OneToOne(fetch = FetchType.LAZY)

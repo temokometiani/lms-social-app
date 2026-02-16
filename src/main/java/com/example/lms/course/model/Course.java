@@ -1,5 +1,6 @@
 package com.example.lms.course.model;
 
+import com.example.lms.common.model.AuditableEntity;
 import com.example.lms.lesson.model.Lesson;
 import com.example.lms.student.model.Student;
 import jakarta.persistence.*;
@@ -18,7 +19,7 @@ import java.util.stream.Collectors;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class Course {
+public class Course extends AuditableEntity {
 
     @Id
     @GeneratedValue
@@ -27,6 +28,8 @@ public class Course {
     private String title;
     private String description;
     private BigDecimal price;
+
+    @Column(name = "coins_paid")
     private BigDecimal coinsPaid;
 
     @OneToMany(mappedBy = "course", cascade = CascadeType.ALL, orphanRemoval = true)
