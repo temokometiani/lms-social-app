@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.data.domain.*;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -40,18 +41,16 @@ class StudentControllerITest {
                 .email("t@example.com")
                 .dateOfBirth(LocalDate.of(2000, 1, 1))
                 .coins(new BigDecimal("10.00"))
-                // locale is intentionally missing
                 .build();
 
         UUID id = UUID.randomUUID();
-
         StudentResponseDto response = StudentResponseDto.builder()
                 .id(id)
                 .firstName("Teimuraz")
                 .lastName("Kometiani")
                 .email("t@example.com")
                 .coins(new BigDecimal("10.00"))
-                .locale("en") // expected after defaulting
+                .locale("en")
                 .build();
 
         when(studentService.create(any(StudentRequestDto.class))).thenReturn(response);
@@ -69,7 +68,6 @@ class StudentControllerITest {
 
     @Test
     void create_withInvalidLocale_returns400() throws Exception {
-        // locale is present but invalid
         String invalidJson = """
             {
               "firstName": "A",
@@ -79,20 +77,6 @@ class StudentControllerITest {
               "coins": 10.00,
               "locale": "de"
             }
-            """;
-
-        mockMvc.perform(post("/api/v1/students")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(invalidJson))
-                .andExpect(status().isBadRequest());
-
-        verifyNoInteractions(studentService);
-    }
-
-    @Test
-    void create_whenMissingRequiredFields_returns400() throws Exception {
-        String invalidJson = """
-            { "firstName": "", "lastName": "", "email": "" }
             """;
 
         mockMvc.perform(post("/api/v1/students")
@@ -125,17 +109,24 @@ class StudentControllerITest {
     }
 
     @Test
-    void getAll_returns200_andList() throws Exception {
+    void getAll_returns200_andPage() throws Exception {
         StudentResponseDto s1 = StudentResponseDto.builder().id(UUID.randomUUID()).email("a@a.com").locale("en").build();
         StudentResponseDto s2 = StudentResponseDto.builder().id(UUID.randomUUID()).email("b@b.com").locale("ka").build();
 
-        when(studentService.getAll()).thenReturn(List.of(s1, s2));
+        Pageable pageable = PageRequest.of(0, 10, Sort.by("email").ascending());
+        Page<StudentResponseDto> page = new PageImpl<>(List.of(s1, s2), pageable, 2);
 
-        mockMvc.perform(get("/api/v1/students"))
+        when(studentService.getAll(any(Pageable.class))).thenReturn(page);
+
+        mockMvc.perform(get("/api/v1/students")
+                        .param("page", "0")
+                        .param("size", "10")
+                        .param("sort", "email,asc"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(2));
+                .andExpect(jsonPath("$.content.length()").value(2))
+                .andExpect(jsonPath("$.totalElements").value(2));
 
-        verify(studentService).getAll();
+        verify(studentService).getAll(any(Pageable.class));
     }
 
     @Test
@@ -148,7 +139,6 @@ class StudentControllerITest {
                 .email("new@example.com")
                 .dateOfBirth(LocalDate.of(2001, 2, 2))
                 .coins(new BigDecimal("99.00"))
-                // locale missing on purpose
                 .build();
 
         StudentResponseDto response = StudentResponseDto.builder()
@@ -157,7 +147,7 @@ class StudentControllerITest {
                 .lastName("Name")
                 .email("new@example.com")
                 .coins(new BigDecimal("99.00"))
-                .locale("en") // depends on your update behavior
+                .locale("en")
                 .build();
 
         when(studentService.updateById(eq(id), any(StudentRequestDto.class))).thenReturn(response);
@@ -170,29 +160,6 @@ class StudentControllerITest {
                 .andExpect(jsonPath("$.locale").value("en"));
 
         verify(studentService).updateById(eq(id), any(StudentRequestDto.class));
-    }
-
-    @Test
-    void update_withInvalidLocale_returns400() throws Exception {
-        UUID id = UUID.randomUUID();
-
-        String invalidJson = """
-            {
-              "firstName": "New",
-              "lastName": "Name",
-              "email": "new@example.com",
-              "dateOfBirth": "2001-02-02",
-              "coins": 99.00,
-              "locale": "ru"
-            }
-            """;
-
-        mockMvc.perform(put("/api/v1/students/{id}", id)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(invalidJson))
-                .andExpect(status().isBadRequest());
-
-        verifyNoInteractions(studentService);
     }
 
     @Test

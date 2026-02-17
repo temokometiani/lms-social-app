@@ -10,6 +10,8 @@ import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 import java.util.UUID;
@@ -41,8 +43,8 @@ public class StudentServiceImpl implements StudentService {
     }
 
     @Override
-    public List<StudentResponseDto> getAll() {
-        return studentMapper.toDtos(studentRepository.findAll());
+    public Page<StudentResponseDto> getAll(Pageable pageable) {
+        return studentRepository.findAll(pageable).map(studentMapper::toDto);
     }
 
     @Override

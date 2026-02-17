@@ -1,5 +1,6 @@
 package com.example.lms.integration;
 
+import com.example.lms.course.controller.CourseController;
 import com.example.lms.course.dto.request.CourseRequestDto;
 import com.example.lms.course.dto.response.CourseResponseDto;
 import com.example.lms.course.service.CourseService;
@@ -10,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.data.domain.*;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -22,35 +24,18 @@ import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-/**
- * Integration tests for CourseController (MVC slice).
- *
- * What this tests:
- *  URL mappings
- *  request/response JSON serialization
- *  validation (@Valid) → 400 for invalid requests
- *  correct status codes
- *  controller calls service methods
- */
-@WebMvcTest(controllers = com.example.lms.course.controller.CourseController.class)
+@WebMvcTest(controllers = CourseController.class)
 @AutoConfigureMockMvc(addFilters = false)
 class CourseControllerITest {
 
-    @Autowired
-    MockMvc mockMvc;
+    @Autowired MockMvc mockMvc;
+    @Autowired ObjectMapper objectMapper;
 
-    @Autowired
-    ObjectMapper objectMapper;
-
-    @MockBean
-    CourseService courseService;
-
-    @MockBean
-    LessonService lessonService;
+    @MockBean CourseService courseService;
+    @MockBean LessonService lessonService;
 
     @Test
     void create_returns201_andBody() throws Exception {
-        // request JSON
         CourseRequestDto request = CourseRequestDto.builder()
                 .title("Java")
                 .description("Basics")
@@ -69,7 +54,6 @@ class CourseControllerITest {
 
         when(courseService.create(any(CourseRequestDto.class))).thenReturn(response);
 
-        // Act + Assert
         mockMvc.perform(post("/api/v1/courses")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
@@ -78,24 +62,20 @@ class CourseControllerITest {
                 .andExpect(jsonPath("$.id").value(id.toString()))
                 .andExpect(jsonPath("$.title").value("Java"));
 
-        verify(courseService, times(1)).create(any(CourseRequestDto.class));
+        verify(courseService).create(any(CourseRequestDto.class));
     }
 
     @Test
     void create_whenInvalid_returns400() throws Exception {
-        //  invalid request (example: missing required title)
-        // If  DTO rules differ, adjust fields to violate @Valid constraints.
         CourseRequestDto invalidRequest = CourseRequestDto.builder()
                 .title(null)
                 .build();
 
-        // Act + Assert
         mockMvc.perform(post("/api/v1/courses")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(invalidRequest)))
                 .andExpect(status().isBadRequest());
 
-        // Service should NOT be called if validation fails
         verifyNoInteractions(courseService);
     }
 
@@ -119,19 +99,27 @@ class CourseControllerITest {
     }
 
     @Test
-    void getAll_returns200_andList() throws Exception {
+    void getAll_returns200_andPage() throws Exception {
         CourseResponseDto c1 = CourseResponseDto.builder().id(UUID.randomUUID()).title("A").build();
         CourseResponseDto c2 = CourseResponseDto.builder().id(UUID.randomUUID()).title("B").build();
 
-        when(courseService.getAll()).thenReturn(List.of(c1, c2));
+        Pageable pageable = PageRequest.of(0, 20, Sort.by("title").ascending());
+        Page<CourseResponseDto> page = new PageImpl<>(List.of(c1, c2), pageable, 2);
 
-        mockMvc.perform(get("/api/v1/courses"))
+        when(courseService.getAll(any(Pageable.class))).thenReturn(page);
+
+        mockMvc.perform(get("/api/v1/courses")
+                        .param("page", "0")
+                        .param("size", "20")
+                        .param("sort", "title,asc"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(2))
-                .andExpect(jsonPath("$[0].title").value("A"))
-                .andExpect(jsonPath("$[1].title").value("B"));
+                // Spring Page JSON format: content is inside "content"
+                .andExpect(jsonPath("$.content.length()").value(2))
+                .andExpect(jsonPath("$.content[0].title").value("A"))
+                .andExpect(jsonPath("$.content[1].title").value("B"))
+                .andExpect(jsonPath("$.totalElements").value(2));
 
-        verify(courseService).getAll();
+        verify(courseService).getAll(any(Pageable.class));
     }
 
     @Test

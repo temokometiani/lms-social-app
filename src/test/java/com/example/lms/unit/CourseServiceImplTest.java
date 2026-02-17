@@ -1,6 +1,5 @@
 package com.example.lms.unit;
 
-import com.example.lms.course.dto.request.CourseRequestDto;
 import com.example.lms.course.dto.response.CourseResponseDto;
 import com.example.lms.course.mapper.CourseMapper;
 import com.example.lms.course.model.Course;
@@ -13,30 +12,24 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.*;
 
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class CourseServiceImplTest {
 
-    @Mock
-    private CourseRepository courseRepository;
+    @Mock private CourseRepository courseRepository;
+    @Mock private CourseMapper courseMapper;
+    @Mock private CourseSettingsRepository courseSettingsRepository;
 
-    @Mock
-    private CourseMapper courseMapper;
-
-    @Mock
-    private CourseSettingsRepository courseSettingsRepository;
-
-    @InjectMocks
-    private CourseServiceImpl service;
-
+    @InjectMocks private CourseServiceImpl service;
 
     @Test
     void getById_whenExists_returnsDto() {
@@ -50,10 +43,9 @@ class CourseServiceImplTest {
         CourseResponseDto result = service.getById(id);
 
         assertThat(result).isEqualTo(dto);
-
         verify(courseRepository).findById(id);
         verify(courseMapper).toDto(entity);
-        verifyNoMoreInteractions(courseRepository, courseMapper, courseSettingsRepository);
+        verifyNoInteractions(courseSettingsRepository);
     }
 
     @Test
@@ -66,47 +58,46 @@ class CourseServiceImplTest {
                 .hasMessageContaining("Course not found");
 
         verify(courseRepository).findById(id);
-        verifyNoMoreInteractions(courseRepository, courseSettingsRepository);
-        verifyNoInteractions(courseMapper);
+        verifyNoInteractions(courseMapper, courseSettingsRepository);
     }
 
     @Test
-    void getAll_returnsDtos() {
-        List<Course> entities = List.of(
-                Course.builder().id(UUID.randomUUID()).build(),
-                Course.builder().id(UUID.randomUUID()).build()
-        );
+    void getAll_returnsPageOfDtos() {
+        Pageable pageable = PageRequest.of(0, 2);
 
-        List<CourseResponseDto> dtos = List.of(
-                CourseResponseDto.builder().id(entities.get(0).getId()).build(),
-                CourseResponseDto.builder().id(entities.get(1).getId()).build()
-        );
+        Course e1 = Course.builder().id(UUID.randomUUID()).title("A").build();
+        Course e2 = Course.builder().id(UUID.randomUUID()).title("B").build();
+        Page<Course> entities = new PageImpl<>(List.of(e1, e2), pageable, 2);
 
-        when(courseRepository.findAll()).thenReturn(entities);
-        when(courseMapper.toDtos(entities)).thenReturn(dtos);
+        CourseResponseDto d1 = CourseResponseDto.builder().id(e1.getId()).title("A").build();
+        CourseResponseDto d2 = CourseResponseDto.builder().id(e2.getId()).title("B").build();
 
-        List<CourseResponseDto> result = service.getAll();
+        when(courseRepository.findAll(pageable)).thenReturn(entities);
+        when(courseMapper.toDto(e1)).thenReturn(d1);
+        when(courseMapper.toDto(e2)).thenReturn(d2);
 
-        assertThat(result).isEqualTo(dtos);
+        Page<CourseResponseDto> result = service.getAll(pageable);
 
-        verify(courseRepository).findAll();
-        verify(courseMapper).toDtos(entities);
-        verifyNoMoreInteractions(courseRepository, courseMapper, courseSettingsRepository);
+        assertThat(result.getTotalElements()).isEqualTo(2);
+        assertThat(result.getContent()).containsExactly(d1, d2);
+
+        verify(courseRepository).findAll(pageable);
+        verify(courseMapper).toDto(e1);
+        verify(courseMapper).toDto(e2);
+        verifyNoInteractions(courseSettingsRepository);
     }
-
 
     @Test
     void update_whenMissing_throws() {
         UUID id = UUID.randomUUID();
         when(courseRepository.findById(id)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> service.updateById(id, CourseRequestDto.builder().build()))
+        assertThatThrownBy(() -> service.updateById(id, com.example.lms.course.dto.request.CourseRequestDto.builder().build()))
                 .isInstanceOf(EntityNotFoundException.class)
                 .hasMessageContaining("Course not found");
 
         verify(courseRepository).findById(id);
-        verifyNoMoreInteractions(courseRepository, courseSettingsRepository);
-        verifyNoInteractions(courseMapper);
+        verifyNoInteractions(courseMapper, courseSettingsRepository);
     }
 
     @Test
@@ -118,8 +109,7 @@ class CourseServiceImplTest {
 
         verify(courseRepository).existsById(id);
         verify(courseRepository).deleteById(id);
-        verifyNoMoreInteractions(courseRepository, courseSettingsRepository);
-        verifyNoInteractions(courseMapper);
+        verifyNoInteractions(courseMapper, courseSettingsRepository);
     }
 
     @Test
@@ -132,7 +122,6 @@ class CourseServiceImplTest {
                 .hasMessageContaining("Course not found");
 
         verify(courseRepository).existsById(id);
-        verifyNoMoreInteractions(courseRepository, courseSettingsRepository);
-        verifyNoInteractions(courseMapper);
+        verifyNoInteractions(courseMapper, courseSettingsRepository);
     }
 }

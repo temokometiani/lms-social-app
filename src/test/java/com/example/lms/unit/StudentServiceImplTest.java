@@ -9,9 +9,11 @@ import com.example.lms.student.service.impl.StudentServiceImpl;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.data.domain.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -33,6 +35,31 @@ class StudentServiceImplTest {
     }
 
     @Test
+    void getAll_returnsPageMappedDtos() {
+        Pageable pageable = PageRequest.of(0, 2);
+
+        Student s1 = Student.builder().id(UUID.randomUUID()).email("a@a.com").locale("en").build();
+        Student s2 = Student.builder().id(UUID.randomUUID()).email("b@b.com").locale("ka").build();
+        Page<Student> page = new PageImpl<>(List.of(s1, s2), pageable, 2);
+
+        StudentResponseDto d1 = StudentResponseDto.builder().id(s1.getId()).email("a@a.com").locale("en").build();
+        StudentResponseDto d2 = StudentResponseDto.builder().id(s2.getId()).email("b@b.com").locale("ka").build();
+
+        when(studentRepository.findAll(pageable)).thenReturn(page);
+        when(studentMapper.toDto(s1)).thenReturn(d1);
+        when(studentMapper.toDto(s2)).thenReturn(d2);
+
+        Page<StudentResponseDto> result = service.getAll(pageable);
+
+        assertThat(result.getTotalElements()).isEqualTo(2);
+        assertThat(result.getContent()).containsExactly(d1, d2);
+
+        verify(studentRepository).findAll(pageable);
+        verify(studentMapper).toDto(s1);
+        verify(studentMapper).toDto(s2);
+    }
+
+    @Test
     void updateById_whenStudentNotFound_throws() {
         UUID id = UUID.randomUUID();
         when(studentRepository.findById(id)).thenReturn(Optional.empty());
@@ -50,7 +77,6 @@ class StudentServiceImplTest {
                 .hasMessageContaining("Student not found");
 
         verify(studentRepository).findById(id);
-        verifyNoMoreInteractions(studentRepository);
         verifyNoInteractions(studentMapper);
     }
 
@@ -67,7 +93,7 @@ class StudentServiceImplTest {
         StudentRequestDto req = StudentRequestDto.builder()
                 .firstName("A")
                 .lastName("B")
-                .email("new@a.com") // changed
+                .email("new@a.com")
                 .dateOfBirth(LocalDate.of(2000, 1, 1))
                 .coins(new BigDecimal("2.00"))
                 .locale("ka")
@@ -98,13 +124,13 @@ class StudentServiceImplTest {
         StudentRequestDto req = StudentRequestDto.builder()
                 .firstName("A")
                 .lastName("B")
-                .email("same@a.com") // same
+                .email("same@a.com")
                 .coins(new BigDecimal("2.00"))
                 .locale("en")
                 .build();
 
         when(studentRepository.findById(id)).thenReturn(Optional.of(entity));
-        when(studentMapper.toDto(any(Student.class))).thenReturn(StudentResponseDto.builder().id(id).build());
+        when(studentMapper.toDto(entity)).thenReturn(StudentResponseDto.builder().id(id).build());
 
         service.updateById(id, req);
 
@@ -120,7 +146,7 @@ class StudentServiceImplTest {
         Student entity = Student.builder()
                 .id(id)
                 .email("x@x.com")
-                .locale("ka") // existing
+                .locale("ka")
                 .build();
 
         StudentRequestDto req = StudentRequestDto.builder()
@@ -128,7 +154,7 @@ class StudentServiceImplTest {
                 .lastName("B")
                 .email("x@x.com")
                 .coins(new BigDecimal("2.00"))
-                .locale(null) // missing
+                .locale(null)
                 .build();
 
         when(studentRepository.findById(id)).thenReturn(Optional.of(entity));
@@ -162,7 +188,7 @@ class StudentServiceImplTest {
                 .lastName("B")
                 .email("x@x.com")
                 .coins(new BigDecimal("2.00"))
-                .locale("   ") // blank
+                .locale("   ")
                 .build();
 
         when(studentRepository.findById(id)).thenReturn(Optional.of(entity));

@@ -12,6 +12,9 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 import java.util.UUID;
@@ -56,8 +59,8 @@ public class StudentController {
                     content = @Content(schema = @Schema(implementation = StudentResponseDto.class)))
     })
     @GetMapping
-    public List<StudentResponseDto> getAll() {
-        return studentService.getAll();
+    public Page<StudentResponseDto> getAll(@ParameterObject Pageable pageable) {
+        return studentService.getAll(pageable);
     }
 
     @Operation(summary = "Update student")

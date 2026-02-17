@@ -12,6 +12,8 @@ import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -67,9 +69,8 @@ public class CourseServiceImpl implements CourseService {
     }
 
     @Override
-    public List<CourseResponseDto> getAll() {
-        return courseMapper.toDtos(courseRepository.findAll());
-
+    public Page<CourseResponseDto> getAll(Pageable pageable) {
+        return courseRepository.findAll(pageable).map(courseMapper::toDto);
     }
 
     @Override
@@ -97,8 +98,6 @@ public class CourseServiceImpl implements CourseService {
 
         return courseMapper.toDto(saved);
     }
-
-
 
 
     @Override

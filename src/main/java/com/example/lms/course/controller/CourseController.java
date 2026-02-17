@@ -15,6 +15,9 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 import java.util.UUID;
@@ -72,9 +75,10 @@ public class CourseController {
     @Operation(summary = "Get all courses (includes settings)")
     @ApiResponse(responseCode = "200", description = "Courses returned")
     @GetMapping
-    public List<CourseResponseDto> getAll() {
-        return courseService.getAll();
+    public Page<CourseResponseDto> getAll(@ParameterObject  Pageable pageable) {
+        return courseService.getAll(pageable);
     }
+
 
 
     @Operation(summary = "Update course (also updates settings)")

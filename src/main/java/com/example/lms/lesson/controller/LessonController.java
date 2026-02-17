@@ -1,4 +1,3 @@
-// src/main/java/com/example/lms/lesson/controller/LessonController.java
 package com.example.lms.lesson.controller;
 
 import com.example.lms.lesson.dto.request.LessonRequestDto;
@@ -11,6 +10,9 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -33,6 +35,20 @@ public class LessonController {
     @GetMapping("/{id}")
     public LessonResponseDto getById(@PathVariable UUID id) {
         return lessonService.getById(id);
+    }
+
+    @Operation(summary = "Get lessons by course id (paginated)")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Lessons returned",
+                    content = @Content(schema = @Schema(implementation = LessonResponseDto.class))),
+            @ApiResponse(responseCode = "404", description = "Course not found", content = @Content)
+    })
+    @GetMapping("/course/{courseId}")
+    public Page<LessonResponseDto> getAllByCourseId(
+            @PathVariable UUID courseId,
+            @ParameterObject Pageable pageable
+    ) {
+        return lessonService.getAllByCourseId(courseId, pageable);
     }
 
     @Operation(summary = "Update lesson (type cannot be changed)")

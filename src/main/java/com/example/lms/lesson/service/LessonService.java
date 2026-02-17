@@ -2,8 +2,9 @@ package com.example.lms.lesson.service;
 
 import com.example.lms.lesson.dto.request.LessonRequestDto;
 import com.example.lms.lesson.dto.response.LessonResponseDto;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
-import java.util.List;
 import java.util.UUID;
 
 public interface LessonService {
@@ -12,7 +13,7 @@ public interface LessonService {
 
     LessonResponseDto getById(UUID id);
 
-    List<LessonResponseDto> getAllByCourseId(UUID courseId);
+    Page<LessonResponseDto> getAllByCourseId(UUID courseId, Pageable pageable);
 
     LessonResponseDto updateById(UUID id, LessonRequestDto request);
 
