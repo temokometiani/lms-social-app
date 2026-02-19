@@ -26,6 +26,12 @@ public class LessonServiceImpl implements LessonService {
 
     private static final String TYPE_CLASSROOM = "CLASSROOM";
     private static final String TYPE_VIDEO = "VIDEO";
+    private static final String LESSON_NOT_FOUND = "Lesson not found: ";
+    private static final String COURSE_NOT_FOUND ="Course not found: ";
+    private static final String UNSUPPORTED_LESSON_TYPE ="Unsupported lesson type: ";
+    private static final String UNSUPPORTED_LESSON_ENTITY="Unsupported lesson entity: ";
+    private static final String IS_REQUIRED = "is required: ";
+    private static final String LESSON_TYPE_MISSMATCH = "Lesson type mismatch, expected :";
 
     private final LessonRepository lessonRepository;
     private final CourseRepository courseRepository;
@@ -35,7 +41,7 @@ public class LessonServiceImpl implements LessonService {
     @Transactional
     public LessonResponseDto create(UUID courseId, LessonRequestDto request) {
         Course course = courseRepository.findById(courseId)
-                .orElseThrow(() -> new EntityNotFoundException("Course not found: " + courseId));
+                .orElseThrow(() -> new EntityNotFoundException(COURSE_NOT_FOUND + courseId));
 
         Lesson lesson = buildLessonByType(request);
         lesson.setCourse(course);
@@ -47,14 +53,14 @@ public class LessonServiceImpl implements LessonService {
     @Override
     public LessonResponseDto getById(UUID id) {
         Lesson lesson = lessonRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Lesson not found: " + id));
+                .orElseThrow(() -> new EntityNotFoundException(LESSON_NOT_FOUND + id));
         return lessonMapper.toDto(lesson);
     }
 
     @Override
     public Page<LessonResponseDto> getAllByCourseId(UUID courseId, Pageable pageable) {
         if (!courseRepository.existsById(courseId)) {
-            throw new EntityNotFoundException("Course not found: " + courseId);
+            throw new EntityNotFoundException(COURSE_NOT_FOUND + courseId);
         }
 
         return lessonRepository
@@ -66,7 +72,7 @@ public class LessonServiceImpl implements LessonService {
     @Transactional
     public LessonResponseDto updateById(UUID id, LessonRequestDto request) {
         Lesson existing = lessonRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Lesson not found: " + id));
+                .orElseThrow(() -> new EntityNotFoundException(LESSON_NOT_FOUND + id));
 
         existing.setTitle(request.getTitle());
         existing.setDuration(request.getDuration());
@@ -80,7 +86,7 @@ public class LessonServiceImpl implements LessonService {
             requireType(request, TYPE_VIDEO);
             vl.setUrl(requireString(request.getUrl(), "url"));
         } else {
-            throw new IllegalStateException("Unsupported lesson entity: " + existing.getClass().getSimpleName());
+            throw new IllegalStateException(UNSUPPORTED_LESSON_ENTITY + existing.getClass().getSimpleName());
         }
 
         Lesson saved = lessonRepository.save(existing);
@@ -91,7 +97,7 @@ public class LessonServiceImpl implements LessonService {
     @Transactional
     public void deleteById(UUID id) {
         if (!lessonRepository.existsById(id)) {
-            throw new EntityNotFoundException("Lesson not found: " + id);
+            throw new EntityNotFoundException(LESSON_NOT_FOUND + id);
         }
         lessonRepository.deleteById(id);
     }
@@ -108,14 +114,14 @@ public class LessonServiceImpl implements LessonService {
             case TYPE_VIDEO -> VideoLesson.builder()
                     .url(requireString(request.getUrl(), "url"))
                     .build();
-            default -> throw new IllegalArgumentException("Unsupported lesson type: " + request.getType());
+            default -> throw new IllegalArgumentException(UNSUPPORTED_LESSON_TYPE + request.getType());
         };
     }
 
     private void requireType(LessonRequestDto request, String expected) {
         String actual = normalizeType(request.getType());
         if (!expected.equals(actual)) {
-            throw new IllegalArgumentException("Lesson type mismatch. Expected: " + expected + ", got: " + request.getType());
+            throw new IllegalArgumentException(LESSON_TYPE_MISSMATCH + expected + ", got: " + request.getType());
         }
     }
 
@@ -124,12 +130,12 @@ public class LessonServiceImpl implements LessonService {
     }
 
     private String requireString(String value, String field) {
-        if (value == null || value.isBlank()) throw new IllegalArgumentException(field + " is required");
+        if (value == null || value.isBlank()) throw new IllegalArgumentException(field + IS_REQUIRED);
         return value;
     }
 
     private Integer requireInt(Integer value, String field) {
-        if (value == null) throw new IllegalArgumentException(field + " is required");
+        if (value == null) throw new IllegalArgumentException(field + IS_REQUIRED);
         return value;
     }
 }

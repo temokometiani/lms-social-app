@@ -65,7 +65,6 @@ class EnrollmentControllerITest {
 
     @Test
     void enrollAndPay_whenInvalid_returns400() throws Exception {
-        // Missing required fields , should fail @Valid
         String invalidJson = "{}";
 
         mockMvc.perform(post("/api/v1/enrollments")

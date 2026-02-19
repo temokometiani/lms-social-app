@@ -24,11 +24,15 @@ public class StudentServiceImpl implements StudentService {
     private final StudentRepository studentRepository;
     private final StudentMapper studentMapper;
 
+    private static final String STUDENT_WITH_EMAIL_ALREADY_EXISTS = "Student with email already exists :";
+    private static final String STUDENT_NOT_FOUND = "Student not found :";
+
+
     @Override
     @Transactional
     public StudentResponseDto create(StudentRequestDto request) {
         if (studentRepository.existsByEmail(request.getEmail())) {
-            throw new IllegalArgumentException("Student with email already exists: " + request.getEmail());
+            throw new IllegalArgumentException(STUDENT_WITH_EMAIL_ALREADY_EXISTS + request.getEmail());
         }
         Student entity = studentMapper.toEntity(request);
         Student saved = studentRepository.save(entity);
@@ -38,7 +42,7 @@ public class StudentServiceImpl implements StudentService {
     @Override
     public StudentResponseDto getById(UUID id) {
         Student entity = studentRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Student not found: " + id));
+                .orElseThrow(() -> new EntityNotFoundException(STUDENT_NOT_FOUND + id));
         return studentMapper.toDto(entity);
     }
 
@@ -51,11 +55,11 @@ public class StudentServiceImpl implements StudentService {
     @Transactional
     public StudentResponseDto updateById(UUID id, StudentRequestDto request) {
         Student entity = studentRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Student not found: " + id));
+                .orElseThrow(() -> new EntityNotFoundException(STUDENT_NOT_FOUND + id));
 
         // If email changes, enforce uniqueness
         if (!entity.getEmail().equals(request.getEmail()) && studentRepository.existsByEmail(request.getEmail())) {
-            throw new IllegalArgumentException("Student with email already exists: " + request.getEmail());
+            throw new IllegalArgumentException(STUDENT_WITH_EMAIL_ALREADY_EXISTS + request.getEmail());
         }
 
         entity.setFirstName(request.getFirstName());
@@ -70,7 +74,8 @@ public class StudentServiceImpl implements StudentService {
 
         entity.setLocale(locale);
 
-        return studentMapper.toDto(entity);
+        Student saved = studentRepository.save(entity);
+        return studentMapper.toDto(saved);
     }
 
     @Override
@@ -82,7 +87,7 @@ public class StudentServiceImpl implements StudentService {
     @Transactional
     public void deleteById(UUID id) {
         if (!studentRepository.existsById(id)) {
-            throw new EntityNotFoundException("Student not found: " + id);
+            throw new EntityNotFoundException(STUDENT_NOT_FOUND + id);
         }
         studentRepository.deleteById(id);
     }

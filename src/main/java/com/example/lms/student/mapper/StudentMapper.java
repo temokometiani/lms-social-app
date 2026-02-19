@@ -25,5 +25,4 @@ public interface StudentMapper {
 
     StudentResponseDto toDto(Student entity);
 
-    List<StudentResponseDto> toDtos(List<Student> entities);
 }

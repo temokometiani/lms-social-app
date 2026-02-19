@@ -2,7 +2,6 @@ package com.example.lms.course.model;
 
 import com.example.lms.common.model.AuditableEntity;
 import com.example.lms.lesson.model.Lesson;
-import com.example.lms.student.model.Student;
 import jakarta.persistence.*;
 import lombok.*;
 import com.example.lms.student.model.StudentCourse;
@@ -10,7 +9,6 @@ import com.example.lms.student.model.StudentCourse;
 import java.math.BigDecimal;
 import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Entity
 @Table(name = "course")

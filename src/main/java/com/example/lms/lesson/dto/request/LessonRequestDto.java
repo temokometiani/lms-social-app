@@ -19,9 +19,6 @@ public class LessonRequestDto {
     @Min(value = 1, message = "Duration must be at least 1 minute")
     private Integer duration;
 
-//    @NotNull(message = "Course ID is required")
-//    private UUID courseId;
-
     @NotBlank(message = "Lesson type is required")
     @Pattern(
             regexp = "CLASSROOM|VIDEO",

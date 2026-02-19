@@ -8,7 +8,7 @@ import lombok.*;
 import lombok.experimental.SuperBuilder;
 
 @Entity
-@Table(name = "video_lesson")
+@Table(name = "classroom_lesson")
 @Getter
 @Setter
 @SuperBuilder

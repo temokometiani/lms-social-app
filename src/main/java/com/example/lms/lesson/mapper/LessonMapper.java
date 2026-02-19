@@ -38,7 +38,4 @@ public interface LessonMapper {
         return b.type("UNKNOWN").build();
     }
 
-    default List<LessonResponseDto> toDtos(List<Lesson> lessons) {
-        return lessons.stream().map(this::toDto).toList();
-    }
 }

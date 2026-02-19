@@ -1,16 +1,13 @@
 package com.example.lms.student.model;
 
 import com.example.lms.common.model.AuditableEntity;
-import com.example.lms.course.model.Course;
 import jakarta.persistence.*;
 import lombok.*;
-import com.example.lms.student.model.StudentCourse;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Entity
 @Table(name = "student")
