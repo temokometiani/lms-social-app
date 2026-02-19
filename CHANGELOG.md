@@ -150,3 +150,46 @@ All notable changes to this project will be documented in this file.
 #### Cloud Deployment
 - Replaced `manifest.yaml` with `mta.yaml`
 - Redeployed application using MTA
+
+---
+
+## ## [1.2.0] – 19-02-2026
+
+### Stage 4 – Auditing, Localization ,Testing , redeploy via extension
+
+### Auditing
+- Introduced AuditableEntity base class for common audit fields
+- Enabled Spring Data JPA Auditing
+- Added audit fields to all entities:
+  - created_at
+  - created_by
+  - last_changed_at
+  - last_changed_by
+- Implemented automatic audit field population using:
+  - @CreatedDate
+  - @CreatedBy
+  - @LastModifiedDate
+  - @LastModifiedBy
+
+### Localization
+
+- Added locale field to Student entity
+- Set default locale value (en) for existing students via Liquibase
+- Ensured locale column is NOT NULL in database
+- Updated entity mappings to align with database changes
+
+### Cloud Deployment
+
+- Rebuilt MTAR archive
+- Redeployed application using cf deploy via extension
+- Verified successful startup on SAP BTP with SAP HANA Cloud
+
+#### Testing
+- Configured Maven Surefire Plugin for unit tests
+- Configured Maven Failsafe Plugin for integration tests
+- Separated unit and integration test lifecycle
+- Standardized test naming conventions
+
+#### Code Coverage
+- Integrated JaCoCo Maven Plugin
+- Generated coverage reports during build

@@ -1,0 +1,24 @@
+databaseChangeLog:
+  - changeSet:
+      id: 009-add-lang-to-student
+      author: teimurazkometiani
+      changes:
+        - addColumn:
+            tableName: student
+            columns:
+              - column:
+                  name: lang
+                  type: varchar(10)
+
+        - update:
+            tableName: student
+            columns:
+              - column:
+                  name: lang
+                  value: en
+            where: lang IS NULL
+
+        - addNotNullConstraint:
+            tableName: student
+            columnName: lang
+            columnDataType: varchar(10)

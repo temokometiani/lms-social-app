@@ -1,0 +1,120 @@
+databaseChangeLog:
+  - changeSet:
+      id: 011-add-audit-columns-hana-safe
+      author: teimurazkometiani
+      changes:
+
+        # STUDENT
+        - addColumn:
+            tableName: student
+            columns:
+              - column: { name: created, type: TIMESTAMP }
+              - column: { name: created_by, type: VARCHAR(255) }
+              - column: { name: last_changed, type: TIMESTAMP }
+              - column: { name: last_changed_by, type: VARCHAR(255) }
+
+        - update:
+            tableName: student
+            columns:
+              - column: { name: created, valueComputed: CURRENT_TIMESTAMP }
+              - column: { name: created_by, value: "SYSTEM" }
+              - column: { name: last_changed, valueComputed: CURRENT_TIMESTAMP }
+              - column: { name: last_changed_by, value: "SYSTEM" }
+            where: created IS NULL
+
+        - addNotNullConstraint: { tableName: student, columnName: created, columnDataType: TIMESTAMP }
+        - addNotNullConstraint: { tableName: student, columnName: created_by, columnDataType: VARCHAR(255) }
+        - addNotNullConstraint: { tableName: student, columnName: last_changed, columnDataType: TIMESTAMP }
+        - addNotNullConstraint: { tableName: student, columnName: last_changed_by, columnDataType: VARCHAR(255) }
+
+        # COURSE
+        - addColumn:
+            tableName: course
+            columns:
+              - column: { name: created, type: TIMESTAMP }
+              - column: { name: created_by, type: VARCHAR(255) }
+              - column: { name: last_changed, type: TIMESTAMP }
+              - column: { name: last_changed_by, type: VARCHAR(255) }
+
+        - update:
+            tableName: course
+            columns:
+              - column: { name: created, valueComputed: CURRENT_TIMESTAMP }
+              - column: { name: created_by, value: "SYSTEM" }
+              - column: { name: last_changed, valueComputed: CURRENT_TIMESTAMP }
+              - column: { name: last_changed_by, value: "SYSTEM" }
+            where: created IS NULL
+
+        - addNotNullConstraint: { tableName: course, columnName: created, columnDataType: TIMESTAMP }
+        - addNotNullConstraint: { tableName: course, columnName: created_by, columnDataType: VARCHAR(255) }
+        - addNotNullConstraint: { tableName: course, columnName: last_changed, columnDataType: TIMESTAMP }
+        - addNotNullConstraint: { tableName: course, columnName: last_changed_by, columnDataType: VARCHAR(255) }
+
+        # COURSE_SETTINGS
+        - addColumn:
+            tableName: course_settings
+            columns:
+              - column: { name: created, type: TIMESTAMP }
+              - column: { name: created_by, type: VARCHAR(255) }
+              - column: { name: last_changed, type: TIMESTAMP }
+              - column: { name: last_changed_by, type: VARCHAR(255) }
+
+        - update:
+            tableName: course_settings
+            columns:
+              - column: { name: created, valueComputed: CURRENT_TIMESTAMP }
+              - column: { name: created_by, value: "SYSTEM" }
+              - column: { name: last_changed, valueComputed: CURRENT_TIMESTAMP }
+              - column: { name: last_changed_by, value: "SYSTEM" }
+            where: created IS NULL
+
+        - addNotNullConstraint: { tableName: course_settings, columnName: created, columnDataType: TIMESTAMP }
+        - addNotNullConstraint: { tableName: course_settings, columnName: created_by, columnDataType: VARCHAR(255) }
+        - addNotNullConstraint: { tableName: course_settings, columnName: last_changed, columnDataType: TIMESTAMP }
+        - addNotNullConstraint: { tableName: course_settings, columnName: last_changed_by, columnDataType: VARCHAR(255) }
+
+        # LESSON
+        - addColumn:
+            tableName: lesson
+            columns:
+              - column: { name: created, type: TIMESTAMP }
+              - column: { name: created_by, type: VARCHAR(255) }
+              - column: { name: last_changed, type: TIMESTAMP }
+              - column: { name: last_changed_by, type: VARCHAR(255) }
+
+        - update:
+            tableName: lesson
+            columns:
+              - column: { name: created, valueComputed: CURRENT_TIMESTAMP }
+              - column: { name: created_by, value: "SYSTEM" }
+              - column: { name: last_changed, valueComputed: CURRENT_TIMESTAMP }
+              - column: { name: last_changed_by, value: "SYSTEM" }
+            where: created IS NULL
+
+        - addNotNullConstraint: { tableName: lesson, columnName: created, columnDataType: TIMESTAMP }
+        - addNotNullConstraint: { tableName: lesson, columnName: created_by, columnDataType: VARCHAR(255) }
+        - addNotNullConstraint: { tableName: lesson, columnName: last_changed, columnDataType: TIMESTAMP }
+        - addNotNullConstraint: { tableName: lesson, columnName: last_changed_by, columnDataType: VARCHAR(255) }
+
+        # STUDENT_COURSE
+        - addColumn:
+            tableName: student_course
+            columns:
+              - column: { name: created, type: TIMESTAMP }
+              - column: { name: created_by, type: VARCHAR(255) }
+              - column: { name: last_changed, type: TIMESTAMP }
+              - column: { name: last_changed_by, type: VARCHAR(255) }
+
+        - update:
+            tableName: student_course
+            columns:
+              - column: { name: created, valueComputed: CURRENT_TIMESTAMP }
+              - column: { name: created_by, value: "SYSTEM" }
+              - column: { name: last_changed, valueComputed: CURRENT_TIMESTAMP }
+              - column: { name: last_changed_by, value: "SYSTEM" }
+            where: created IS NULL
+
+        - addNotNullConstraint: { tableName: student_course, columnName: created, columnDataType: TIMESTAMP }
+        - addNotNullConstraint: { tableName: student_course, columnName: created_by, columnDataType: VARCHAR(255) }
+        - addNotNullConstraint: { tableName: student_course, columnName: last_changed, columnDataType: TIMESTAMP }
+        - addNotNullConstraint: { tableName: student_course, columnName: last_changed_by, columnDataType: VARCHAR(255) }
