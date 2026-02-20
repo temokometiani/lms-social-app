@@ -1,9 +1,9 @@
 გამარჯობა {{firstName}},
 
-შეხსენება: თქვენი კურსი "{{courseTitle}}" იწყება {{startText}}.
+შეხსენება: თქვენი კურსი "{{courseTitle}}" იწყება {{#hasStartDate}}{{startText}}{{/hasStartDate}}{{^hasStartDate}}ხვალ{{/hasStartDate}}.
 
 კურსი: {{courseTitle}}
-დაწყება: {{startText}}
+დაწყება: {{#hasStartDate}}{{startText}}{{/hasStartDate}}{{^hasStartDate}}ხვალ{{/hasStartDate}}
 
 პატივისცემით,
 LMS გუნდი

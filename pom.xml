@@ -20,7 +20,7 @@
 
     <properties>
         <java.version>21</java.version>
-        <revision>1.1.0</revision>
+        <revision>1.2.0</revision>
         <!-- Libraries -->
         <mapstruct.version>1.6.3</mapstruct.version>
         <springdoc.version>2.3.0</springdoc.version>
@@ -254,6 +254,14 @@
     </dependencies>
 
     <build>
+
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>true</filtering>
+            </resource>
+        </resources>
+
         <plugins>
 
             <plugin>

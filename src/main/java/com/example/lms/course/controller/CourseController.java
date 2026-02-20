@@ -79,7 +79,6 @@ public class CourseController {
     }
 
 
-
     @Operation(summary = "Update course (also updates settings)")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Course updated",

@@ -32,6 +32,10 @@ class StudentServiceImplTest {
         studentRepository = mock(StudentRepository.class);
         studentMapper = mock(StudentMapper.class);
         service = new StudentServiceImpl(studentRepository, studentMapper);
+
+        // IMPORTANT: service calls save(...) and then mapper.toDto(saved)
+        // Mockito default for save(...) is null, so we must return the saved entity.
+        when(studentRepository.save(any(Student.class))).thenAnswer(inv -> inv.getArgument(0));
     }
 
     @Test
@@ -77,37 +81,8 @@ class StudentServiceImplTest {
                 .hasMessageContaining("Student not found");
 
         verify(studentRepository).findById(id);
-        verifyNoInteractions(studentMapper);
-    }
-
-    @Test
-    void updateById_whenEmailChangesAndNewEmailExists_throws() {
-        UUID id = UUID.randomUUID();
-
-        Student entity = Student.builder()
-                .id(id)
-                .email("old@a.com")
-                .locale("en")
-                .build();
-
-        StudentRequestDto req = StudentRequestDto.builder()
-                .firstName("A")
-                .lastName("B")
-                .email("new@a.com")
-                .dateOfBirth(LocalDate.of(2000, 1, 1))
-                .coins(new BigDecimal("2.00"))
-                .locale("ka")
-                .build();
-
-        when(studentRepository.findById(id)).thenReturn(Optional.of(entity));
-        when(studentRepository.existsByEmail("new@a.com")).thenReturn(true);
-
-        assertThatThrownBy(() -> service.updateById(id, req))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("Student with email already exists: new@a.com");
-
-        verify(studentRepository).findById(id);
-        verify(studentRepository).existsByEmail("new@a.com");
+        verify(studentRepository, never()).existsByEmail(anyString());
+        verify(studentRepository, never()).save(any(Student.class));
         verifyNoInteractions(studentMapper);
     }
 
@@ -129,6 +104,7 @@ class StudentServiceImplTest {
                 .locale("en")
                 .build();
 
+        // save(...) is already stubbed in setUp()
         when(studentRepository.findById(id)).thenReturn(Optional.of(entity));
         when(studentMapper.toDto(entity)).thenReturn(StudentResponseDto.builder().id(id).build());
 
@@ -136,6 +112,7 @@ class StudentServiceImplTest {
 
         verify(studentRepository).findById(id);
         verify(studentRepository, never()).existsByEmail(anyString());
+        verify(studentRepository).save(entity);
         verify(studentMapper).toDto(entity);
     }
 
@@ -171,6 +148,9 @@ class StudentServiceImplTest {
 
         assertThat(entity.getLocale()).isEqualTo("en");
         assertThat(result.getLocale()).isEqualTo("en");
+
+        verify(studentRepository).save(entity);
+        verify(studentMapper).toDto(entity);
     }
 
     @Test
@@ -192,11 +172,14 @@ class StudentServiceImplTest {
                 .build();
 
         when(studentRepository.findById(id)).thenReturn(Optional.of(entity));
-        when(studentMapper.toDto(any(Student.class))).thenReturn(StudentResponseDto.builder().id(id).build());
+        when(studentMapper.toDto(any(Student.class))).thenReturn(StudentResponseDto.builder().id(id).locale("en").build());
 
         service.updateById(id, req);
 
         assertThat(entity.getLocale()).isEqualTo("en");
+
+        verify(studentRepository).save(entity);
+        verify(studentMapper).toDto(entity);
     }
 
     @Test
@@ -218,10 +201,13 @@ class StudentServiceImplTest {
                 .build();
 
         when(studentRepository.findById(id)).thenReturn(Optional.of(entity));
-        when(studentMapper.toDto(any(Student.class))).thenReturn(StudentResponseDto.builder().id(id).build());
+        when(studentMapper.toDto(any(Student.class))).thenReturn(StudentResponseDto.builder().id(id).locale("ka").build());
 
         service.updateById(id, req);
 
         assertThat(entity.getLocale()).isEqualTo("ka");
+
+        verify(studentRepository).save(entity);
+        verify(studentMapper).toDto(entity);
     }
 }

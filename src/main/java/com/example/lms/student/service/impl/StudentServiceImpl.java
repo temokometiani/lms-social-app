@@ -12,14 +12,19 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.List;
 import java.util.UUID;
+
+import static java.util.Objects.isNull;
 
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class StudentServiceImpl implements StudentService {
+
+    private static final String DEFAULT_LOCALE = "en";
 
     private final StudentRepository studentRepository;
     private final StudentMapper studentMapper;
@@ -68,8 +73,8 @@ public class StudentServiceImpl implements StudentService {
         entity.setDateOfBirth(request.getDateOfBirth());
         entity.setCoins(request.getCoins());
 
-        String locale = (request.getLocale() == null || request.getLocale().isBlank())
-                ? "en"
+        String locale = StringUtils.isBlank(request.getLocale())
+                ? DEFAULT_LOCALE
                 : request.getLocale().trim().toLowerCase();
 
         entity.setLocale(locale);
