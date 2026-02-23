@@ -10,15 +10,16 @@ import org.springframework.stereotype.Component;
 import java.util.Optional;
 
 import static java.util.Objects.isNull;
+import java.util.stream.Stream;
 
 @Component("auditorAware")
 public class SecurityAuditorAware implements AuditorAware<String> {
 
-    private static String MAIL = "email";
-    private static String ANONYMOUSUSER = "anonymousUser";
-    private static String SYSTEM = "system";
-    private static String USER_NAME = "user_name";
-    private static String PREFERRED_USERNAME = "preferred_username";
+    private static final String MAIL = "email";
+    private static final String ANONYMOUSUSER = "anonymousUser";
+    private static final String SYSTEM = "system";
+    private static final String USER_NAME = "user_name";
+    private static final String PREFERRED_USERNAME = "preferred_username";
 
 
     @Override
@@ -32,29 +33,24 @@ public class SecurityAuditorAware implements AuditorAware<String> {
         if (auth instanceof JwtAuthenticationToken jwtAuth) {
             Jwt jwt = jwtAuth.getToken();
 
-            String email = jwt.getClaimAsString(MAIL);
-            if (!isNull(email) && !email.isBlank()) {
-                return Optional.of(email);
-            }
-
-            String userName = jwt.getClaimAsString(USER_NAME);
-            if (!isNull(userName) && !userName.isBlank()) {
-                return Optional.of(userName);
-            }
-
-            String preferred = jwt.getClaimAsString(PREFERRED_USERNAME);
-            if (!isNull(preferred) && !preferred.isBlank()) {
-                return Optional.of(preferred);
-            }
-
-            String sub = jwt.getSubject();
-            if (!isNull(sub) && !sub.isBlank()) {
-                return Optional.of(sub);
-            }
+            return firstNonBlank(
+                    jwt.getClaimAsString(PREFERRED_USERNAME),
+                    jwt.getClaimAsString(USER_NAME),
+                    jwt.getClaimAsString(MAIL),
+                    jwt.getSubject()
+            ).or(() -> firstNonBlank(auth.getName()))
+                    .or(() -> Optional.of(SYSTEM));
         }
 
         String name = auth.getName();
         return (isNull(name) || name.isBlank()) ? Optional.of(SYSTEM) : Optional.of(name);
     }
+
+    private Optional<String> firstNonBlank(String... values) {
+        return Stream.of(values)
+                .filter(v -> v != null && !v.isBlank())
+                .findFirst();
+    }
+
 }
 

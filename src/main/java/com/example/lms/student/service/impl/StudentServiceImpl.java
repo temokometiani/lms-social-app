@@ -24,8 +24,6 @@ import static java.util.Objects.isNull;
 @Transactional(readOnly = true)
 public class StudentServiceImpl implements StudentService {
 
-    private static final String DEFAULT_LOCALE = "en";
-
     private final StudentRepository studentRepository;
     private final StudentMapper studentMapper;
 
@@ -62,9 +60,10 @@ public class StudentServiceImpl implements StudentService {
         Student entity = studentRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(STUDENT_NOT_FOUND + id));
 
-        // If email changes, enforce uniqueness
-        if (!entity.getEmail().equals(request.getEmail()) && studentRepository.existsByEmail(request.getEmail())) {
-            throw new IllegalArgumentException(STUDENT_WITH_EMAIL_ALREADY_EXISTS + request.getEmail());
+        if (!entity.getEmail().equals(request.getEmail())
+                && studentRepository.existsByEmail(request.getEmail())) {
+            throw new IllegalArgumentException(
+                    STUDENT_WITH_EMAIL_ALREADY_EXISTS + request.getEmail());
         }
 
         entity.setFirstName(request.getFirstName());
@@ -72,12 +71,7 @@ public class StudentServiceImpl implements StudentService {
         entity.setEmail(request.getEmail());
         entity.setDateOfBirth(request.getDateOfBirth());
         entity.setCoins(request.getCoins());
-
-        String locale = StringUtils.isBlank(request.getLocale())
-                ? DEFAULT_LOCALE
-                : request.getLocale().trim().toLowerCase();
-
-        entity.setLocale(locale);
+        entity.setLocale(studentMapper.mapLocale(request.getLocale()));
 
         Student saved = studentRepository.save(entity);
         return studentMapper.toDto(saved);

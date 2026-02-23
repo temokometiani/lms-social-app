@@ -9,7 +9,8 @@ import org.mapstruct.Named;
 import org.mapstruct.ReportingPolicy;
 
 import java.math.BigDecimal;
-import static java.util.Objects.isNull;
+import java.util.Optional;
+
 
 import static org.mapstruct.MappingConstants.ComponentModel.SPRING;
 @Mapper(componentModel = SPRING, unmappedTargetPolicy = ReportingPolicy.IGNORE)
@@ -17,21 +18,23 @@ public interface StudentMapper {
 
     String DEFAULT_LOCALE = "en";
 
-    @Mapping(target = "coins", source = "coins")
     @Mapping(target = "locale", source = "locale", qualifiedByName = "normalizeLocale")
+    @Mapping(target = "coins", source = "coins")
     Student toEntity(StudentRequestDto dto);
 
     StudentResponseDto toDto(Student entity);
 
     @Named("normalizeLocale")
     default String mapLocale(String locale) {
-        if (isNull(locale) || locale.isBlank()) {
-            return DEFAULT_LOCALE;
-        }
-        return locale.trim().toLowerCase();
+        return Optional.ofNullable(locale)
+                .map(String::trim)
+                .filter(value -> !value.isBlank())
+                .map(String::toLowerCase)
+                .orElse(DEFAULT_LOCALE);
     }
 
+
     default BigDecimal mapCoins(BigDecimal coins) {
-        return isNull(coins) ? coins : BigDecimal.ZERO;
-    }
-}
+        return Optional.ofNullable(coins)
+                .orElse(BigDecimal.ZERO);
+    }}

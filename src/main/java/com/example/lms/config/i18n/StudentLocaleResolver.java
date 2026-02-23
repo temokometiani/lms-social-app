@@ -14,7 +14,9 @@ public class StudentLocaleResolver {
     private static final Locale DEFAULT = Locale.ENGLISH;
 
     public Locale resolve(String localeValue) {
-        if (isNull(localeValue)) return DEFAULT;
+        if (isNull(localeValue)) {
+            return DEFAULT;
+        }
 
         String normalized = localeValue.trim().toLowerCase();
         if (!SUPPORTED.contains(normalized)) {

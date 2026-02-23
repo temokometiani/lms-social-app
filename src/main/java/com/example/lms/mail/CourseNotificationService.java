@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Slf4j
@@ -42,7 +43,9 @@ public class CourseNotificationService {
             return;
         }
 
-        LocalDateTime startDate = (course.getSettings() != null) ? course.getSettings().getStartDate() : null;
+        LocalDateTime startDate = Optional.ofNullable(course.getSettings())
+                .map(settings -> settings.getStartDate())
+                .orElse(null);
 
         for (Student student : students) {
             String subject = localizedEmailComposer.courseReminderSubject(student, course.getTitle());

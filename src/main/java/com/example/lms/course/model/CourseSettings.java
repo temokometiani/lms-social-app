@@ -20,13 +20,10 @@ public class CourseSettings extends AuditableEntity {
     @GeneratedValue
     private UUID id;
 
-    @Column(name = "start_date")
     private LocalDateTime startDate;
 
-    @Column(name = "end_date")
     private LocalDateTime endDate;
 
-    @Column(name = "is_public")
     private Boolean isPublic;
 
     @OneToOne(fetch = FetchType.LAZY)

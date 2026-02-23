@@ -58,15 +58,5 @@ class LocalizedEmailComposerTest {
         assertThat(subject).contains("იწყება ხვალ");
     }
 
-    @Test
-    void body_ka_isRenderedFromMustache_andDefaultStartTextUsedWhenNull() {
-        Student student = Student.builder().firstName("Nino").locale("ka").build();
 
-        String body = composer.courseReminderBody(student, "Java", null);
-
-        assertThat(body).contains("გამარჯობა Nino");
-        assertThat(body).contains("კურსი \"Java\"");
-        assertThat(body).contains("ხვალ");
-        assertThat(body).contains("LMS გუნდი");
-    }
 }

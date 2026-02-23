@@ -16,7 +16,7 @@ public interface LessonMapper {
 
     default LessonResponseDto toDto(Lesson entity) {
 
-        LessonResponseDto.LessonResponseDtoBuilder b =
+        LessonResponseDto.LessonResponseDtoBuilder builder =
                 LessonResponseDto.builder()
                         .id(entity.getId())
                         .title(entity.getTitle())
@@ -24,19 +24,20 @@ public interface LessonMapper {
                         .courseId(entity.getCourseId());
 
         if (entity instanceof ClassroomLesson cl) {
-            return b.type(LessonType.CLASSROOM)
+            builder.type(LessonType.CLASSROOM)
                     .location(cl.getLocation())
                     .room(cl.getRoom())
-                    .capacity(cl.getCapacity())
-                    .build();
+                    .capacity(cl.getCapacity());
+
+        } else if (entity instanceof VideoLesson vl) {
+            builder.type(LessonType.VIDEO)
+                    .url(vl.getUrl());
+
+        } else {
+            throw new IllegalStateException(
+                    "Unsupported lesson type: " + entity.getClass());
         }
 
-        if (entity instanceof VideoLesson vl) {
-            return b.type(LessonType.VIDEO)
-                    .url(vl.getUrl())
-                    .build();
-        }
-
-        throw new IllegalStateException("Unsupported lesson type: " + entity.getClass());
+        return builder.build();
     }
 }

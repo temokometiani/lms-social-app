@@ -9,10 +9,10 @@ import com.example.lms.student.service.impl.StudentServiceImpl;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Answers;
 import org.springframework.data.domain.*;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -30,12 +30,24 @@ class StudentServiceImplTest {
     @BeforeEach
     void setUp() {
         studentRepository = mock(StudentRepository.class);
-        studentMapper = mock(StudentMapper.class);
+
+        // IMPORTANT: call default methods of mapper (mapLocale / mapCoins)
+        studentMapper = mock(StudentMapper.class, Answers.CALLS_REAL_METHODS);
+
         service = new StudentServiceImpl(studentRepository, studentMapper);
 
-        // IMPORTANT: service calls save(...) and then mapper.toDto(saved)
-        // Mockito default for save(...) is null, so we must return the saved entity.
+        // service calls save(...) and then mapper.toDto(saved)
         when(studentRepository.save(any(Student.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        // generic DTO mapping for tests (so we don't need to stub every time)
+        when(studentMapper.toDto(any(Student.class))).thenAnswer(inv -> {
+            Student s = inv.getArgument(0);
+            return StudentResponseDto.builder()
+                    .id(s.getId())
+                    .email(s.getEmail())
+                    .locale(s.getLocale())
+                    .build();
+        });
     }
 
     @Test
@@ -44,19 +56,15 @@ class StudentServiceImplTest {
 
         Student s1 = Student.builder().id(UUID.randomUUID()).email("a@a.com").locale("en").build();
         Student s2 = Student.builder().id(UUID.randomUUID()).email("b@b.com").locale("ka").build();
+
         Page<Student> page = new PageImpl<>(List.of(s1, s2), pageable, 2);
-
-        StudentResponseDto d1 = StudentResponseDto.builder().id(s1.getId()).email("a@a.com").locale("en").build();
-        StudentResponseDto d2 = StudentResponseDto.builder().id(s2.getId()).email("b@b.com").locale("ka").build();
-
         when(studentRepository.findAll(pageable)).thenReturn(page);
-        when(studentMapper.toDto(s1)).thenReturn(d1);
-        when(studentMapper.toDto(s2)).thenReturn(d2);
 
         Page<StudentResponseDto> result = service.getAll(pageable);
 
         assertThat(result.getTotalElements()).isEqualTo(2);
-        assertThat(result.getContent()).containsExactly(d1, d2);
+        assertThat(result.getContent()).extracting(StudentResponseDto::getEmail)
+                .containsExactly("a@a.com", "b@b.com");
 
         verify(studentRepository).findAll(pageable);
         verify(studentMapper).toDto(s1);
@@ -83,7 +91,7 @@ class StudentServiceImplTest {
         verify(studentRepository).findById(id);
         verify(studentRepository, never()).existsByEmail(anyString());
         verify(studentRepository, never()).save(any(Student.class));
-        verifyNoInteractions(studentMapper);
+        verify(studentMapper, never()).toDto(any(Student.class));
     }
 
     @Test
@@ -104,15 +112,16 @@ class StudentServiceImplTest {
                 .locale("en")
                 .build();
 
-        // save(...) is already stubbed in setUp()
         when(studentRepository.findById(id)).thenReturn(Optional.of(entity));
-        when(studentMapper.toDto(entity)).thenReturn(StudentResponseDto.builder().id(id).build());
 
         service.updateById(id, req);
 
         verify(studentRepository).findById(id);
         verify(studentRepository, never()).existsByEmail(anyString());
         verify(studentRepository).save(entity);
+
+        // new behavior: locale normalization delegated to mapper
+        verify(studentMapper).mapLocale("en");
         verify(studentMapper).toDto(entity);
     }
 
@@ -135,20 +144,13 @@ class StudentServiceImplTest {
                 .build();
 
         when(studentRepository.findById(id)).thenReturn(Optional.of(entity));
-        when(studentMapper.toDto(any(Student.class))).thenAnswer(inv -> {
-            Student s = inv.getArgument(0);
-            return StudentResponseDto.builder()
-                    .id(s.getId())
-                    .email(s.getEmail())
-                    .locale(s.getLocale())
-                    .build();
-        });
 
         StudentResponseDto result = service.updateById(id, req);
 
         assertThat(entity.getLocale()).isEqualTo("en");
         assertThat(result.getLocale()).isEqualTo("en");
 
+        verify(studentMapper).mapLocale(null);
         verify(studentRepository).save(entity);
         verify(studentMapper).toDto(entity);
     }
@@ -172,12 +174,13 @@ class StudentServiceImplTest {
                 .build();
 
         when(studentRepository.findById(id)).thenReturn(Optional.of(entity));
-        when(studentMapper.toDto(any(Student.class))).thenReturn(StudentResponseDto.builder().id(id).locale("en").build());
 
-        service.updateById(id, req);
+        StudentResponseDto result = service.updateById(id, req);
 
         assertThat(entity.getLocale()).isEqualTo("en");
+        assertThat(result.getLocale()).isEqualTo("en");
 
+        verify(studentMapper).mapLocale("   ");
         verify(studentRepository).save(entity);
         verify(studentMapper).toDto(entity);
     }
@@ -201,12 +204,13 @@ class StudentServiceImplTest {
                 .build();
 
         when(studentRepository.findById(id)).thenReturn(Optional.of(entity));
-        when(studentMapper.toDto(any(Student.class))).thenReturn(StudentResponseDto.builder().id(id).locale("ka").build());
 
-        service.updateById(id, req);
+        StudentResponseDto result = service.updateById(id, req);
 
         assertThat(entity.getLocale()).isEqualTo("ka");
+        assertThat(result.getLocale()).isEqualTo("ka");
 
+        verify(studentMapper).mapLocale("  KA  ");
         verify(studentRepository).save(entity);
         verify(studentMapper).toDto(entity);
     }

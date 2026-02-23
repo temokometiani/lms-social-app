@@ -42,5 +42,4 @@ public class Student extends AuditableEntity {
     @Column(nullable = false, length = 10)
     private String locale;
 
-
 }

@@ -6,18 +6,18 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.support.ReloadableResourceBundleMessageSource;
 
 @Configuration
-public class I18nConfig {
+public class InternationalizationConfig {
 
     private static final String MESSAGES_PATH = "classpath:i18n/messages";
     private static final String ENCODING = "UTF-8";
 
     @Bean
     public MessageSource messageSource() {
-        ReloadableResourceBundleMessageSource ms = new ReloadableResourceBundleMessageSource();
-        ms.setBasename(MESSAGES_PATH);
-        ms.setDefaultEncoding(ENCODING);
-        ms.setFallbackToSystemLocale(false);
-        ms.setUseCodeAsDefaultMessage(true);
-        return ms;
+        ReloadableResourceBundleMessageSource messageSources = new ReloadableResourceBundleMessageSource();
+        messageSources.setBasename(MESSAGES_PATH);
+        messageSources.setDefaultEncoding(ENCODING);
+        messageSources.setFallbackToSystemLocale(false);
+        messageSources.setUseCodeAsDefaultMessage(true);
+        return messageSources;
     }
 }
