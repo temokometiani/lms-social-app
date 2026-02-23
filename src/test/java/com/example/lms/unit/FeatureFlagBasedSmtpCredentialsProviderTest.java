@@ -49,4 +49,35 @@ class FeatureFlagBasedSmtpCredentialsProviderTest {
         assertSame(fallback, result);
         verifyNoInteractions(destinationService);
     }
+
+    @Test
+    void whenFlagKeyNotSet_usesFallback() {
+        FeatureFlagsService flags = mock(FeatureFlagsService.class);
+        DestinationService destinationService = mock(DestinationService.class);
+
+        SmtpCredentials fallback = new SmtpCredentials("fallback", 25, "u", "p", "from");
+
+        var provider = new FeatureFlagBasedSmtpCredentialsProvider(flags, destinationService, fallback);
+
+
+        var result = provider.get();
+
+        assertSame(fallback, result);
+        verifyNoInteractions(destinationService);
+    }
+
+    @Test
+    void whenFlagServiceThrows_propagatesException() {
+        FeatureFlagsService flags = mock(FeatureFlagsService.class);
+        DestinationService destinationService = mock(DestinationService.class);
+
+        SmtpCredentials fallback = new SmtpCredentials("fallback", 25, "u", "p", "from");
+
+        when(flags.isEnabled("decider")).thenThrow(new RuntimeException("flag error"));
+
+        var provider = new FeatureFlagBasedSmtpCredentialsProvider(flags, destinationService, fallback);
+        ReflectionTestUtils.setField(provider, "flagKey", "decider");
+
+        assertThrows(RuntimeException.class, provider::get);
+    }
 }

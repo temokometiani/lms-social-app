@@ -124,4 +124,116 @@ class DestinationSmtpApiClientTest {
         verify(destClient).getDestination(DEST_URI, "TOKEN", DEST_NAME);
         verifyNoMoreInteractions(tokenClient, destClient);
     }
+
+    @Test
+    void throws_whenUsernameMissing() {
+        OAuthTokenClient tokenClient = mock(OAuthTokenClient.class);
+        DestinationServiceClient destClient = mock(DestinationServiceClient.class);
+
+        DestinationServiceProperties props =
+                new DestinationServiceProperties("id", "secret", DEST_URI, TOKEN_URI);
+
+        when(tokenClient.getToken(TOKEN_URI, "id", "secret"))
+                .thenReturn("TOKEN");
+
+        DestinationConfigurationDto cfg = new DestinationConfigurationDto();
+        cfg.setHost("smtp.example.com");
+        cfg.setPort(587);
+        cfg.setUsername(null);
+        cfg.setPassword("p1");
+        cfg.setFrom("from@test");
+
+        DestinationDto resp = new DestinationDto();
+        resp.setDestinationConfiguration(cfg);
+
+        when(destClient.getDestination(DEST_URI, "TOKEN", DEST_NAME))
+                .thenReturn(resp);
+
+        DestinationSmtpApiClient client =
+                new DestinationSmtpApiClient(props, tokenClient, destClient);
+
+        IllegalStateException ex =
+                assertThrows(IllegalStateException.class, () -> client.getByName(DEST_NAME));
+
+        assertTrue(ex.getMessage().contains("mail.username"));
+    }
+
+    @Test
+    void throws_whenPasswordMissing() {
+        OAuthTokenClient tokenClient = mock(OAuthTokenClient.class);
+        DestinationServiceClient destClient = mock(DestinationServiceClient.class);
+
+        DestinationServiceProperties props =
+                new DestinationServiceProperties("id", "secret", DEST_URI, TOKEN_URI);
+
+        when(tokenClient.getToken(TOKEN_URI, "id", "secret"))
+                .thenReturn("TOKEN");
+
+        DestinationConfigurationDto cfg = new DestinationConfigurationDto();
+        cfg.setHost("smtp.example.com");
+        cfg.setPort(587);
+        cfg.setUsername("u1");
+        cfg.setPassword(null);
+        cfg.setFrom("from@test");
+
+        DestinationDto resp = new DestinationDto();
+        resp.setDestinationConfiguration(cfg);
+
+        when(destClient.getDestination(DEST_URI, "TOKEN", DEST_NAME))
+                .thenReturn(resp);
+
+        DestinationSmtpApiClient client =
+                new DestinationSmtpApiClient(props, tokenClient, destClient);
+
+        assertThrows(IllegalStateException.class, () -> client.getByName(DEST_NAME));
+    }
+
+    @Test
+    void throws_whenFromMissing() {
+        OAuthTokenClient tokenClient = mock(OAuthTokenClient.class);
+        DestinationServiceClient destClient = mock(DestinationServiceClient.class);
+
+        DestinationServiceProperties props =
+                new DestinationServiceProperties("id", "secret", DEST_URI, TOKEN_URI);
+
+        when(tokenClient.getToken(TOKEN_URI, "id", "secret"))
+                .thenReturn("TOKEN");
+
+        DestinationConfigurationDto cfg = new DestinationConfigurationDto();
+        cfg.setHost("smtp.example.com");
+        cfg.setPort(587);
+        cfg.setUsername("u1");
+        cfg.setPassword("p1");
+        cfg.setFrom(null);
+
+        DestinationDto resp = new DestinationDto();
+        resp.setDestinationConfiguration(cfg);
+
+        when(destClient.getDestination(DEST_URI, "TOKEN", DEST_NAME))
+                .thenReturn(resp);
+
+        DestinationSmtpApiClient client =
+                new DestinationSmtpApiClient(props, tokenClient, destClient);
+
+        assertThrows(IllegalStateException.class, () -> client.getByName(DEST_NAME));
+    }
+
+    @Test
+    void throws_whenTokenClientFails() {
+        OAuthTokenClient tokenClient = mock(OAuthTokenClient.class);
+        DestinationServiceClient destClient = mock(DestinationServiceClient.class);
+
+        DestinationServiceProperties props =
+                new DestinationServiceProperties("id", "secret", DEST_URI, TOKEN_URI);
+
+        when(tokenClient.getToken(any(), any(), any()))
+                .thenThrow(new RuntimeException("token failed"));
+
+        DestinationSmtpApiClient client =
+                new DestinationSmtpApiClient(props, tokenClient, destClient);
+
+        assertThrows(RuntimeException.class, () -> client.getByName(DEST_NAME));
+
+        verifyNoInteractions(destClient);
+    }
 }

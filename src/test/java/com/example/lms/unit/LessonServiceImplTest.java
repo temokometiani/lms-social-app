@@ -108,6 +108,25 @@ class LessonServiceImplTest {
     }
 
     @Test
+    void updateById_whenUnsupportedLessonType_throws() {
+        UUID id = UUID.randomUUID();
+
+        Lesson unknown = mock(Lesson.class); // not ClassroomLesson or VideoLesson
+        when(lessonRepository.findById(id)).thenReturn(Optional.of(unknown));
+
+        LessonRequestDto req = LessonRequestDto.builder()
+                .type("VIDEO")
+                .title("t")
+                .duration(1)
+                .url("u")
+                .build();
+
+        assertThatThrownBy(() -> service.updateById(id, req))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("Unsupported lesson entity");
+    }
+
+    @Test
     void getById_whenMissing_throws() {
         UUID lessonId = UUID.randomUUID();
 

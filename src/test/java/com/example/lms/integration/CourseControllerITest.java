@@ -4,8 +4,11 @@ import com.example.lms.course.controller.CourseController;
 import com.example.lms.course.dto.request.CourseRequestDto;
 import com.example.lms.course.dto.response.CourseResponseDto;
 import com.example.lms.course.service.CourseService;
+import com.example.lms.lesson.dto.request.LessonRequestDto;
+import com.example.lms.lesson.dto.response.LessonResponseDto;
 import com.example.lms.lesson.service.LessonService;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -99,6 +102,27 @@ class CourseControllerITest {
     }
 
     @Test
+    void getById_whenInvalidUuid_returns400() throws Exception {
+        mockMvc.perform(get("/api/v1/courses/{id}", "not-a-uuid"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400));
+
+        verifyNoInteractions(courseService);
+    }
+
+    @Test
+    void getById_whenNotFound_returns404() throws Exception {
+        UUID id = UUID.randomUUID();
+        when(courseService.getById(id)).thenThrow(new EntityNotFoundException("Course not found :" + id));
+
+        mockMvc.perform(get("/api/v1/courses/{id}", id))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404));
+
+        verify(courseService).getById(id);
+    }
+
+    @Test
     void getAll_returns200_andPage() throws Exception {
         CourseResponseDto c1 = CourseResponseDto.builder().id(UUID.randomUUID()).title("A").build();
         CourseResponseDto c2 = CourseResponseDto.builder().id(UUID.randomUUID()).title("B").build();
@@ -113,7 +137,6 @@ class CourseControllerITest {
                         .param("size", "20")
                         .param("sort", "title,asc"))
                 .andExpect(status().isOk())
-                // Spring Page JSON format: content is inside "content"
                 .andExpect(jsonPath("$.content.length()").value(2))
                 .andExpect(jsonPath("$.content[0].title").value("A"))
                 .andExpect(jsonPath("$.content[1].title").value("B"))
@@ -161,5 +184,59 @@ class CourseControllerITest {
                 .andExpect(status().isNoContent());
 
         verify(courseService).deleteById(id);
+    }
+
+    @Test
+    void createLesson_returns201() throws Exception {
+        UUID courseId = UUID.randomUUID();
+
+        LessonRequestDto request = LessonRequestDto.builder()
+                .type("VIDEO")
+                .title("Intro")
+                .duration(10)
+                .url("https://example.com")
+                .build();
+
+        LessonResponseDto response = LessonResponseDto.builder()
+                .id(UUID.randomUUID())
+                .title("Intro")
+                .type(com.example.lms.lesson.enums.LessonType.VIDEO)
+                .url("https://example.com")
+                .courseId(courseId)
+                .build();
+
+        when(lessonService.create(eq(courseId), any(LessonRequestDto.class))).thenReturn(response);
+
+        mockMvc.perform(post("/api/v1/courses/{courseId}/lessons", courseId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.title").value("Intro"))
+                .andExpect(jsonPath("$.type").value("VIDEO"));
+
+        verify(lessonService).create(eq(courseId), any(LessonRequestDto.class));
+    }
+
+    @Test
+    void createLesson_whenCourseNotFound_returns404() throws Exception {
+        UUID courseId = UUID.randomUUID();
+
+        LessonRequestDto request = LessonRequestDto.builder()
+                .type("VIDEO")
+                .title("Intro")
+                .duration(10)
+                .url("https://example.com")
+                .build();
+
+        when(lessonService.create(eq(courseId), any(LessonRequestDto.class)))
+                .thenThrow(new EntityNotFoundException("Course not found :" + courseId));
+
+        mockMvc.perform(post("/api/v1/courses/{courseId}/lessons", courseId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404));
+
+        verify(lessonService).create(eq(courseId), any(LessonRequestDto.class));
     }
 }

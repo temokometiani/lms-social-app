@@ -58,5 +58,32 @@ class LocalizedEmailComposerTest {
         assertThat(subject).contains("იწყება ხვალ");
     }
 
+    @Test
+    void subject_nullLocale_defaultsToEnglish() {
+        Student student = Student.builder().firstName("John").locale(null).build();
 
+        String subject = composer.courseReminderSubject(student, "Java");
+
+        assertThat(subject).contains("Java");
+        assertThat(subject).contains("starts tomorrow");
+    }
+
+    @Test
+    void subject_unknownLocale_defaultsToEnglish() {
+        Student student = Student.builder().firstName("John").locale("xx").build();
+
+        String subject = composer.courseReminderSubject(student, "Java");
+
+        assertThat(subject).contains("Java");
+    }
+
+    @Test
+    void body_ka_isRendered() {
+        Student student = Student.builder().firstName("Nino").locale("ka").build();
+
+        String body = composer.courseReminderBody(student, "Java", LocalDateTime.of(2026, 2, 20, 9, 0));
+
+        assertThat(body).contains("Nino");
+        assertThat(body).contains("Java");
+    }
 }

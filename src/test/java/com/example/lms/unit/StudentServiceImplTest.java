@@ -13,6 +13,7 @@ import org.mockito.Answers;
 import org.springframework.data.domain.*;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -31,15 +32,12 @@ class StudentServiceImplTest {
     void setUp() {
         studentRepository = mock(StudentRepository.class);
 
-        // IMPORTANT: call default methods of mapper (mapLocale / mapCoins)
         studentMapper = mock(StudentMapper.class, Answers.CALLS_REAL_METHODS);
 
         service = new StudentServiceImpl(studentRepository, studentMapper);
 
-        // service calls save(...) and then mapper.toDto(saved)
         when(studentRepository.save(any(Student.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        // generic DTO mapping for tests (so we don't need to stub every time)
         when(studentMapper.toDto(any(Student.class))).thenAnswer(inv -> {
             Student s = inv.getArgument(0);
             return StudentResponseDto.builder()
@@ -48,6 +46,54 @@ class StudentServiceImplTest {
                     .locale(s.getLocale())
                     .build();
         });
+    }
+
+    @Test
+    void create_success_savesAndMaps() {
+        StudentRequestDto req = StudentRequestDto.builder()
+                .firstName("John")
+                .lastName("wick")
+                .email("john@.com")
+                .dateOfBirth(LocalDate.now())
+                .coins(new BigDecimal("5.00"))
+                .locale("en")
+                .build();
+
+        when(studentRepository.existsByEmail("john@.com")).thenReturn(false);
+
+        when(studentMapper.toEntity(req)).thenReturn(
+                Student.builder()
+                        .id(UUID.randomUUID())
+                        .email("john@.com")
+                        .locale("en")
+                        .build()
+        );
+
+        StudentResponseDto result = service.create(req);
+
+        verify(studentRepository).existsByEmail("john@.com");
+        verify(studentMapper).toEntity(req);
+        verify(studentRepository).save(any(Student.class));
+        verify(studentMapper).toDto(any(Student.class));
+
+        assertThat(result.getEmail()).isEqualTo("john@.com");
+    }
+
+    @Test
+    void create_duplicateEmail_throws() {
+        StudentRequestDto req = StudentRequestDto.builder()
+                .email("dup@dup.com")
+                .build();
+
+        when(studentRepository.existsByEmail("dup@dup.com")).thenReturn(true);
+
+        assertThatThrownBy(() -> service.create(req))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Student with email already exists");
+
+        verify(studentRepository).existsByEmail("dup@dup.com");
+        verify(studentRepository, never()).save(any());
+        verify(studentMapper, never()).toEntity(any());
     }
 
     @Test
@@ -69,6 +115,38 @@ class StudentServiceImplTest {
         verify(studentRepository).findAll(pageable);
         verify(studentMapper).toDto(s1);
         verify(studentMapper).toDto(s2);
+    }
+
+    @Test
+    void getById_success_returnsDto() {
+        UUID id = UUID.randomUUID();
+        Student entity = Student.builder()
+                .id(id)
+                .email("a@a.com")
+                .locale("en")
+                .build();
+
+        when(studentRepository.findById(id)).thenReturn(Optional.of(entity));
+
+        StudentResponseDto result = service.getById(id);
+
+        verify(studentRepository).findById(id);
+        verify(studentMapper).toDto(entity);
+
+        assertThat(result.getEmail()).isEqualTo("a@a.com");
+    }
+
+    @Test
+    void getById_missing_throws() {
+        UUID id = UUID.randomUUID();
+        when(studentRepository.findById(id)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.getById(id))
+                .isInstanceOf(EntityNotFoundException.class)
+                .hasMessageContaining("Student not found");
+
+        verify(studentRepository).findById(id);
+        verify(studentMapper, never()).toDto(any());
     }
 
     @Test

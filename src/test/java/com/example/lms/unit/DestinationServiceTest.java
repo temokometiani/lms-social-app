@@ -30,4 +30,21 @@ class DestinationServiceTest {
         verify(apiClient, times(1)).getByName(DEST_NAME);
         verifyNoMoreInteractions(apiClient);
     }
+
+    @Test
+    void fetchCredentials_whenDestinationNameNull_stillDelegatesWithNull() {
+
+        DestinationSmtpApiClient apiClient = mock(DestinationSmtpApiClient.class);
+        SmtpCredentials expected = new SmtpCredentials("h", 25, "u", "p", "from");
+
+        when(apiClient.getByName(null)).thenReturn(expected);
+
+        DestinationService service = new DestinationService(apiClient);
+
+        SmtpCredentials result = service.fetchCredentials();
+
+        assertSame(expected, result);
+        verify(apiClient).getByName(null);
+        verifyNoMoreInteractions(apiClient);
+    }
 }

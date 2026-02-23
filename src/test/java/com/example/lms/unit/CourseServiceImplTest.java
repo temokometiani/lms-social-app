@@ -123,4 +123,5 @@ class CourseServiceImplTest {
         verify(courseRepository).existsById(id);
         verifyNoInteractions(courseMapper, courseSettingsRepository);
     }
+
 }

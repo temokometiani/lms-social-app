@@ -5,6 +5,7 @@ import com.example.lms.student.dto.request.StudentRequestDto;
 import com.example.lms.student.dto.response.StudentResponseDto;
 import com.example.lms.student.service.StudentService;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -67,24 +68,25 @@ class StudentControllerITest {
     }
 
     @Test
-    void create_withInvalidLocale_returns400() throws Exception {
-        String invalidJson = """
-            {
-              "firstName": "A",
-              "lastName": "B",
-              "email": "a@b.com",
-              "dateOfBirth": "2000-01-01",
-              "coins": 10.00,
-              "locale": "de"
-            }
-            """;
+    void create_whenDuplicateEmail_returns400() throws Exception {
+        StudentRequestDto request = StudentRequestDto.builder()
+                .firstName("A")
+                .lastName("B")
+                .email("dup@example.com")
+                .dateOfBirth(LocalDate.of(2000, 1, 1))
+                .coins(new BigDecimal("10.00"))
+                .build();
+
+        when(studentService.create(any(StudentRequestDto.class)))
+                .thenThrow(new IllegalArgumentException("Student with email already exists :dup@example.com"));
 
         mockMvc.perform(post("/api/v1/students")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(invalidJson))
-                .andExpect(status().isBadRequest());
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400));
 
-        verifyNoInteractions(studentService);
+        verify(studentService).create(any(StudentRequestDto.class));
     }
 
     @Test
@@ -104,6 +106,27 @@ class StudentControllerITest {
                 .andExpect(jsonPath("$.id").value(id.toString()))
                 .andExpect(jsonPath("$.email").value("a@a.com"))
                 .andExpect(jsonPath("$.locale").value("en"));
+
+        verify(studentService).getById(id);
+    }
+
+    @Test
+    void getById_whenInvalidUuid_returns400() throws Exception {
+        mockMvc.perform(get("/api/v1/students/{id}", "not-a-uuid"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400));
+
+        verifyNoInteractions(studentService);
+    }
+
+    @Test
+    void getById_whenNotFound_returns404() throws Exception {
+        UUID id = UUID.randomUUID();
+        when(studentService.getById(id)).thenThrow(new EntityNotFoundException("Student not found :" + id));
+
+        mockMvc.perform(get("/api/v1/students/{id}", id))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404));
 
         verify(studentService).getById(id);
     }
@@ -130,7 +153,7 @@ class StudentControllerITest {
     }
 
     @Test
-    void update_withoutLocale_returns200() throws Exception {
+    void update_returns200() throws Exception {
         UUID id = UUID.randomUUID();
 
         StudentRequestDto request = StudentRequestDto.builder()

@@ -111,4 +111,28 @@ class CourseNotificationServiceTest {
         verify(localizedEmailComposer).courseReminderBody(s1, "No settings", null);
         verify(emailSender).sendAsync("a@a.com", "sub", "body");
     }
+
+    @Test
+    void notifyEnrolledStudents_whenStudentHasNullLocale_stillSends() {
+        UUID courseId = UUID.randomUUID();
+
+        Course course = Course.builder()
+                .id(courseId)
+                .title("Java")
+                .build();
+
+        Student s = Student.builder()
+                .email("x@x.com")
+                .firstName("A")
+                .locale(null)
+                .build();
+
+        when(studentService.getEnrolledStudents(courseId)).thenReturn(List.of(s));
+        when(localizedEmailComposer.courseReminderSubject(s, "Java")).thenReturn("sub");
+        when(localizedEmailComposer.courseReminderBody(s, "Java", null)).thenReturn("body");
+
+        service.notifyEnrolledStudents(course);
+
+        verify(emailSender).sendAsync("x@x.com", "sub", "body");
+    }
 }
