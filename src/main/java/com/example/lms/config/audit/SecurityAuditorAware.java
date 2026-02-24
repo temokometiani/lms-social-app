@@ -3,10 +3,10 @@ package com.example.lms.config.audit;
 import org.springframework.data.domain.AuditorAware;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.stereotype.Component;
 
+import org.apache.commons.lang3.StringUtils;
 import java.util.Optional;
 
 import static java.util.Objects.isNull;
@@ -31,24 +31,22 @@ public class SecurityAuditorAware implements AuditorAware<String> {
         }
 
         if (auth instanceof JwtAuthenticationToken jwtAuth) {
-            Jwt jwt = jwtAuth.getToken();
-
             return firstNonBlank(
-                    jwt.getClaimAsString(PREFERRED_USERNAME),
-                    jwt.getClaimAsString(USER_NAME),
-                    jwt.getClaimAsString(MAIL),
-                    jwt.getSubject()
-            ).or(() -> firstNonBlank(auth.getName()))
-                    .or(() -> Optional.of(SYSTEM));
+                    jwtAuth.getToken().getClaimAsString(PREFERRED_USERNAME),
+                    jwtAuth.getToken().getClaimAsString(USER_NAME),
+                    jwtAuth.getToken().getClaimAsString(MAIL),
+                    jwtAuth.getToken().getSubject(),
+                    auth.getName(),
+                    SYSTEM
+            );
         }
 
-        String name = auth.getName();
-        return (isNull(name) || name.isBlank()) ? Optional.of(SYSTEM) : Optional.of(name);
+        return firstNonBlank(auth.getName(), SYSTEM);
     }
 
     private Optional<String> firstNonBlank(String... values) {
         return Stream.of(values)
-                .filter(v -> v != null && !v.isBlank())
+                .filter(StringUtils::isNotBlank)
                 .findFirst();
     }
 

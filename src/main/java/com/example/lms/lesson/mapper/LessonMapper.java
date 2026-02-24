@@ -23,15 +23,15 @@ public interface LessonMapper {
                         .duration(entity.getDuration())
                         .courseId(entity.getCourseId());
 
-        if (entity instanceof ClassroomLesson cl) {
+        if (entity instanceof ClassroomLesson classroomLesson) {
             builder.type(LessonType.CLASSROOM)
-                    .location(cl.getLocation())
-                    .room(cl.getRoom())
-                    .capacity(cl.getCapacity());
+                    .location(classroomLesson.getLocation())
+                    .room(classroomLesson.getRoom())
+                    .capacity(classroomLesson.getCapacity());
 
-        } else if (entity instanceof VideoLesson vl) {
+        } else if (entity instanceof VideoLesson videoLesson) {
             builder.type(LessonType.VIDEO)
-                    .url(vl.getUrl());
+                    .url(videoLesson.getUrl());
 
         } else {
             throw new IllegalStateException(

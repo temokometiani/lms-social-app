@@ -22,16 +22,13 @@ public class Student extends AuditableEntity {
     @GeneratedValue
     private UUID id;
 
-    @Column(name = "first_name")
     private String firstName;
 
-    @Column(name = "last_name")
     private String lastName;
 
     @Column(unique = true)
     private String email;
 
-    @Column(name = "date_of_birth")
     private LocalDate dateOfBirth;
 
     private BigDecimal coins;

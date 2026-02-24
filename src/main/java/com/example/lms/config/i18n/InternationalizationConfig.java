@@ -13,11 +13,11 @@ public class InternationalizationConfig {
 
     @Bean
     public MessageSource messageSource() {
-        ReloadableResourceBundleMessageSource messageSources = new ReloadableResourceBundleMessageSource();
-        messageSources.setBasename(MESSAGES_PATH);
-        messageSources.setDefaultEncoding(ENCODING);
-        messageSources.setFallbackToSystemLocale(false);
-        messageSources.setUseCodeAsDefaultMessage(true);
-        return messageSources;
+        ReloadableResourceBundleMessageSource messageSource = new ReloadableResourceBundleMessageSource();
+        messageSource.setBasename(MESSAGES_PATH);
+        messageSource.setDefaultEncoding(ENCODING);
+        messageSource.setFallbackToSystemLocale(false);
+        messageSource.setUseCodeAsDefaultMessage(true);
+        return messageSource;
     }
 }

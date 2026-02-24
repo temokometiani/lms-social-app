@@ -10,6 +10,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 import java.util.Map;
 
+import org.apache.commons.lang3.StringUtils;
 import static java.util.Objects.isNull;
 
 @Component
@@ -62,6 +63,6 @@ public class LocalizedEmailComposer {
     }
 
     private String safe(String value) {
-        return isNull(value) ? "" : value;
+        return isNull(value) ? StringUtils.EMPTY  : value;
     }
 }

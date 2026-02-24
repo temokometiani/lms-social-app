@@ -1,6 +1,6 @@
 databaseChangeLog:
   - changeSet:
-      id: 011-add-audit-columns-hana-safe
+      id: 009-add-audit-columns-hana-safe
       author: teimurazkometiani
       changes:
 

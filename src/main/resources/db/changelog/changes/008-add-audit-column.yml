@@ -1,6 +1,6 @@
 databaseChangeLog:
   - changeSet:
-      id: 010-add-audit-columns
+      id: 008-add-audit-columns
       author: teimurazkometiani
       changes:
 
