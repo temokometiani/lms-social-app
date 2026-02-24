@@ -1,0 +1,14 @@
+databaseChangeLog:
+  - changeSet:
+      id: 007-add-locale-to-student
+      author: teimurazkometiani
+      changes:
+        - addColumn:
+            tableName: student
+            columns:
+              - column:
+                  name: locale
+                  type: varchar(10)
+                  defaultValue: en
+                  constraints:
+                    nullable: false

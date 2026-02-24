@@ -3,6 +3,8 @@ package com.example.lms.student.service;
 import com.example.lms.student.dto.request.StudentRequestDto;
 import com.example.lms.student.dto.response.StudentResponseDto;
 import com.example.lms.student.model.Student;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 import java.util.UUID;
@@ -12,7 +14,7 @@ public interface StudentService {
 
     StudentResponseDto getById(UUID id);
 
-    List<StudentResponseDto> getAll();
+    Page<StudentResponseDto> getAll(Pageable pageable);
 
     StudentResponseDto updateById(UUID id, StudentRequestDto request);
 

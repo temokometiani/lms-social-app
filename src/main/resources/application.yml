@@ -16,6 +16,7 @@ spring:
   liquibase:
     enabled: true
     change-log: classpath:db/changelog/db.changelog-master.yml
+    contexts: postgres
 
 springdoc:
   api-docs:
@@ -42,8 +43,8 @@ management:
 info:
   app:
     name: Learning Management System
-    description: LMS - Stage 2 (Spring Basics)
-    version: 1.0.0
+    description: LMS - Stage 4
+    version: "@project.version@"
 
 app:
   mail:

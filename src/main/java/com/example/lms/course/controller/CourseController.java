@@ -15,8 +15,10 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
-import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -50,8 +52,9 @@ public class CourseController {
     })
     @PostMapping("/{courseId}/lessons")
     @ResponseStatus(HttpStatus.CREATED)
-    public LessonResponseDto createLesson(@PathVariable UUID courseId, @Valid @RequestBody LessonRequestDto lessonRequestDto) {
-        return lessonService.create(courseId, lessonRequestDto);
+    public LessonResponseDto createLesson(@PathVariable UUID courseId,
+                                          @Valid @RequestBody LessonRequestDto request) {
+        return lessonService.create(courseId, request);
     }
 
     @Operation(summary = "Get course by id (includes settings)")
@@ -71,8 +74,8 @@ public class CourseController {
     @Operation(summary = "Get all courses (includes settings)")
     @ApiResponse(responseCode = "200", description = "Courses returned")
     @GetMapping
-    public List<CourseResponseDto> getAll() {
-        return courseService.getAll();
+    public Page<CourseResponseDto> getAll(@ParameterObject  Pageable pageable) {
+        return courseService.getAll(pageable);
     }
 
 

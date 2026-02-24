@@ -66,7 +66,7 @@ public class CloudSecurityConfig {
 
     @Bean
     @Order(SecurityOrder.API)
-    private JwtAuthenticationConverter jwtAuthenticationConverter() {
+    JwtAuthenticationConverter jwtAuthenticationConverter() {
 
         JwtGrantedAuthoritiesConverter converter = new JwtGrantedAuthoritiesConverter();
         converter.setAuthoritiesClaimName(AUTHORITIES);

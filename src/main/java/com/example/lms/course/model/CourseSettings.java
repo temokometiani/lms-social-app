@@ -1,5 +1,6 @@
 package com.example.lms.course.model;
 
+import com.example.lms.common.model.AuditableEntity;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -13,7 +14,7 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class CourseSettings {
+public class CourseSettings extends AuditableEntity {
 
     @Id
     @GeneratedValue

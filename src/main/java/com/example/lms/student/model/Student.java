@@ -1,15 +1,13 @@
 package com.example.lms.student.model;
 
-import com.example.lms.course.model.Course;
+import com.example.lms.common.model.AuditableEntity;
 import jakarta.persistence.*;
 import lombok.*;
-import com.example.lms.student.model.StudentCourse;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Entity
 @Table(name = "student")
@@ -18,13 +16,14 @@ import java.util.stream.Collectors;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class Student {
+public class Student extends AuditableEntity {
 
     @Id
     @GeneratedValue
     private UUID id;
 
     private String firstName;
+
     private String lastName;
 
     @Column(unique = true)
@@ -37,10 +36,7 @@ public class Student {
     @OneToMany(mappedBy = "student", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<StudentCourse> studentCourses;
 
-    public Set<Course> getCourses() {
-        return studentCourses == null ? Set.of() :
-                studentCourses.stream()
-                        .map(StudentCourse::getCourse)
-                        .collect(Collectors.toSet());
-    }
+    @Column(nullable = false, length = 10)
+    private String locale;
+
 }

@@ -1,0 +1,48 @@
+_schema-version: "3.3"
+ID: lms-kometiani-dev
+extends: lms-kometiani
+
+modules:
+  - name: lms-kometiani
+    parameters:
+      instances: 1
+      memory: 1000M
+      env:
+        SPRING_PROFILES_ACTIVE: cloud
+        TZ: Asia/Tbilisi
+    requires:
+      - name: lms-hana-db
+      - name: lms-logging
+      - name: lms-destination
+      - name: lms-feature-flags
+      - name: lms-autoscaler
+      - name: lms-xsuaa
+
+resources:
+  - name: lms-hana-db
+    parameters:
+      service-name: lms-hana-db
+
+  - name: lms-logging
+    parameters:
+      service-name: lms-logging
+
+  - name: lms-destination
+    parameters:
+      service-name: lms-destination
+
+  - name: lms-feature-flags
+    parameters:
+      service-name: lms-feature-flags
+
+  - name: lms-autoscaler
+    parameters:
+      service-name: lms-autoscaler
+
+  - name: lms-xsuaa
+    parameters:
+      service-name: lms-xsuaa
+
+  - name: lms-smtp
+    parameters:
+      service-name: lms-smtp

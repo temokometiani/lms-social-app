@@ -30,4 +30,7 @@ public class StudentRequestDto {
     @NotNull(message = "Coins is required")
     @DecimalMin(value = "0.00", inclusive = true, message = "Coins must be non-negative")
     private BigDecimal coins;
+
+    @Pattern(regexp = "en|ka", message = "Locale must be 'en' or 'ka'")
+    private String locale;
 }

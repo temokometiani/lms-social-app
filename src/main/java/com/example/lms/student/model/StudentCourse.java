@@ -1,5 +1,6 @@
 package com.example.lms.student.model;
 
+import com.example.lms.common.model.AuditableEntity;
 import com.example.lms.course.model.Course;
 import jakarta.persistence.*;
 import lombok.*;
@@ -11,7 +12,7 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class StudentCourse {
+public class StudentCourse extends AuditableEntity {
 
     @EmbeddedId
     private StudentCourseId id;

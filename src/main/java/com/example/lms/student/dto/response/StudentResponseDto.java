@@ -17,4 +17,6 @@ public class StudentResponseDto {
     private String email;
     private LocalDate dateOfBirth;
     private BigDecimal coins;
+    private String locale;
+
 }

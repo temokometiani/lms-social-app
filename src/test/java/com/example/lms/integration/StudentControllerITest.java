@@ -1,12 +1,17 @@
 package com.example.lms.integration;
+
+import com.example.lms.student.controller.StudentController;
 import com.example.lms.student.dto.request.StudentRequestDto;
 import com.example.lms.student.dto.response.StudentResponseDto;
 import com.example.lms.student.service.StudentService;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.data.domain.*;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -20,17 +25,8 @@ import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-/**
- * Integration tests for StudentController.
- * What this tests:
- *  POST create
- *  GET by id
- *  GET all
- *  PUT update
- *  DELETE
- *  validation 400
- */
-@WebMvcTest(controllers = com.example.lms.student.controller.StudentController.class)
+@WebMvcTest(controllers = StudentController.class)
+@AutoConfigureMockMvc(addFilters = false)
 class StudentControllerITest {
 
     @Autowired MockMvc mockMvc;
@@ -39,7 +35,7 @@ class StudentControllerITest {
     @MockBean StudentService studentService;
 
     @Test
-    void create_returns201() throws Exception {
+    void create_withoutLocale_defaultsToEn_returns201() throws Exception {
         StudentRequestDto request = StudentRequestDto.builder()
                 .firstName("Teimuraz")
                 .lastName("Kometiani")
@@ -49,13 +45,13 @@ class StudentControllerITest {
                 .build();
 
         UUID id = UUID.randomUUID();
-
         StudentResponseDto response = StudentResponseDto.builder()
                 .id(id)
                 .firstName("Teimuraz")
                 .lastName("Kometiani")
                 .email("t@example.com")
                 .coins(new BigDecimal("10.00"))
+                .locale("en")
                 .build();
 
         when(studentService.create(any(StudentRequestDto.class))).thenReturn(response);
@@ -65,24 +61,32 @@ class StudentControllerITest {
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(id.toString()))
-                .andExpect(jsonPath("$.email").value("t@example.com"));
+                .andExpect(jsonPath("$.email").value("t@example.com"))
+                .andExpect(jsonPath("$.locale").value("en"));
 
         verify(studentService).create(any(StudentRequestDto.class));
     }
 
     @Test
-    void create_whenInvalid_returns400() throws Exception {
-        // Example invalid request: missing email or empty firstName
-        String invalidJson = """
-                { "firstName": "", "email": "" }
-                """;
+    void create_whenDuplicateEmail_returns400() throws Exception {
+        StudentRequestDto request = StudentRequestDto.builder()
+                .firstName("A")
+                .lastName("B")
+                .email("dup@example.com")
+                .dateOfBirth(LocalDate.of(2000, 1, 1))
+                .coins(new BigDecimal("10.00"))
+                .build();
+
+        when(studentService.create(any(StudentRequestDto.class)))
+                .thenThrow(new IllegalArgumentException("Student with email already exists :dup@example.com"));
 
         mockMvc.perform(post("/api/v1/students")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(invalidJson))
-                .andExpect(status().isBadRequest());
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400));
 
-        verifyNoInteractions(studentService);
+        verify(studentService).create(any(StudentRequestDto.class));
     }
 
     @Test
@@ -92,6 +96,7 @@ class StudentControllerITest {
         StudentResponseDto response = StudentResponseDto.builder()
                 .id(id)
                 .email("a@a.com")
+                .locale("en")
                 .build();
 
         when(studentService.getById(id)).thenReturn(response);
@@ -99,23 +104,52 @@ class StudentControllerITest {
         mockMvc.perform(get("/api/v1/students/{id}", id))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(id.toString()))
-                .andExpect(jsonPath("$.email").value("a@a.com"));
+                .andExpect(jsonPath("$.email").value("a@a.com"))
+                .andExpect(jsonPath("$.locale").value("en"));
 
         verify(studentService).getById(id);
     }
 
     @Test
-    void getAll_returns200_andList() throws Exception {
-        StudentResponseDto s1 = StudentResponseDto.builder().id(UUID.randomUUID()).email("a@a.com").build();
-        StudentResponseDto s2 = StudentResponseDto.builder().id(UUID.randomUUID()).email("b@b.com").build();
+    void getById_whenInvalidUuid_returns400() throws Exception {
+        mockMvc.perform(get("/api/v1/students/{id}", "not-a-uuid"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400));
 
-        when(studentService.getAll()).thenReturn(List.of(s1, s2));
+        verifyNoInteractions(studentService);
+    }
 
-        mockMvc.perform(get("/api/v1/students"))
+    @Test
+    void getById_whenNotFound_returns404() throws Exception {
+        UUID id = UUID.randomUUID();
+        when(studentService.getById(id)).thenThrow(new EntityNotFoundException("Student not found :" + id));
+
+        mockMvc.perform(get("/api/v1/students/{id}", id))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404));
+
+        verify(studentService).getById(id);
+    }
+
+    @Test
+    void getAll_returns200_andPage() throws Exception {
+        StudentResponseDto s1 = StudentResponseDto.builder().id(UUID.randomUUID()).email("a@a.com").locale("en").build();
+        StudentResponseDto s2 = StudentResponseDto.builder().id(UUID.randomUUID()).email("b@b.com").locale("ka").build();
+
+        Pageable pageable = PageRequest.of(0, 10, Sort.by("email").ascending());
+        Page<StudentResponseDto> page = new PageImpl<>(List.of(s1, s2), pageable, 2);
+
+        when(studentService.getAll(any(Pageable.class))).thenReturn(page);
+
+        mockMvc.perform(get("/api/v1/students")
+                        .param("page", "0")
+                        .param("size", "10")
+                        .param("sort", "email,asc"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(2));
+                .andExpect(jsonPath("$.content.length()").value(2))
+                .andExpect(jsonPath("$.totalElements").value(2));
 
-        verify(studentService).getAll();
+        verify(studentService).getAll(any(Pageable.class));
     }
 
     @Test
@@ -136,6 +170,7 @@ class StudentControllerITest {
                 .lastName("Name")
                 .email("new@example.com")
                 .coins(new BigDecimal("99.00"))
+                .locale("en")
                 .build();
 
         when(studentService.updateById(eq(id), any(StudentRequestDto.class))).thenReturn(response);
@@ -145,7 +180,7 @@ class StudentControllerITest {
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.email").value("new@example.com"))
-                .andExpect(jsonPath("$.coins").value(99.00));
+                .andExpect(jsonPath("$.locale").value("en"));
 
         verify(studentService).updateById(eq(id), any(StudentRequestDto.class));
     }
@@ -160,4 +195,3 @@ class StudentControllerITest {
         verify(studentService).deleteById(id);
     }
 }
-

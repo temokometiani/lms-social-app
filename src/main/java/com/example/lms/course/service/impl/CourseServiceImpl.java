@@ -12,6 +12,8 @@ import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -28,6 +30,7 @@ public class CourseServiceImpl implements CourseService {
     private final CourseSettingsRepository courseSettingsRepository;
 
     private static final int UPCOMING_WINDOW_DAYS = 1;
+    private static final String COURSE_NOT_FOUND = "Course not found :";
 
     @Override
     public List<Course> getUpcomingCourses() {
@@ -62,21 +65,20 @@ public class CourseServiceImpl implements CourseService {
     @Override
     public CourseResponseDto getById(UUID id) {
         Course course = courseRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Course not found: " + id));
+                .orElseThrow(() -> new EntityNotFoundException(COURSE_NOT_FOUND + id));
         return courseMapper.toDto(course);
     }
 
     @Override
-    public List<CourseResponseDto> getAll() {
-        return courseMapper.toDtos(courseRepository.findAll());
-
+    public Page<CourseResponseDto> getAll(Pageable pageable) {
+        return courseRepository.findAll(pageable).map(courseMapper::toDto);
     }
 
     @Override
     @Transactional
     public CourseResponseDto updateById(UUID id, CourseRequestDto request) {
         Course course = courseRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Course not found: " + id));
+                .orElseThrow(() -> new EntityNotFoundException(COURSE_NOT_FOUND + id));
 
         courseMapper.updateEntity(course, request);
 
@@ -99,13 +101,11 @@ public class CourseServiceImpl implements CourseService {
     }
 
 
-
-
     @Override
     @Transactional
     public void deleteById(UUID id) {
         if (!courseRepository.existsById(id)) {
-            throw new EntityNotFoundException("Course not found: " + id);
+            throw new EntityNotFoundException(COURSE_NOT_FOUND + id);
         }
         courseRepository.deleteById(id);
     }

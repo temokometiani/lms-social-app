@@ -8,21 +8,47 @@ databaseChangeLog:
             columns:
               - column:
                   name: id
-                  type: nvarchar(36)
+                  type: varchar(36)
                   constraints:
                     primaryKey: true
+                    nullable: false
+
               - column:
                   name: title
                   type: varchar(200)
+                  constraints:
+                    nullable: false
+
               - column:
                   name: duration
                   type: int
+                  constraints:
+                    nullable: false
+
+              # discriminator for JPA inheritance (JOINED)
+              - column:
+                  name: lesson_type
+                  type: varchar(30)
+                  constraints:
+                    nullable: false
+
               - column:
                   name: course_id
-                  type: nvarchar(36)
+                  type: varchar(36)
+                  constraints:
+                    nullable: false
+
         - addForeignKeyConstraint:
             baseTableName: lesson
             baseColumnNames: course_id
             referencedTableName: course
             referencedColumnNames: id
             constraintName: fk_lesson_course
+            onDelete: CASCADE
+
+        - createIndex:
+            tableName: lesson
+            indexName: idx_lesson_course_id
+            columns:
+              - column:
+                  name: course_id
