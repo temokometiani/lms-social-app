@@ -1,0 +1,20 @@
+{
+  "welcomeFile": "/api/v1/application-info",
+  "authenticationMethod": "route",
+  "routes": [
+    {
+      "source": "^/api/v1/application-info$",
+      "target": "/api/v1/application-info",
+      "destination": "lms-backend",
+      "authenticationType": "xsuaa",
+      "csrfProtection": false
+    },
+    {
+      "source": "^/api/(.*)$",
+      "target": "/api/$1",
+      "destination": "lms-backend",
+      "authenticationType": "xsuaa",
+      "csrfProtection": false
+    }
+  ]
+}

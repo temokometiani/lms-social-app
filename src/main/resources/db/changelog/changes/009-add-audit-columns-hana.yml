@@ -1,10 +1,19 @@
 databaseChangeLog:
-  - changeSet:
-      id: 009-add-audit-columns-hana-safe
-      author: teimurazkometiani
-      changes:
 
-        # STUDENT
+  # -------------------------
+  # STUDENT
+  # -------------------------
+  - changeSet:
+      id: 009-01-add-audit-student-hana
+      author: teimurazkometiani
+      preConditions:
+        - onFail: MARK_RAN
+        - onError: MARK_RAN
+        - not:
+              - columnExists:
+                  tableName: student
+                  columnName: created
+      changes:
         - addColumn:
             tableName: student
             columns:
@@ -27,7 +36,21 @@ databaseChangeLog:
         - addNotNullConstraint: { tableName: student, columnName: last_changed, columnDataType: TIMESTAMP }
         - addNotNullConstraint: { tableName: student, columnName: last_changed_by, columnDataType: VARCHAR(255) }
 
-        # COURSE
+
+  # -------------------------
+  # COURSE
+  # -------------------------
+  - changeSet:
+      id: 009-02-add-audit-course-hana
+      author: teimurazkometiani
+      preConditions:
+        - onFail: MARK_RAN
+        - onError: MARK_RAN
+        - not:
+              - columnExists:
+                  tableName: course
+                  columnName: created
+      changes:
         - addColumn:
             tableName: course
             columns:
@@ -50,7 +73,21 @@ databaseChangeLog:
         - addNotNullConstraint: { tableName: course, columnName: last_changed, columnDataType: TIMESTAMP }
         - addNotNullConstraint: { tableName: course, columnName: last_changed_by, columnDataType: VARCHAR(255) }
 
-        # COURSE_SETTINGS
+
+  # -------------------------
+  # COURSE_SETTINGS
+  # -------------------------
+  - changeSet:
+      id: 009-03-add-audit-course-settings-hana
+      author: teimurazkometiani
+      preConditions:
+        - onFail: MARK_RAN
+        - onError: MARK_RAN
+        - not:
+              - columnExists:
+                  tableName: course_settings
+                  columnName: created
+      changes:
         - addColumn:
             tableName: course_settings
             columns:
@@ -73,7 +110,21 @@ databaseChangeLog:
         - addNotNullConstraint: { tableName: course_settings, columnName: last_changed, columnDataType: TIMESTAMP }
         - addNotNullConstraint: { tableName: course_settings, columnName: last_changed_by, columnDataType: VARCHAR(255) }
 
-        # LESSON
+
+  # -------------------------
+  # LESSON
+  # -------------------------
+  - changeSet:
+      id: 009-04-add-audit-lesson-hana
+      author: teimurazkometiani
+      preConditions:
+        - onFail: MARK_RAN
+        - onError: MARK_RAN
+        - not:
+              - columnExists:
+                  tableName: lesson
+                  columnName: created
+      changes:
         - addColumn:
             tableName: lesson
             columns:
@@ -96,7 +147,21 @@ databaseChangeLog:
         - addNotNullConstraint: { tableName: lesson, columnName: last_changed, columnDataType: TIMESTAMP }
         - addNotNullConstraint: { tableName: lesson, columnName: last_changed_by, columnDataType: VARCHAR(255) }
 
-        # STUDENT_COURSE
+
+  # -------------------------
+  # STUDENT_COURSE
+  # -------------------------
+  - changeSet:
+      id: 009-05-add-audit-student-course-hana
+      author: teimurazkometiani
+      preConditions:
+        - onFail: MARK_RAN
+        - onError: MARK_RAN
+        - not:
+              - columnExists:
+                  tableName: student_course
+                  columnName: created
+      changes:
         - addColumn:
             tableName: student_course
             columns:

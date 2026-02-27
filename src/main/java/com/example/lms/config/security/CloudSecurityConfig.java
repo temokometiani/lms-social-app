@@ -16,10 +16,19 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 import org.springframework.security.web.util.matcher.NegatedRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatcher;
+import org.springframework.core.convert.converter.Converter;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.oauth2.jwt.Jwt;
+
+import java.util.Collection;
+import java.util.stream.Collectors;
 
 @Configuration
 @Profile("cloud")
 public class CloudSecurityConfig {
+
+
 
     private static final RequestMatcher ACTUATOR_MATCHER =
             new AntPathRequestMatcher(SecurityPaths.ACTUATOR_ALL);
@@ -49,7 +58,8 @@ public class CloudSecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .anyRequest().hasAnyAuthority(Role.USER.name(), Role.MANAGER.name())
+                        .requestMatchers(SecurityPaths.APPLICATION_INFO).hasAuthority(Role.ADMIN.name())
+                        .anyRequest().hasAnyAuthority(Role.USER.name(), Role.MANAGER.name(), Role.ADMIN.name())
                 )
                 .oauth2ResourceServer(oauth2 ->
                         oauth2.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter()))
@@ -62,19 +72,26 @@ public class CloudSecurityConfig {
      * uses values exactly as in JWT.
      */
 
-    private static final String AUTHORITIES="authorities";
+    private static final String AUTHORITIES = "authorities";
 
     @Bean
-    @Order(SecurityOrder.API)
     JwtAuthenticationConverter jwtAuthenticationConverter() {
 
-        JwtGrantedAuthoritiesConverter converter = new JwtGrantedAuthoritiesConverter();
-        converter.setAuthoritiesClaimName(AUTHORITIES);
-        converter.setAuthorityPrefix("");
+        JwtAuthenticationConverter authenticationConverter = new JwtAuthenticationConverter();
 
-        JwtAuthenticationConverter authenticationConverter =
-                new JwtAuthenticationConverter();
-        authenticationConverter.setJwtGrantedAuthoritiesConverter(converter);
+        authenticationConverter.setJwtGrantedAuthoritiesConverter((Converter<Jwt, Collection<GrantedAuthority>>) jwt -> {
+            Object authoritiesObj = jwt.getClaims().get(AUTHORITIES);
+
+            if (!(authoritiesObj instanceof Collection<?> authorities)) {
+                return java.util.List.of();
+            }
+
+            return authorities.stream()
+                    .map(Object::toString)
+                    .map(a -> a.substring(a.lastIndexOf('.') + 1))
+                    .map(SimpleGrantedAuthority::new)
+                    .collect(Collectors.toList());
+        });
 
         return authenticationConverter;
     }

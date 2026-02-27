@@ -2,7 +2,7 @@ applications:
   - name: lms-kometiani
     memory: 1000M
     instances: 1
-    path: target/lms-1.1.0.jar
+    path: target/lms-1.2.0.jar
     buildpacks:
       - sap_java_buildpack_jakarta
     env:

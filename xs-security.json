@@ -3,11 +3,13 @@
   "tenant-mode": "dedicated",
   "scopes": [
     { "name": "$XSAPPNAME.USER", "description": "Access to LMS API" },
-    { "name": "$XSAPPNAME.MANAGER", "description": "Manager access" }
+    { "name": "$XSAPPNAME.MANAGER", "description": "Manager access" },
+    { "name": "$XSAPPNAME.ADMIN", "description": "Admin access" }
   ],
   "authorities": [
     "$XSAPPNAME.USER",
-    "$XSAPPNAME.MANAGER"
+    "$XSAPPNAME.MANAGER",
+    "$XSAPPNAME.ADMIN"
   ],
   "role-templates": [
     {
@@ -19,6 +21,11 @@
       "name": "Manager",
       "description": "LMS manager",
       "scope-references": ["$XSAPPNAME.MANAGER"]
+    },
+    {
+      "name": "Admin",
+      "description": "LMS admin",
+      "scope-references": ["$XSAPPNAME.ADMIN"]
     }
   ]
 }
