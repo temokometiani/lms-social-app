@@ -41,6 +41,11 @@ app:
     smtp-destination:
       expire-after-write-minutes: 5
 
+saas:
+  approuter:
+    app-name: lms-kometiani-approuter
+    domain: cfapps.us10-001.hana.ondemand.com
+    step2-endpoint: /api/v1/application-info
 
 btp:
   services:

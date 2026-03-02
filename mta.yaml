@@ -10,7 +10,7 @@ modules:
       builder: custom
       commands:
         - mvn clean package
-      build-result: target/lms-1.1.0.jar
+      build-result: target/lms-1.2.0.jar
     parameters:
       memory: 1000M
       instances: 1
@@ -23,6 +23,10 @@ modules:
         JBP_CONFIG_SAP_MACHINE_JDK: '{ version: 21.+ }'
         TZ: Asia/Tbilisi
         JBP_CONFIG_SAPJVM_MEMORY_STACK_THREADS: "50"
+    provides:
+      - name: lms-backend-api
+        properties:
+          url: ${default-url}
     requires:
       - name: lms-hana-db
       - name: lms-logging
@@ -31,6 +35,27 @@ modules:
       - name: lms-autoscaler
       - name: lms-xsuaa
       - name: lms-smtp
+      - name: lms-saas-registry
+
+  - name: lms-kometiani-approuter
+    type: approuter.nodejs
+    path: approuter
+    parameters:
+      disk-quota: 256M
+      memory: 128M
+      routes:
+        - route: lms-kometiani-approuter.${default-domain}
+    properties:
+      TENANT_HOST_PATTERN: "^(.*)-lms-kometiani-approuter\\.${default-domain}$"
+      forwardAuthToken: true
+    requires:
+      - name: lms-backend-api
+        group: destinations
+        properties:
+          name: lms-backend
+          url: ~{url}
+          forwardAuthToken: true
+      - name: lms-xsuaa
 
 resources:
   - name: lms-hana-db
@@ -44,6 +69,17 @@ resources:
   - name: lms-autoscaler
     type: org.cloudfoundry.existing-service
   - name: lms-xsuaa
-    type: org.cloudfoundry.existing-service
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: xsuaa
+      service-plan: application
+      path: ./xs-security.json
   - name: lms-smtp
     type: org.cloudfoundry.existing-service
+  - name: lms-saas-registry
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: saas-registry
+      service-plan: application
+      path: ./saas-provisioning.json
+

@@ -1,6 +1,6 @@
 {
   "xsappname": "lms-kometiani",
-  "tenant-mode": "dedicated",
+  "tenant-mode": "shared",
   "scopes": [
     { "name": "$XSAPPNAME.USER", "description": "Access to LMS API" },
     { "name": "$XSAPPNAME.MANAGER", "description": "Manager access" },

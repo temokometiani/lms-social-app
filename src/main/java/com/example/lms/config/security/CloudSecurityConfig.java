@@ -28,8 +28,6 @@ import java.util.stream.Collectors;
 @Profile("cloud")
 public class CloudSecurityConfig {
 
-
-
     private static final RequestMatcher ACTUATOR_MATCHER =
             new AntPathRequestMatcher(SecurityPaths.ACTUATOR_ALL);
 
@@ -58,6 +56,7 @@ public class CloudSecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(SecurityPaths.CALLBACK_ALL).permitAll()
                         .requestMatchers(SecurityPaths.APPLICATION_INFO).hasAuthority(Role.ADMIN.name())
                         .anyRequest().hasAnyAuthority(Role.USER.name(), Role.MANAGER.name(), Role.ADMIN.name())
                 )
