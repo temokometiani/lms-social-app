@@ -4,12 +4,14 @@
   "scopes": [
     { "name": "$XSAPPNAME.USER", "description": "Access to LMS API" },
     { "name": "$XSAPPNAME.MANAGER", "description": "Manager access" },
-    { "name": "$XSAPPNAME.ADMIN", "description": "Admin access" }
+    { "name": "$XSAPPNAME.ADMIN", "description": "Admin access" },
+    { "name": "$XSAPPNAME.CALLBACK", "description": "SaaS provisioning callbacks" }
   ],
   "authorities": [
     "$XSAPPNAME.USER",
     "$XSAPPNAME.MANAGER",
-    "$XSAPPNAME.ADMIN"
+    "$XSAPPNAME.ADMIN",
+    "$XSAPPNAME.CALLBACK"
   ],
   "role-templates": [
     {
@@ -26,6 +28,11 @@
       "name": "Admin",
       "description": "LMS admin",
       "scope-references": ["$XSAPPNAME.ADMIN"]
+    },
+    {
+      "name": "Callback",
+      "description": "SaaS registry callback access",
+      "scope-references": ["$XSAPPNAME.CALLBACK"]
     }
   ]
 }

@@ -16,14 +16,14 @@ public class ApplicationInfoService {
     private final XsuaaBindingService xsuaaBindingService;
 
     public ApplicationInfoResponse getApplicationInfo() {
-        XsuaaCredentials creds = xsuaaBindingService.readCredentials();
+        XsuaaCredentials xcredentials = xsuaaBindingService.readCredentials();
 
-        String tokenUrl = creds.url() + OAUTH_TOKEN_PATH;
+        String tokenUrl = xcredentials.url() + OAUTH_TOKEN_PATH;
 
         return ApplicationInfoResponse.builder()
                 .tokenUrl(tokenUrl)
-                .clientId(creds.clientid())
-                .clientSecret(creds.clientsecret())
+                .clientId(xcredentials.clientid())
+                .clientSecret(xcredentials.clientsecret())
                 .build();
     }
 }
