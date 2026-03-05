@@ -21,3 +21,21 @@ approuter/node_modules/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# Approuter
+approuter/node_modules/
+approuter/npm-debug.log*
+approuter/yarn-debug.log*
+approuter/yarn-error.log*
+approuter/.npm/
+approuter/.cache/
+approuter/.env
+approuter/.env.*
+approuter/default-env.json
+approuter/*.local.json
+
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*

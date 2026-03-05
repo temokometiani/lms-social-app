@@ -3,6 +3,7 @@ package com.example.lms.config.security;
 import com.example.lms.config.security.order.SecurityOrder;
 import com.example.lms.config.security.paths.SecurityPaths;
 import com.example.lms.enums.Role;
+import com.example.lms.saas.text.Text;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
@@ -11,7 +12,6 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
-import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 import org.springframework.security.web.util.matcher.NegatedRequestMatcher;
@@ -30,6 +30,16 @@ public class CloudSecurityConfig {
 
     private static final RequestMatcher ACTUATOR_MATCHER =
             new AntPathRequestMatcher(SecurityPaths.ACTUATOR_ALL);
+
+    @Bean
+    @Order(0)
+    SecurityFilterChain defaultSecurityFilterChain(HttpSecurity http) throws Exception {
+        return http.securityMatcher(SecurityPaths.CALLBACK_ALL)
+                .csrf(AbstractHttpConfigurer::disable)
+                .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
+                .build();
+    }
 
     @Bean
     @Order(SecurityOrder.ACTUATOR)
@@ -56,8 +66,7 @@ public class CloudSecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(SecurityPaths.CALLBACK_ALL).permitAll()
-                        .requestMatchers(SecurityPaths.APPLICATION_INFO).hasAuthority(Role.ADMIN.name())
+                        .requestMatchers(SecurityPaths.APPLICATION_INFO).permitAll()
                         .anyRequest().hasAnyAuthority(Role.USER.name(), Role.MANAGER.name(), Role.ADMIN.name())
                 )
                 .oauth2ResourceServer(oauth2 ->
@@ -65,11 +74,6 @@ public class CloudSecurityConfig {
                 )
                 .build();
     }
-
-    /**
-     * Spring to read XSUAA "authorities" claim.
-     * uses values exactly as in JWT.
-     */
 
     private static final String AUTHORITIES = "authorities";
 
@@ -87,7 +91,7 @@ public class CloudSecurityConfig {
 
             return authorities.stream()
                     .map(Object::toString)
-                    .map(a -> a.substring(a.lastIndexOf('.') + 1))
+                    .map(a -> a.substring(a.lastIndexOf(Text.POINT) + 1))
                     .map(SimpleGrantedAuthority::new)
                     .collect(Collectors.toList());
         });

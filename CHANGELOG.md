@@ -193,3 +193,46 @@ All notable changes to this project will be documented in this file.
 #### Code Coverage
 - Integrated JaCoCo Maven Plugin
 - Generated coverage reports during build
+
+
+---
+
+## [1.3.0] – 04-03-2026
+
+### Stage 5 – SaaS Enablement, Approuter & Tenant Subscription
+
+### Added
+- SAP Approuter module as a single entry point for all incoming requests
+- `xs-security.json` with:
+  - `tenant-mode: "shared"`
+  - scopes: USER, MANAGER, ADMIN, CALLBACK
+  - role templates: User, Manager, Admin, Callback
+- `saas-provisioning.json` to register application in SaaS marketplace (SaaS Registry)
+- SaaS Registry service binding in `mta.yaml`
+- Subscription callback API:
+  - `PUT /callback/v1.0/tenants/{tenantId}` returns tenant-specific Approuter URL
+- Unsubscription callback API:
+  - `DELETE /callback/v1.0/tenants/{tenantId}`
+- XSUAA binding reader (VCAP_SERVICES parsing) to fetch:
+  - token URL
+  - client ID
+  - client secret
+
+### Changed
+- Added Approuter routes configuration (`xs-app.json`)
+  - Set `welcomeFile` to `/api/v1/application-info`
+  - Forward auth token to backend destination
+- Updated `mta.yaml` to include:
+  - approuter module
+  - backend API provided dependency (`lms-backend-api`)
+  - XSUAA and SaaS Registry resources
+
+### Security
+- OAuth2/XSUAA enforced in Approuter routes for `/api/**`
+- Defined scopes and role templates in XSUAA configuration for tenant-aware access
+- Callback endpoints exposed for SaaS provisioning workflow
+
+### Fixed / Notes
+- Ensured subscription response uses tenant subdomain to build URL:
+  `https://{tenant-subdomain}-lms-kometiani-approuter.{default-domain}{step2Endpoint}`
+- Added TENANT_HOST_PATTERN for tenant routing in Approuter

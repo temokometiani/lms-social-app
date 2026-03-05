@@ -3,6 +3,7 @@ package com.example.lms.saas.service;
 import com.example.lms.saas.config.SaasAppRouterProperties;
 import com.example.lms.saas.dto.SaasSubscriptionRequest;
 import com.example.lms.saas.dto.SaasSubscriptionResponse;
+import com.example.lms.saas.text.Text;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Profile;
@@ -17,15 +18,15 @@ import static java.util.Objects.isNull;
 @RequiredArgsConstructor
 public class SaasProvisioningService {
 
-    private final SaasAppRouterProperties props;
+    private final SaasAppRouterProperties properties;
 
     public SaasSubscriptionResponse subscribe(String tenantId, SaasSubscriptionRequest request) {
         String subdomain = resolveSubdomain(request);
 
         log.info("Tenant subscribed: tenantId={}, subdomain={}", tenantId, subdomain);
 
-        String host = subdomain + "-" + props.appName();
-        String url = "https://" + host + "." + props.domain() + normalizePath(props.step2Endpoint());
+        String host = subdomain + Text.DASH + properties.appName();
+        String url = Text.HTTPS_SCHEME + host + Text.POINT + properties.domain() + normalizePath(properties.step2Endpoint());
 
         return SaasSubscriptionResponse.of(url);
     }
@@ -36,12 +37,12 @@ public class SaasProvisioningService {
 
     private String resolveSubdomain(SaasSubscriptionRequest request) {
         if (isNull(request)) {
-            throw new IllegalArgumentException("Subscription request body is missing");
+            throw new IllegalArgumentException(Text.SUBSCRIPTION_REQUESTBODY_MISSING);
         }
 
         String subdomain = request.tenantSubdomain();
         if (!StringUtils.hasText(subdomain)) {
-            throw new IllegalArgumentException("Missing tenant subdomain (subscribedSubdomain/subdomain)");
+            throw new IllegalArgumentException(Text.MISSING_TENANT_SUBDOMAIN);
         }
 
         return subdomain;
@@ -49,8 +50,8 @@ public class SaasProvisioningService {
 
     private String normalizePath(String path) {
         if (!StringUtils.hasText(path)){
-            return "";
+            return Text.EMPTY;
         }
-        return path.startsWith("/") ? path : "/" + path;
+        return path.startsWith(Text.SLASH) ? path : Text.SLASH + path;
     }
 }
