@@ -3,7 +3,7 @@ package com.example.lms.saas.service;
 import com.example.lms.saas.config.SaasAppRouterProperties;
 import com.example.lms.saas.dto.SaasSubscriptionRequest;
 import com.example.lms.saas.dto.SaasSubscriptionResponse;
-import com.example.lms.saas.text.Text;
+import com.example.lms.util.text.Text;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Profile;

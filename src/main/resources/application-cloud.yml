@@ -60,6 +60,11 @@ btp:
       client-id: ${vcap.services.lms-destination.credentials.clientid}
       client-secret: ${vcap.services.lms-destination.credentials.clientsecret}
 
+    xsuaa:
+      url: ${vcap.services.lms-xsuaa.credentials.url}
+      client-id: ${vcap.services.lms-xsuaa.credentials.clientid}
+      client-secret: ${vcap.services.lms-xsuaa.credentials.clientsecret}
+
 email:
   host: ${vcap.services.lms-smtp.credentials.host}
   port: ${vcap.services.lms-smtp.credentials.port}

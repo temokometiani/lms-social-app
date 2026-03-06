@@ -153,7 +153,7 @@ All notable changes to this project will be documented in this file.
 
 ---
 
-## ## [1.2.0] – 19-02-2026
+## 1.2.0] – 19-02-2026
 
 ### Stage 4 – Auditing, Localization ,Testing , redeploy via extension
 
@@ -213,11 +213,11 @@ All notable changes to this project will be documented in this file.
   - `PUT /callback/v1.0/tenants/{tenantId}` returns tenant-specific Approuter URL
 - Unsubscription callback API:
   - `DELETE /callback/v1.0/tenants/{tenantId}`
-- XSUAA binding reader (VCAP_SERVICES parsing) to fetch:
+- XSUAA properties binding via `application-cloud.yml` to expose:
   - token URL
   - client ID
   - client secret
-
+  - 
 ### Changed
 - Added Approuter routes configuration (`xs-app.json`)
   - Set `welcomeFile` to `/api/v1/application-info`

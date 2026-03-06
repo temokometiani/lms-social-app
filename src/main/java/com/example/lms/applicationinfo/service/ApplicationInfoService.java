@@ -20,10 +20,10 @@ public class ApplicationInfoService {
 
         String tokenUrl = xcredentials.url() + OAUTH_TOKEN_PATH;
 
-        return ApplicationInfoResponse.builder()
-                .tokenUrl(tokenUrl)
-                .clientId(xcredentials.clientid())
-                .clientSecret(xcredentials.clientsecret())
-                .build();
+        return new ApplicationInfoResponse(
+                tokenUrl,
+                xcredentials.clientId(),
+                xcredentials.clientSecret()
+        );
     }
 }
