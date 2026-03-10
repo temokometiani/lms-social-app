@@ -27,8 +27,6 @@ import java.util.Collections;
 @Profile("cloud")
 public class CloudSecurityConfig {
 
-    private static final String AUTHORITIES = "authorities";
-
     private static final RequestMatcher ACTUATOR_MATCHER =
             new AntPathRequestMatcher(SecurityPaths.ACTUATOR_ALL);
 
@@ -82,7 +80,7 @@ public class CloudSecurityConfig {
         JwtAuthenticationConverter authenticationConverter = new JwtAuthenticationConverter();
 
         authenticationConverter.setJwtGrantedAuthoritiesConverter(jwt -> {
-            Object authoritiesObj = jwt.getClaims().get(AUTHORITIES);
+            Object authoritiesObj = jwt.getClaims().get(Text.AUTHORITIES);
 
             if (!(authoritiesObj instanceof Collection<?> authorities)) {
                 return Collections.emptyList();
