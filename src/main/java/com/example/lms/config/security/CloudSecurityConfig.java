@@ -18,6 +18,8 @@ import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 import org.springframework.security.web.util.matcher.NegatedRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatcher;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import com.example.lms.tenant.filter.TenantContextFilter;
+import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 
 import java.util.Collection;
 import java.util.Collections;
@@ -29,6 +31,12 @@ public class CloudSecurityConfig {
 
     private static final RequestMatcher ACTUATOR_MATCHER =
             new AntPathRequestMatcher(SecurityPaths.ACTUATOR_ALL);
+
+    private final TenantContextFilter tenantContextFilter;
+
+    public CloudSecurityConfig(TenantContextFilter tenantContextFilter) {
+        this.tenantContextFilter = tenantContextFilter;
+    }
 
     @Bean
     @Order(SecurityOrder.DEFAULT)
@@ -71,6 +79,7 @@ public class CloudSecurityConfig {
                 .oauth2ResourceServer(oauth2 ->
                         oauth2.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter()))
                 )
+                .addFilterAfter(tenantContextFilter, BearerTokenAuthenticationFilter.class)
                 .build();
     }
 

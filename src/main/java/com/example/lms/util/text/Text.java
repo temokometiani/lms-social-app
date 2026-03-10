@@ -13,6 +13,8 @@ public class Text {
     public static final String EMPTY = "";
     public static final String AUTHORITIES = "authorities";
     public static final String OAUTH_TOKEN_PATH = "/oauth/token";
+    public static final String CLAIM_ZID = "zid";
+    public static final String CLAIM_SUBDOMAIN = "subdomain";
 
 
     private Text() {}
