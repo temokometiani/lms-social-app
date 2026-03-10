@@ -3,6 +3,7 @@ package com.example.lms.config.security;
 import com.example.lms.config.security.order.SecurityOrder;
 import com.example.lms.config.security.paths.SecurityPaths;
 import com.example.lms.enums.Role;
+import com.example.lms.util.text.Text;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
@@ -10,12 +11,17 @@ import org.springframework.core.annotation.Order;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
-import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 import org.springframework.security.web.util.matcher.NegatedRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatcher;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+
+import java.util.Collection;
+import java.util.Collections;
+
 
 @Configuration
 @Profile("cloud")
@@ -23,6 +29,16 @@ public class CloudSecurityConfig {
 
     private static final RequestMatcher ACTUATOR_MATCHER =
             new AntPathRequestMatcher(SecurityPaths.ACTUATOR_ALL);
+
+    @Bean
+    @Order(SecurityOrder.DEFAULT)
+    SecurityFilterChain defaultSecurityFilterChain(HttpSecurity http) throws Exception {
+        return http.securityMatcher(SecurityPaths.CALLBACK_ALL)
+                .csrf(AbstractHttpConfigurer::disable)
+                .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
+                .build();
+    }
 
     @Bean
     @Order(SecurityOrder.ACTUATOR)
@@ -49,7 +65,8 @@ public class CloudSecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .anyRequest().hasAnyAuthority(Role.USER.name(), Role.MANAGER.name())
+                        .requestMatchers(SecurityPaths.APPLICATION_INFO).permitAll()
+                        .anyRequest().hasAnyAuthority(Role.USER.name(), Role.MANAGER.name(), Role.ADMIN.name())
                 )
                 .oauth2ResourceServer(oauth2 ->
                         oauth2.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter()))
@@ -57,24 +74,25 @@ public class CloudSecurityConfig {
                 .build();
     }
 
-    /**
-     * Spring to read XSUAA "authorities" claim.
-     * uses values exactly as in JWT.
-     */
-
-    private static final String AUTHORITIES="authorities";
-
     @Bean
-    @Order(SecurityOrder.API)
     JwtAuthenticationConverter jwtAuthenticationConverter() {
 
-        JwtGrantedAuthoritiesConverter converter = new JwtGrantedAuthoritiesConverter();
-        converter.setAuthoritiesClaimName(AUTHORITIES);
-        converter.setAuthorityPrefix("");
+        JwtAuthenticationConverter authenticationConverter = new JwtAuthenticationConverter();
 
-        JwtAuthenticationConverter authenticationConverter =
-                new JwtAuthenticationConverter();
-        authenticationConverter.setJwtGrantedAuthoritiesConverter(converter);
+        authenticationConverter.setJwtGrantedAuthoritiesConverter(jwt -> {
+            Object authoritiesObj = jwt.getClaims().get(Text.AUTHORITIES);
+
+            if (!(authoritiesObj instanceof Collection<?> authorities)) {
+                return Collections.emptyList();
+            }
+
+            return authorities.stream()
+                    .map(Object::toString)
+                    .map(a -> a.substring(a.lastIndexOf(Text.POINT) + 1))
+                    .map(SimpleGrantedAuthority::new)
+                    .map(GrantedAuthority.class::cast)
+                    .toList();
+        });
 
         return authenticationConverter;
     }

@@ -1,0 +1,12 @@
+{
+  "appName": "lms-kometiani",
+  "displayName": "LMS Kometiani",
+  "description": "Learning Management System",
+  "category": "Education",
+  "xsappname": "lms-kometiani",
+
+  "appUrls": {
+    "onSubscription": "https://leverx-lithuania--uab-java-mantis-java-dev-lms-kometiani.cfapps.us10-001.hana.ondemand.com/callback/v1.0/tenants/{tenantId}",
+    "onUnSubscription": "https://leverx-lithuania--uab-java-mantis-java-dev-lms-kometiani.cfapps.us10-001.hana.ondemand.com/callback/v1.0/tenants/{tenantId}"
+  }
+}

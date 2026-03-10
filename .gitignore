@@ -12,6 +12,22 @@ data/
 mta_archives/
 *.mtar
 
-# CF operation logs
+# Logs
 *.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
 
+# Node
+node_modules/
+
+# Approuter env files
+approuter/.env
+approuter/.env.*
+approuter/default-env.json
+approuter/*.local.json
+
+# Cache
+.cache/
+.npm/

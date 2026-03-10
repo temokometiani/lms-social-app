@@ -34,6 +34,5 @@ public interface CourseRepository extends JpaRepository<Course, UUID> {
     @Query("select c from Course c where c.id = :id")
     Course findByIdForUpdate(@Param("id") UUID id);
 
-
 }
 

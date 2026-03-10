@@ -1,0 +1,19 @@
+applications:
+  - name: lms-kometiani-approuter
+    memory: 128M
+    instances: 1
+    path: .
+    command: npm start
+    buildpacks:
+      - nodejs_buildpack
+    env:
+      destinations: >
+        [
+          {
+            "name": "lms-backend",
+            "url": "https://leverx-lithuania--uab-java-mantis-java-dev-lms-kometiani.cfapps.us10-001.hana.ondemand.com",
+            "forwardAuthToken": true
+          }
+        ]
+    services:
+      - lms-xsuaa

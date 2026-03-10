@@ -41,6 +41,11 @@ app:
     smtp-destination:
       expire-after-write-minutes: 5
 
+saas:
+  approuter:
+    app-name: lms-kometiani-approuter
+    domain: cfapps.us10-001.hana.ondemand.com
+    step2-endpoint: /api/v1/application-info
 
 btp:
   services:
@@ -54,6 +59,11 @@ btp:
       token-url: ${vcap.services.lms-destination.credentials.url}
       client-id: ${vcap.services.lms-destination.credentials.clientid}
       client-secret: ${vcap.services.lms-destination.credentials.clientsecret}
+
+    xsuaa:
+      url: ${vcap.services.lms-xsuaa.credentials.url}
+      client-id: ${vcap.services.lms-xsuaa.credentials.clientid}
+      client-secret: ${vcap.services.lms-xsuaa.credentials.clientsecret}
 
 email:
   host: ${vcap.services.lms-smtp.credentials.host}

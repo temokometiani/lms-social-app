@@ -1,13 +1,22 @@
 {
   "xsappname": "lms-kometiani",
-  "tenant-mode": "dedicated",
+  "tenant-mode": "shared",
+  "oauth2-configuration": {
+    "redirect-uris": [
+      "https://*.cfapps.us10-001.hana.ondemand.com/**"
+    ]
+  },
   "scopes": [
     { "name": "$XSAPPNAME.USER", "description": "Access to LMS API" },
-    { "name": "$XSAPPNAME.MANAGER", "description": "Manager access" }
+    { "name": "$XSAPPNAME.MANAGER", "description": "Manager access" },
+    { "name": "$XSAPPNAME.ADMIN", "description": "Admin access" },
+    { "name": "$XSAPPNAME.CALLBACK", "description": "SaaS provisioning callbacks" }
   ],
   "authorities": [
     "$XSAPPNAME.USER",
-    "$XSAPPNAME.MANAGER"
+    "$XSAPPNAME.MANAGER",
+    "$XSAPPNAME.ADMIN",
+    "$XSAPPNAME.CALLBACK"
   ],
   "role-templates": [
     {
@@ -19,6 +28,16 @@
       "name": "Manager",
       "description": "LMS manager",
       "scope-references": ["$XSAPPNAME.MANAGER"]
+    },
+    {
+      "name": "Admin",
+      "description": "LMS admin",
+      "scope-references": ["$XSAPPNAME.ADMIN"]
+    },
+    {
+      "name": "Callback",
+      "description": "SaaS registry callback access",
+      "scope-references": ["$XSAPPNAME.CALLBACK"]
     }
   ]
 }
