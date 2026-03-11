@@ -65,6 +65,14 @@ btp:
       client-id: ${vcap.services.lms-xsuaa.credentials.clientid}
       client-secret: ${vcap.services.lms-xsuaa.credentials.clientsecret}
 
+    service-manager:
+      url: ${vcap.services.lms-service-manager.credentials.sm_url}
+      token-url: ${vcap.services.lms-service-manager.credentials.url}/oauth/token
+      client-id: ${vcap.services.lms-service-manager.credentials.clientid}
+      client-secret: ${vcap.services.lms-service-manager.credentials.clientsecret}
+      hana-service-plan-id: ef5d39c2-7f18-4f8f-9a71-3b41892a9eec
+      space-guid: 83f14bf6-877e-4222-9f7d-13352077a1a5
+
 email:
   host: ${vcap.services.lms-smtp.credentials.host}
   port: ${vcap.services.lms-smtp.credentials.port}

@@ -1,0 +1,91 @@
+package com.example.lms.tenant.cloud.service;
+
+import com.example.lms.tenant.cloud.client.ServiceManagerClient;
+import com.example.lms.tenant.cloud.config.properties.ServiceManagerProperties;
+import com.example.lms.tenant.cloud.db.model.TenantProvisioningEntity;
+import com.example.lms.tenant.cloud.dto.CloudTenantProvisioningResult;
+import com.example.lms.tenant.cloud.dto.ServiceManagerBindingResponse;
+import com.example.lms.tenant.cloud.dto.ServiceManagerCreateBindingRequest;
+import com.example.lms.tenant.cloud.dto.ServiceManagerCreateInstanceRequest;
+import com.example.lms.tenant.cloud.dto.ServiceManagerResourceResponse;
+import lombok.RequiredArgsConstructor;
+import org.springframework.context.annotation.Profile;
+import org.springframework.stereotype.Service;
+
+import java.util.Map;
+
+import static java.util.Objects.isNull;
+
+@Service
+@Profile("cloud")
+@RequiredArgsConstructor
+public class CloudTenantSchemaProvisioningService {
+
+    private final ServiceManagerClient serviceManagerClient;
+    private final ServiceManagerProperties serviceManagerProperties;
+    private final CloudTenantResourceNameService resourceNameService;
+    private final CloudTenantProvisioningPersistenceService persistenceService;
+
+    public CloudTenantProvisioningResult subscribe(String tenantId, String subdomain) {
+        String instanceName = resourceNameService.buildInstanceName(tenantId);
+        String bindingName = resourceNameService.buildBindingName(tenantId);
+
+        ServiceManagerCreateInstanceRequest createInstanceRequest =
+                new ServiceManagerCreateInstanceRequest(
+                        instanceName,
+                        serviceManagerProperties.hanaServicePlanId(),
+                        serviceManagerProperties.spaceGuid(),
+                        Map.of()
+                );
+
+        ServiceManagerResourceResponse instanceResponse =
+                serviceManagerClient.createServiceInstance(createInstanceRequest);
+
+        if (isNull(instanceResponse) || isNull(instanceResponse.id()) || instanceResponse.id().isBlank()) {
+            throw new IllegalStateException("Failed to create tenant HANA service instance");
+        }
+
+        ServiceManagerCreateBindingRequest createBindingRequest =
+                new ServiceManagerCreateBindingRequest(
+                        bindingName,
+                        instanceResponse.id(),
+                        Map.of()
+                );
+
+        ServiceManagerBindingResponse bindingResponse =
+                serviceManagerClient.createServiceBinding(createBindingRequest);
+
+        if (isNull(bindingResponse) || isNull(bindingResponse.id()) || bindingResponse.id().isBlank()) {
+            throw new IllegalStateException("Failed to create tenant HANA service binding");
+        }
+
+        persistenceService.save(
+                TenantProvisioningEntity.builder()
+                        .tenantId(tenantId)
+                        .subdomain(subdomain)
+                        .serviceInstanceId(instanceResponse.id())
+                        .serviceBindingId(bindingResponse.id())
+                        .instanceName(instanceName)
+                        .bindingName(bindingName)
+                        .build()
+        );
+
+        return new CloudTenantProvisioningResult(
+                tenantId,
+                subdomain,
+                instanceResponse.id(),
+                bindingResponse.id(),
+                instanceName,
+                bindingName
+        );
+    }
+
+    public void unsubscribe(String tenantId) {
+        TenantProvisioningEntity tenant = persistenceService.findByTenantId(tenantId);
+
+        serviceManagerClient.deleteServiceBinding(tenant.getServiceBindingId());
+        serviceManagerClient.deleteServiceInstance(tenant.getServiceInstanceId());
+
+        persistenceService.delete(tenantId);
+    }
+}

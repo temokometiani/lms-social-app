@@ -36,6 +36,7 @@ modules:
       - name: lms-xsuaa
       - name: lms-smtp
       - name: lms-saas-registry
+      - name: lms-service-manager
 
   - name: lms-kometiani-approuter
     type: approuter.nodejs
@@ -82,4 +83,6 @@ resources:
       service: saas-registry
       service-plan: application
       path: ./saas-provisioning.json
+  - name: lms-service-manager
+    type: org.cloudfoundry.existing-service
 

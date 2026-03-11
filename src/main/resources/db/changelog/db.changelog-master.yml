@@ -19,4 +19,6 @@ databaseChangeLog:
   - include:
       file: db/changelog/changes/009-add-audit-columns-hana.yml
       context: hana
+  - include:
+      file: db/changelog/changes/010-create-tenant-provisioning.yml
 

@@ -3,6 +3,7 @@ package com.example.lms.saas.service;
 import com.example.lms.saas.config.SaasAppRouterProperties;
 import com.example.lms.saas.dto.SaasSubscriptionRequest;
 import com.example.lms.saas.dto.SaasSubscriptionResponse;
+import com.example.lms.tenant.cloud.service.CloudTenantSchemaProvisioningService;
 import com.example.lms.util.text.Text;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -19,11 +20,14 @@ import static java.util.Objects.isNull;
 public class SaasProvisioningService {
 
     private final SaasAppRouterProperties properties;
+    private final CloudTenantSchemaProvisioningService cloudTenantSchemaProvisioningService;
 
     public SaasSubscriptionResponse subscribe(String tenantId, SaasSubscriptionRequest request) {
         String subdomain = resolveSubdomain(request);
 
         log.info("Tenant subscribed: tenantId={}, subdomain={}", tenantId, subdomain);
+
+        cloudTenantSchemaProvisioningService.subscribe(tenantId, subdomain);
 
         String host = subdomain + Text.DASH + properties.appName();
         String url = Text.HTTPS_SCHEME + host + Text.POINT + properties.domain() + normalizePath(properties.step2Endpoint());
@@ -33,6 +37,8 @@ public class SaasProvisioningService {
 
     public void unsubscribe(String tenantId) {
         log.info("Tenant unsubscribed: tenantId={}", tenantId);
+
+        cloudTenantSchemaProvisioningService.unsubscribe(tenantId);
     }
 
     private String resolveSubdomain(SaasSubscriptionRequest request) {
@@ -49,7 +55,7 @@ public class SaasProvisioningService {
     }
 
     private String normalizePath(String path) {
-        if (!StringUtils.hasText(path)){
+        if (!StringUtils.hasText(path)) {
             return Text.EMPTY;
         }
         return path.startsWith(Text.SLASH) ? path : Text.SLASH + path;
