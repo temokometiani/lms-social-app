@@ -23,7 +23,19 @@ public class Text {
     public static final String DROP_SCHEMA_PREFIX = "DROP SCHEMA IF EXISTS ";
     public static final String CASCADE = " CASCADE";
     public static final String PREFIX = "tenant_";
-
+    public static final String AUTHORIZATION = "Authorization";
+    public static final String BEARER = "Bearer ";
+    public static final String INSTANCES_PATH = "/v1/service_instances";
+    public static final String BINDINGS_PATH = "/v1/service_bindings";
+    public static final String TENNANT_PROVISIONING_NOT_FOUND = "Tenant provisioning not found: ";
+    public static final String INSTANCE_PREFIX = "tenant-hana-";
+    public static final String BINDING_PREFIX = "tenant-binding-";
+    public static final String FAILED_TO_CREATE_HANA_SERVICE_INSTANCE ="Failed to create tenant HANA service instance";
+    public static final String FAILED_TO_CREATE_TENNANT_HANA_SERVICE_BINDING ="Failed to create tenant HANA service binding";
+    public static final String GRANT_TYPE = "grant_type";
+    public static final String CLIENT_CREDENTIALS = "client_credentials";
+    public static final String BASIC = "Basic ";
+    public static final String FAILED_TO_OBTAIN_SERVICE_MANAGER_ACCESS_TOKEN="Failed to obtain Service Manager access token";
 
     private Text() {}
 

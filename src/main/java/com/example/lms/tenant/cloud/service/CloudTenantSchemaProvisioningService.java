@@ -8,6 +8,7 @@ import com.example.lms.tenant.cloud.dto.ServiceManagerBindingResponse;
 import com.example.lms.tenant.cloud.dto.ServiceManagerCreateBindingRequest;
 import com.example.lms.tenant.cloud.dto.ServiceManagerCreateInstanceRequest;
 import com.example.lms.tenant.cloud.dto.ServiceManagerResourceResponse;
+import com.example.lms.util.text.Text;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
@@ -42,7 +43,7 @@ public class CloudTenantSchemaProvisioningService {
                 serviceManagerClient.createServiceInstance(createInstanceRequest);
 
         if (isNull(instanceResponse) || isNull(instanceResponse.id()) || instanceResponse.id().isBlank()) {
-            throw new IllegalStateException("Failed to create tenant HANA service instance");
+            throw new IllegalStateException(Text.FAILED_TO_CREATE_HANA_SERVICE_INSTANCE);
         }
 
         ServiceManagerCreateBindingRequest createBindingRequest =
@@ -56,7 +57,7 @@ public class CloudTenantSchemaProvisioningService {
                 serviceManagerClient.createServiceBinding(createBindingRequest);
 
         if (isNull(bindingResponse) || isNull(bindingResponse.id()) || bindingResponse.id().isBlank()) {
-            throw new IllegalStateException("Failed to create tenant HANA service binding");
+            throw new IllegalStateException(Text.FAILED_TO_CREATE_TENNANT_HANA_SERVICE_BINDING);
         }
 
         persistenceService.save(

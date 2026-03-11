@@ -18,11 +18,6 @@ import org.springframework.web.client.RestTemplate;
 @RequiredArgsConstructor
 public class ServiceManagerClient {
 
-    private static final String AUTHORIZATION = "Authorization";
-    private static final String BEARER = "Bearer ";
-    private static final String INSTANCES_PATH = "/v1/service_instances";
-    private static final String BINDINGS_PATH = "/v1/service_bindings";
-
     private final RestTemplate restTemplate;
     private final ServiceManagerProperties serviceManagerProperties;
     private final ServiceManagerTokenService tokenService;
@@ -31,7 +26,7 @@ public class ServiceManagerClient {
         HttpEntity<ServiceManagerCreateInstanceRequest> entity = new HttpEntity<>(request, authorizedJsonHeaders());
 
         ResponseEntity<ServiceManagerResourceResponse> response = restTemplate.exchange(
-                serviceManagerProperties.url() + INSTANCES_PATH,
+                serviceManagerProperties.url() + Text.INSTANCES_PATH,
                 HttpMethod.POST,
                 entity,
                 ServiceManagerResourceResponse.class
@@ -44,7 +39,7 @@ public class ServiceManagerClient {
         HttpEntity<ServiceManagerCreateBindingRequest> entity = new HttpEntity<>(request, authorizedJsonHeaders());
 
         ResponseEntity<ServiceManagerBindingResponse> response = restTemplate.exchange(
-                serviceManagerProperties.url() + BINDINGS_PATH,
+                serviceManagerProperties.url() + Text.BINDINGS_PATH,
                 HttpMethod.POST,
                 entity,
                 ServiceManagerBindingResponse.class
@@ -57,7 +52,7 @@ public class ServiceManagerClient {
         HttpEntity<Void> entity = new HttpEntity<>(authorizedJsonHeaders());
 
         restTemplate.exchange(
-                serviceManagerProperties.url() + BINDINGS_PATH + Text.SLASH + bindingId,
+                serviceManagerProperties.url() + Text.BINDINGS_PATH + Text.SLASH + bindingId,
                 HttpMethod.DELETE,
                 entity,
                 Void.class
@@ -68,7 +63,7 @@ public class ServiceManagerClient {
         HttpEntity<Void> entity = new HttpEntity<>(authorizedJsonHeaders());
 
         restTemplate.exchange(
-                serviceManagerProperties.url() + INSTANCES_PATH + Text.SLASH + instanceId,
+                serviceManagerProperties.url() + Text.INSTANCES_PATH + Text.SLASH + instanceId,
                 HttpMethod.DELETE,
                 entity,
                 Void.class
@@ -78,7 +73,7 @@ public class ServiceManagerClient {
     private HttpHeaders authorizedJsonHeaders() {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
-        headers.set(AUTHORIZATION, BEARER + tokenService.getAccessToken());
+        headers.set(Text.AUTHORIZATION, Text.BEARER + tokenService.getAccessToken());
         return headers;
     }
 }

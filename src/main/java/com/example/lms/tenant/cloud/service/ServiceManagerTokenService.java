@@ -2,6 +2,7 @@ package com.example.lms.tenant.cloud.service;
 
 import com.example.lms.tenant.cloud.config.properties.ServiceManagerProperties;
 import com.example.lms.tenant.cloud.dto.ServiceManagerTokenResponse;
+import com.example.lms.util.text.Text;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.*;
@@ -17,21 +18,16 @@ import static java.util.Objects.isNull;
 @RequiredArgsConstructor
 public class ServiceManagerTokenService {
 
-    private static final String GRANT_TYPE = "grant_type";
-    private static final String CLIENT_CREDENTIALS = "client_credentials";
-    private static final String AUTHORIZATION = "Authorization";
-    private static final String BASIC = "Basic ";
-
     private final ServiceManagerProperties serviceManagerProperties;
     private final RestTemplate restTemplate;
 
     public String getAccessToken() {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
-        headers.set(AUTHORIZATION, BASIC + basicAuthValue());
+        headers.set(Text.AUTHORIZATION, Text.BASIC + basicAuthValue());
 
         MultiValueMap<String, String> body = new LinkedMultiValueMap<>();
-        body.add(GRANT_TYPE, CLIENT_CREDENTIALS);
+        body.add(Text.GRANT_TYPE, Text.CLIENT_CREDENTIALS);
 
         HttpEntity<MultiValueMap<String, String>> request = new HttpEntity<>(body, headers);
 
@@ -45,7 +41,7 @@ public class ServiceManagerTokenService {
         ServiceManagerTokenResponse tokenResponse = response.getBody();
 
         if (isNull(tokenResponse) || isNull(tokenResponse.accessToken()) || tokenResponse.accessToken().isBlank()) {
-            throw new IllegalStateException("Failed to obtain Service Manager access token");
+            throw new IllegalStateException(Text.FAILED_TO_OBTAIN_SERVICE_MANAGER_ACCESS_TOKEN);
         }
 
         return tokenResponse.accessToken();

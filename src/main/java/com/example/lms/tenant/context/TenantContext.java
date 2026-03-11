@@ -2,6 +2,8 @@ package com.example.lms.tenant.context;
 
 import com.example.lms.tenant.model.TenantInfo;
 
+import static java.util.Objects.isNull;
+
 public final class TenantContext {
 
     private static final ThreadLocal<TenantInfo> CURRENT_TENANT = new ThreadLocal<>();
@@ -19,12 +21,12 @@ public final class TenantContext {
 
     public static String getTenantId() {
         TenantInfo tenantInfo = CURRENT_TENANT.get();
-        return tenantInfo != null ? tenantInfo.tenantId() : null;
+        return isNull(tenantInfo)  ? null : tenantInfo.tenantId();
     }
 
     public static String getSubdomain() {
         TenantInfo tenantInfo = CURRENT_TENANT.get();
-        return tenantInfo != null ? tenantInfo.subdomain() : null;
+        return isNull(tenantInfo)  ? null : tenantInfo.subdomain();
     }
 
     public static void clear() {
