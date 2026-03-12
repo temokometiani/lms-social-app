@@ -1,0 +1,23 @@
+databaseChangeLog:
+  - include:
+      file: db.changelog/changes/001-create-student.yml
+  - include:
+      file: db.changelog/changes/002-create-course.yml
+  - include:
+      file: db.changelog/changes/003-create-course-settings.yml
+  - include:
+      file: db.changelog/changes/004-create-lesson.yml
+  - include:
+      file: db.changelog/changes/005-create-student-course.yml
+  - include:
+      file: db.changelog/changes/006-create-lesson-subtypes.yml
+  - include:
+      file: db.changelog/changes/007-add-locale-to-student.yml
+  - include:
+      file: db.changelog/changes/008-add-audit-column.yml
+      context: postgres
+  - include:
+      file: db.changelog/changes/009-add-audit-columns-hana.yml
+      context: hana
+  - include:
+      file: db.changelog/changes/010-create-tenant-provisioning.yml

@@ -36,6 +36,24 @@ public class Text {
     public static final String CLIENT_CREDENTIALS = "client_credentials";
     public static final String BASIC = "Basic ";
     public static final String FAILED_TO_OBTAIN_SERVICE_MANAGER_ACCESS_TOKEN="Failed to obtain Service Manager access token";
+    public static final String TENANT_CHANGELOG = "db/changelog/db.changelog-tenant.yml";
+    public static final String HANA_CONTEXT = "hana";
+    public static final String FAILED_TO_RUN_LIQUIBASE_FOR_TENANT_SCHEMA = "Failed to run Liquibase for tenant schema: ";
+    public static final int MAXIMUM_POOL_SIZE = 2;
+    public static final int MINIMUM_IDLE = 0;
+    public static final String POOL_NAME_PREFIX = "tenant-liquibase-";
+    public static final String CURRENT_SCHEMA = "currentschema=";
+    public static final String ENCRYPT = "encrypt=true";
+    public static final String VALIDATE_CERTIFICATE = "validateCertificate=true";
+    public static final String JDBC_URL_MUST_NOT_BE_EMPTY = "JDBC url must not be empty";
+    public static final String SCEHAM_MUST_NOT_BE_EMPTY = "Schema must not be empty";
+    public static final String USER = "user";
+    public static final String PASSWORD = "password";
+    public static final String SCHEMA = "schema";
+    public static final String DRIVER_CLASS_NAME = "com.sap.db.jdbc.Driver";
+    public static final String SERVICE_MANAGER_BINDING_RESPONSE_MUST_NOT_BE_NULL = "Service Manager binding response must not be null";
+    public static final String TENNANT_BINDING_CREDENTIALS_ARE_MISSING = "Tenant binding credentials are missing";
+    public static final String MISSING_TENANT_DB_CREDENTIALS = "Missing tenant DB credential: ";
 
     private Text() {}
 

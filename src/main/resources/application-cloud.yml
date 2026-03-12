@@ -5,6 +5,7 @@ spring:
     password: ${vcap.services.lms-hana-db.credentials.password}
 
   liquibase:
+    change-log: classpath:db.changelog/db.changelog-master.yml
     contexts: hana
     default-schema: ${vcap.services.lms-hana-db.credentials.schema}
 

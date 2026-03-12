@@ -2,7 +2,10 @@ package com.example.lms.tenant.cloud.service;
 
 import com.example.lms.tenant.cloud.client.ServiceManagerClient;
 import com.example.lms.tenant.cloud.config.properties.ServiceManagerProperties;
+import com.example.lms.tenant.cloud.db.dto.TenantDatabaseCredentials;
 import com.example.lms.tenant.cloud.db.model.TenantProvisioningEntity;
+import com.example.lms.tenant.cloud.db.service.TenantDatabaseCredentialsResolver;
+import com.example.lms.tenant.cloud.db.service.TenantLiquibaseService;
 import com.example.lms.tenant.cloud.dto.CloudTenantProvisioningResult;
 import com.example.lms.tenant.cloud.dto.ServiceManagerBindingResponse;
 import com.example.lms.tenant.cloud.dto.ServiceManagerCreateBindingRequest;
@@ -26,6 +29,8 @@ public class CloudTenantSchemaProvisioningService {
     private final ServiceManagerProperties serviceManagerProperties;
     private final CloudTenantResourceNameService resourceNameService;
     private final CloudTenantProvisioningPersistenceService persistenceService;
+    private final TenantDatabaseCredentialsResolver tenantDatabaseCredentialsResolver;
+    private final TenantLiquibaseService tenantLiquibaseService;
 
     public CloudTenantProvisioningResult subscribe(String tenantId, String subdomain) {
         String instanceName = resourceNameService.buildInstanceName(tenantId);
@@ -59,6 +64,11 @@ public class CloudTenantSchemaProvisioningService {
         if (isNull(bindingResponse) || isNull(bindingResponse.id()) || bindingResponse.id().isBlank()) {
             throw new IllegalStateException(Text.FAILED_TO_CREATE_TENNANT_HANA_SERVICE_BINDING);
         }
+
+        TenantDatabaseCredentials tenantDatabaseCredentials =
+                tenantDatabaseCredentialsResolver.resolve(bindingResponse);
+
+        tenantLiquibaseService.migrate(tenantDatabaseCredentials);
 
         persistenceService.save(
                 TenantProvisioningEntity.builder()
