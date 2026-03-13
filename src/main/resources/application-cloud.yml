@@ -12,7 +12,7 @@ spring:
   jpa:
     properties:
       hibernate:
-        default_schema: ${vcap.services.lms-hana-db.credentials.schema}
+#        default_schema: ${vcap.services.lms-hana-db.credentials.schema}
         show_sql: false
         format_sql: false
         type:
@@ -25,6 +25,7 @@ spring:
           issuer-uri: ${vcap.services.lms-xsuaa.credentials.url}/oauth/token
     xsuaa:
       xsappname: ${vcap.services.lms-xsuaa.credentials.xsappname}
+
 server:
   port: ${PORT:8080}
 
@@ -41,6 +42,9 @@ app:
   cache:
     smtp-destination:
       expire-after-write-minutes: 5
+
+  multitenancy:
+    provider-schema: ${vcap.services.lms-hana-db.credentials.schema}
 
 saas:
   approuter:

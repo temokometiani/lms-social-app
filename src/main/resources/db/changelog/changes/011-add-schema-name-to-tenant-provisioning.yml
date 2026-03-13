@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - changeSet:
+      id: 011-add-schema-name-to-tenant-provisioning
+      author: teimurazkometiani
+      changes:
+        - addColumn:
+            tableName: tenant_provisioning
+            columns:
+              - column:
+                  name: schema_name
+                  type: varchar(255)

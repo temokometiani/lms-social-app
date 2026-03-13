@@ -13,21 +13,24 @@ import lombok.*;
 public class TenantProvisioningEntity {
 
     @Id
-    @Column(nullable = false, unique = true)
+    @Column(name = "tenant_id", nullable = false, unique = true)
     private String tenantId;
 
-    @Column(nullable = false)
+    @Column(name = "subdomain", nullable = false)
     private String subdomain;
 
-    @Column(nullable = false)
+    @Column(name = "service_instance_id", nullable = false)
     private String serviceInstanceId;
 
-    @Column(nullable = false)
+    @Column(name = "service_binding_id", nullable = false)
     private String serviceBindingId;
 
-    @Column(nullable = false)
+    @Column(name = "instance_name", nullable = false)
     private String instanceName;
 
-    @Column(nullable = false)
+    @Column(name = "binding_name", nullable = false)
     private String bindingName;
+
+    @Column(name = "schema_name", nullable = false)
+    private String schemaName;
 }

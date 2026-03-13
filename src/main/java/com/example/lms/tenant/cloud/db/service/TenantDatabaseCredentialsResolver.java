@@ -21,7 +21,7 @@ public class TenantDatabaseCredentialsResolver {
 
         Map<String, Object> credentials = bindingResponse.credentials();
         if (isNull(credentials) || credentials.isEmpty()) {
-            throw new IllegalStateException(Text.TENNANT_BINDING_CREDENTIALS_ARE_MISSING);
+            throw new IllegalStateException(Text.TENANT_BINDING_CREDENTIALS_ARE_MISSING);
         }
 
         return new TenantDatabaseCredentials(
@@ -37,7 +37,7 @@ public class TenantDatabaseCredentialsResolver {
         Object value = credentials.get(key);
 
         if (isNull(value) || value.toString().isBlank()) {
-            throw new IllegalStateException(Text.MISSING_TENANT_DB_CREDENTIALS + key);
+            throw new IllegalStateException(Text.MISSING_TENANT_DB_CREDENTIAL + key);
         }
 
         return value.toString();

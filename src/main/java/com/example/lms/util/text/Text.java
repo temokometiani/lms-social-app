@@ -27,11 +27,11 @@ public class Text {
     public static final String BEARER = "Bearer ";
     public static final String INSTANCES_PATH = "/v1/service_instances";
     public static final String BINDINGS_PATH = "/v1/service_bindings";
-    public static final String TENNANT_PROVISIONING_NOT_FOUND = "Tenant provisioning not found: ";
+    public static final String TENANT_PROVISIONING_NOT_FOUND = "Tenant provisioning not found: ";
     public static final String INSTANCE_PREFIX = "tenant-hana-";
     public static final String BINDING_PREFIX = "tenant-binding-";
     public static final String FAILED_TO_CREATE_HANA_SERVICE_INSTANCE ="Failed to create tenant HANA service instance";
-    public static final String FAILED_TO_CREATE_TENNANT_HANA_SERVICE_BINDING ="Failed to create tenant HANA service binding";
+    public static final String FAILED_TO_CREATE_TENANT_HANA_SERVICE_BINDING ="Failed to create tenant HANA service binding";
     public static final String GRANT_TYPE = "grant_type";
     public static final String CLIENT_CREDENTIALS = "client_credentials";
     public static final String BASIC = "Basic ";
@@ -52,8 +52,10 @@ public class Text {
     public static final String SCHEMA = "schema";
     public static final String DRIVER_CLASS_NAME = "com.sap.db.jdbc.Driver";
     public static final String SERVICE_MANAGER_BINDING_RESPONSE_MUST_NOT_BE_NULL = "Service Manager binding response must not be null";
-    public static final String TENNANT_BINDING_CREDENTIALS_ARE_MISSING = "Tenant binding credentials are missing";
-    public static final String MISSING_TENANT_DB_CREDENTIALS = "Missing tenant DB credential: ";
+    public static final String TENANT_BINDING_CREDENTIALS_ARE_MISSING = "Tenant binding credentials are missing";
+    public static final String MISSING_TENANT_DB_CREDENTIAL = "Missing tenant DB credential: ";
+    public static final String DEFAULT_TENANT_SCHEMA = "USR_5KOF8KLMUL8BP2PKTUH9C10KY";
+    public static final String TENANT_PROVISIONING_NOT_FOUND_FOR_TENANTID = "Tenant provisioning not found for tenantId: ";
 
     private Text() {}
 

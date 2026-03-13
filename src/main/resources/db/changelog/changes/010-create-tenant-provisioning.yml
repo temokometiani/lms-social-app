@@ -1,7 +1,7 @@
 databaseChangeLog:
   - changeSet:
       id: 010-create-tenant-provisioning
-      author: tkometiani
+      author: teimurazkometiani
       changes:
         - createTable:
             tableName: tenant_provisioning

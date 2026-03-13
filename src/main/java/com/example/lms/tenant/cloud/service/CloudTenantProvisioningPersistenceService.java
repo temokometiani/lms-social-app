@@ -19,8 +19,8 @@ public class CloudTenantProvisioningPersistenceService {
     }
 
     public TenantProvisioningEntity findByTenantId(String tenantId) {
-        return repository.findByTenantId(tenantId)
-                .orElseThrow(() -> new IllegalStateException(Text.TENNANT_PROVISIONING_NOT_FOUND + tenantId));
+        return repository.findById(tenantId)
+                .orElseThrow(() -> new IllegalStateException(Text.TENANT_PROVISIONING_NOT_FOUND_FOR_TENANTID + tenantId));
     }
 
     public void delete(String tenantId) {

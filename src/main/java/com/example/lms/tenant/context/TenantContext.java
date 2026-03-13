@@ -20,13 +20,13 @@ public final class TenantContext {
     }
 
     public static String getTenantId() {
-        TenantInfo tenantInfo = CURRENT_TENANT.get();
-        return isNull(tenantInfo)  ? null : tenantInfo.tenantId();
+        TenantInfo tenant = CURRENT_TENANT.get();
+        return isNull(tenant) ? null : tenant.tenantId();
     }
 
     public static String getSubdomain() {
-        TenantInfo tenantInfo = CURRENT_TENANT.get();
-        return isNull(tenantInfo)  ? null : tenantInfo.subdomain();
+        TenantInfo tenant = CURRENT_TENANT.get();
+        return isNull(tenant) ? null : tenant.subdomain();
     }
 
     public static void clear() {

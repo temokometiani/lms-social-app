@@ -62,7 +62,7 @@ public class CloudTenantSchemaProvisioningService {
                 serviceManagerClient.createServiceBinding(createBindingRequest);
 
         if (isNull(bindingResponse) || isNull(bindingResponse.id()) || bindingResponse.id().isBlank()) {
-            throw new IllegalStateException(Text.FAILED_TO_CREATE_TENNANT_HANA_SERVICE_BINDING);
+            throw new IllegalStateException(Text.FAILED_TO_CREATE_TENANT_HANA_SERVICE_BINDING);
         }
 
         TenantDatabaseCredentials tenantDatabaseCredentials =
@@ -78,6 +78,7 @@ public class CloudTenantSchemaProvisioningService {
                         .serviceBindingId(bindingResponse.id())
                         .instanceName(instanceName)
                         .bindingName(bindingName)
+                        .schemaName(tenantDatabaseCredentials.schema())
                         .build()
         );
 
