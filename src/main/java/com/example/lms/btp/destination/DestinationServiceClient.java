@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.util.UriComponentsBuilder;
 import org.springframework.web.util.UriUtils;
@@ -17,14 +18,12 @@ import java.nio.charset.StandardCharsets;
 @RequiredArgsConstructor
 public class DestinationServiceClient {
 
-    private final RestClient restClient;
-
     private static final String BEARER_PREFIX = "Bearer ";
-
-    // Destination service API path parts
     private static final String DESTINATION_CONFIGURATION_SEGMENT = "destination-configuration";
     private static final String API_VERSION_V1_SEGMENT = "v1";
     private static final String DESTINATIONS_SEGMENT = "destinations";
+
+    private final RestClient restClient;
 
     public DestinationDto getDestination(
             String destinationBaseUri,
@@ -45,10 +44,17 @@ public class DestinationServiceClient {
                 .build(true)
                 .toUri();
 
-        return restClient.get()
-                .uri(uri)
-                .header(HttpHeaders.AUTHORIZATION, BEARER_PREFIX + bearerToken)
-                .retrieve()
-                .body(DestinationDto.class);
+        try {
+            return restClient.get()
+                    .uri(uri)
+                    .header(HttpHeaders.AUTHORIZATION, BEARER_PREFIX + bearerToken)
+                    .retrieve()
+                    .body(DestinationDto.class);
+        } catch (HttpClientErrorException.NotFound ex) {
+            throw new DestinationNotFoundException(
+                    "Destination not found: " + destinationName,
+                    ex
+            );
+        }
     }
 }

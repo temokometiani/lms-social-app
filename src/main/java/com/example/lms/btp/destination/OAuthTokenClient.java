@@ -22,9 +22,9 @@ public class OAuthTokenClient {
     private static final String TOKEN_PATH = "/oauth/token";
 
     private final RestClient restClient;
+    private final CurrentJwtTokenService currentJwtTokenService;
 
-    public String getToken(String url, String clientId, String clientSecret) {
-
+    public String getProviderToken(String url, String clientId, String clientSecret) {
         String tokenUrl = UriComponentsBuilder
                 .fromUriString(url)
                 .path(TOKEN_PATH)
@@ -42,10 +42,22 @@ public class OAuthTokenClient {
                 .retrieve()
                 .body(OAuthTokenDto.class);
 
-        if (isNull(response) || isNull(response.accessToken()) || response.accessToken().isBlank()) {
+        if (isNull(response)) {
+            throw new IllegalStateException("XSUAA token response is null");
+        }
+
+        if (isNull(response.accessToken())) {
             throw new IllegalStateException("XSUAA token response has no access_token");
         }
 
+        if (response.accessToken().isBlank()) {
+            throw new IllegalStateException("XSUAA token response has blank access_token");
+        }
+
         return response.accessToken();
+    }
+
+    public String getSubscriberToken() {
+        return currentJwtTokenService.getRequiredTokenValue();
     }
 }

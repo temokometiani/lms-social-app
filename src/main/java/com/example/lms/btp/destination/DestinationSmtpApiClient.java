@@ -29,10 +29,28 @@ public class DestinationSmtpApiClient {
             retryFor = {ResourceAccessException.class, HttpServerErrorException.class},
             backoff = @Backoff(delay = 500, multiplier = 2.0)
     )
-    public SmtpCredentials getByName(String destinationName) {
-        log.debug("Fetching SMTP credentials from Destination '{}'", destinationName);
+    public SmtpCredentials getSubscriberDestinationByName(String destinationName) {
+        log.debug("Fetching subscriber SMTP destination '{}'", destinationName);
 
-        String token = oAuthTokenClient.getToken(
+        String token = oAuthTokenClient.getSubscriberToken();
+
+        DestinationDto destination = destinationServiceClient.getDestination(
+                properties.uri(),
+                token,
+                destinationName
+        );
+
+        return mapToSmtpCredentials(destination, destinationName);
+    }
+
+    @Retryable(
+            retryFor = {ResourceAccessException.class, HttpServerErrorException.class},
+            backoff = @Backoff(delay = 500, multiplier = 2.0)
+    )
+    public SmtpCredentials getProviderDestinationByName(String destinationName) {
+        log.debug("Fetching provider SMTP destination '{}'", destinationName);
+
+        String token = oAuthTokenClient.getProviderToken(
                 properties.tokenUrl(),
                 properties.clientId(),
                 properties.clientSecret()
@@ -44,22 +62,7 @@ public class DestinationSmtpApiClient {
                 destinationName
         );
 
-        if (isNull(destination)) {
-            throw new IllegalStateException("Destination '%s' returned null response.".formatted(destinationName));
-        }
-
-        DestinationConfigurationDto cfg = destination.getDestinationConfiguration();
-        if (cfg == null) {
-            throw new IllegalStateException("Destination '%s' has no destinationConfiguration.".formatted(destinationName));
-        }
-
-        return new SmtpCredentials(
-                requireNonBlank(cfg.getHost(), "mail.host", destinationName),
-                requirePort(cfg.getPort(), "mail.port", destinationName),
-                requireNonBlank(cfg.getUsername(), "mail.username", destinationName),
-                requireNonBlank(cfg.getPassword(), "mail.password", destinationName),
-                requireNonBlank(cfg.getFrom(), "mail.from", destinationName)
-        );
+        return mapToSmtpCredentials(destination, destinationName);
     }
 
     @Recover
@@ -71,17 +74,59 @@ public class DestinationSmtpApiClient {
         );
     }
 
-    private String requireNonBlank(String value, String key, String destinationName) {
-        if (value == null || value.isBlank()) {
-            throw new IllegalStateException("Destination '%s' missing/blank key: %s".formatted(destinationName, key));
+    private SmtpCredentials mapToSmtpCredentials(DestinationDto destination, String destinationName) {
+        if (isNull(destination)) {
+            throw new IllegalStateException(
+                    "Destination '%s' returned null response.".formatted(destinationName)
+            );
         }
+
+        DestinationConfigurationDto cfg = destination.getDestinationConfiguration();
+
+        if (isNull(cfg)) {
+            throw new IllegalStateException(
+                    "Destination '%s' has no destinationConfiguration.".formatted(destinationName)
+            );
+        }
+
+        return new SmtpCredentials(
+                requireNonBlank(cfg.getHost(), "mail.host", destinationName),
+                requirePort(cfg.getPort(), "mail.port", destinationName),
+                requireNonBlank(cfg.getUsername(), "mail.username", destinationName),
+                requireNonBlank(cfg.getPassword(), "mail.password", destinationName),
+                requireNonBlank(cfg.getFrom(), "mail.from", destinationName)
+        );
+    }
+
+    private String requireNonBlank(String value, String key, String destinationName) {
+        if (isNull(value)) {
+            throw new IllegalStateException(
+                    "Destination '%s' missing key: %s".formatted(destinationName, key)
+            );
+        }
+
+        if (value.isBlank()) {
+            throw new IllegalStateException(
+                    "Destination '%s' blank key: %s".formatted(destinationName, key)
+            );
+        }
+
         return value.trim();
     }
 
     private int requirePort(Integer value, String key, String destinationName) {
-        if (value == null || value <= 0) {
-            throw new IllegalStateException("Destination '%s' missing/invalid key: %s".formatted(destinationName, key));
+        if (isNull(value)) {
+            throw new IllegalStateException(
+                    "Destination '%s' missing key: %s".formatted(destinationName, key)
+            );
         }
+
+        if (value <= 0) {
+            throw new IllegalStateException(
+                    "Destination '%s' invalid key: %s".formatted(destinationName, key)
+            );
+        }
+
         return value;
     }
 }
