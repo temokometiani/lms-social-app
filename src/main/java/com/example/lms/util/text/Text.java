@@ -56,7 +56,9 @@ public class Text {
     public static final String MISSING_TENANT_DB_CREDENTIAL = "Missing tenant DB credential: ";
     public static final String DEFAULT_TENANT_SCHEMA = "USR_5KOF8KLMUL8BP2PKTUH9C10KY";
     public static final String TENANT_PROVISIONING_NOT_FOUND_FOR_TENANTID = "Tenant provisioning not found for tenantId: ";
-
+    public static final int TENANT_MAXIMUM_POOL_SIZE = 5;
+    public static final int TENANT_MINIMUM_IDLE = 0;
+    public static final String TENANT_POOL_NAME_PREFIX = "tenant-pool-";
     private Text() {}
 
 }

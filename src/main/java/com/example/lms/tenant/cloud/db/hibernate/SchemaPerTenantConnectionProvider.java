@@ -1,10 +1,9 @@
 package com.example.lms.tenant.cloud.db.hibernate;
 
 import com.example.lms.tenant.cloud.db.hibernate.properties.MultiTenancyProperties;
-import com.example.lms.tenant.cloud.db.model.TenantProvisioningEntity;
-import com.example.lms.tenant.cloud.service.CloudTenantProvisioningPersistenceService;
 import lombok.RequiredArgsConstructor;
 import org.hibernate.engine.jdbc.connections.spi.MultiTenantConnectionProvider;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
@@ -19,13 +18,17 @@ import static java.util.Objects.isNull;
 @RequiredArgsConstructor
 public class SchemaPerTenantConnectionProvider implements MultiTenantConnectionProvider {
 
-    private final DataSource dataSource;
+    @Qualifier("providerDataSource")
+    private final DataSource providerDataSource;
+
+    @Qualifier("tenantRoutingDataSource")
+    private final DataSource tenantRoutingDataSource;
+
     private final MultiTenancyProperties multiTenancyProperties;
-    private final CloudTenantProvisioningPersistenceService persistenceService;
 
     @Override
     public Connection getAnyConnection() throws SQLException {
-        return dataSource.getConnection();
+        return providerDataSource.getConnection();
     }
 
     @Override
@@ -35,18 +38,24 @@ public class SchemaPerTenantConnectionProvider implements MultiTenantConnectionP
 
     @Override
     public Connection getConnection(String tenantIdentifier) throws SQLException {
-        Connection connection = getAnyConnection();
-        connection.setSchema(resolveSchemaName(tenantIdentifier));
-        return connection;
+        if (isNull(tenantIdentifier)) {
+            return providerDataSource.getConnection();
+        }
+
+        if (tenantIdentifier.isBlank()) {
+            return providerDataSource.getConnection();
+        }
+
+        if (tenantIdentifier.equals(multiTenancyProperties.providerSchema())) {
+            return providerDataSource.getConnection();
+        }
+
+        return tenantRoutingDataSource.getConnection();
     }
 
     @Override
     public void releaseConnection(String tenantIdentifier, Connection connection) throws SQLException {
-        try {
-            connection.setSchema(multiTenancyProperties.providerSchema());
-        } finally {
-            connection.close();
-        }
+        connection.close();
     }
 
     @Override
@@ -56,8 +65,11 @@ public class SchemaPerTenantConnectionProvider implements MultiTenantConnectionP
 
     @Override
     public boolean isUnwrappableAs(Class unwrapType) {
-        return MultiTenantConnectionProvider.class.equals(unwrapType)
-                || SchemaPerTenantConnectionProvider.class.isAssignableFrom(unwrapType);
+        if (MultiTenantConnectionProvider.class.equals(unwrapType)) {
+            return true;
+        }
+
+        return SchemaPerTenantConnectionProvider.class.isAssignableFrom(unwrapType);
     }
 
     @Override
@@ -65,19 +77,7 @@ public class SchemaPerTenantConnectionProvider implements MultiTenantConnectionP
         if (isUnwrappableAs(unwrapType)) {
             return unwrapType.cast(this);
         }
+
         throw new IllegalArgumentException("Unknown unwrap type: " + unwrapType);
-    }
-
-    private String resolveSchemaName(String tenantIdentifier) {
-        if (isNull(tenantIdentifier) || tenantIdentifier.isBlank()) {
-            return multiTenancyProperties.providerSchema();
-        }
-
-        if (tenantIdentifier.equals(multiTenancyProperties.providerSchema())) {
-            return multiTenancyProperties.providerSchema();
-        }
-
-        TenantProvisioningEntity tenant = persistenceService.findByTenantId(tenantIdentifier);
-        return tenant.getSchemaName();
     }
 }

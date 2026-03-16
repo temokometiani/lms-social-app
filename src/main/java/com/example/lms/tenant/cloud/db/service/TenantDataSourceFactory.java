@@ -19,15 +19,16 @@ public class TenantDataSourceFactory {
 
     public DataSource create(TenantDatabaseCredentials credentials) {
         HikariDataSource dataSource = new HikariDataSource();
+
         dataSource.setDriverClassName(credentials.driverClassName());
         dataSource.setJdbcUrl(
                 tenantJdbcUrlResolver.resolve(credentials.url(), credentials.schema())
         );
         dataSource.setUsername(credentials.username());
         dataSource.setPassword(credentials.password());
-        dataSource.setMaximumPoolSize(Text.MAXIMUM_POOL_SIZE);
-        dataSource.setMinimumIdle(Text.MINIMUM_IDLE);
-        dataSource.setPoolName(Text.POOL_NAME_PREFIX + credentials.schema());
+        dataSource.setMaximumPoolSize(Text.TENANT_MAXIMUM_POOL_SIZE);
+        dataSource.setMinimumIdle(Text.TENANT_MINIMUM_IDLE);
+        dataSource.setPoolName(Text.TENANT_POOL_NAME_PREFIX + credentials.schema());
 
         return dataSource;
     }

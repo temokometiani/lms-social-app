@@ -4,6 +4,7 @@ import com.example.lms.tenant.cloud.client.ServiceManagerClient;
 import com.example.lms.tenant.cloud.config.properties.ServiceManagerProperties;
 import com.example.lms.tenant.cloud.db.dto.TenantDatabaseCredentials;
 import com.example.lms.tenant.cloud.db.model.TenantProvisioningEntity;
+import com.example.lms.tenant.cloud.db.routing.TenantDataSourceRegistry;
 import com.example.lms.tenant.cloud.db.service.TenantDatabaseCredentialsResolver;
 import com.example.lms.tenant.cloud.db.service.TenantLiquibaseService;
 import com.example.lms.tenant.cloud.dto.CloudTenantProvisioningResult;
@@ -31,6 +32,7 @@ public class CloudTenantSchemaProvisioningService {
     private final CloudTenantProvisioningPersistenceService persistenceService;
     private final TenantDatabaseCredentialsResolver tenantDatabaseCredentialsResolver;
     private final TenantLiquibaseService tenantLiquibaseService;
+    private final TenantDataSourceRegistry tenantDataSourceRegistry;
 
     public CloudTenantProvisioningResult subscribe(String tenantId, String subdomain) {
         String instanceName = resourceNameService.buildInstanceName(tenantId);
@@ -47,7 +49,15 @@ public class CloudTenantSchemaProvisioningService {
         ServiceManagerResourceResponse instanceResponse =
                 serviceManagerClient.createServiceInstance(createInstanceRequest);
 
-        if (isNull(instanceResponse) || isNull(instanceResponse.id()) || instanceResponse.id().isBlank()) {
+        if (isNull(instanceResponse)) {
+            throw new IllegalStateException(Text.FAILED_TO_CREATE_HANA_SERVICE_INSTANCE);
+        }
+
+        if (isNull(instanceResponse.id())) {
+            throw new IllegalStateException(Text.FAILED_TO_CREATE_HANA_SERVICE_INSTANCE);
+        }
+
+        if (instanceResponse.id().isBlank()) {
             throw new IllegalStateException(Text.FAILED_TO_CREATE_HANA_SERVICE_INSTANCE);
         }
 
@@ -61,7 +71,15 @@ public class CloudTenantSchemaProvisioningService {
         ServiceManagerBindingResponse bindingResponse =
                 serviceManagerClient.createServiceBinding(createBindingRequest);
 
-        if (isNull(bindingResponse) || isNull(bindingResponse.id()) || bindingResponse.id().isBlank()) {
+        if (isNull(bindingResponse)) {
+            throw new IllegalStateException(Text.FAILED_TO_CREATE_TENANT_HANA_SERVICE_BINDING);
+        }
+
+        if (isNull(bindingResponse.id())) {
+            throw new IllegalStateException(Text.FAILED_TO_CREATE_TENANT_HANA_SERVICE_BINDING);
+        }
+
+        if (bindingResponse.id().isBlank()) {
             throw new IllegalStateException(Text.FAILED_TO_CREATE_TENANT_HANA_SERVICE_BINDING);
         }
 
@@ -79,6 +97,10 @@ public class CloudTenantSchemaProvisioningService {
                         .instanceName(instanceName)
                         .bindingName(bindingName)
                         .schemaName(tenantDatabaseCredentials.schema())
+                        .dbUrl(tenantDatabaseCredentials.url())
+                        .dbUsername(tenantDatabaseCredentials.username())
+                        .dbPassword(tenantDatabaseCredentials.password())
+                        .driverClassName(tenantDatabaseCredentials.driverClassName())
                         .build()
         );
 
@@ -97,6 +119,8 @@ public class CloudTenantSchemaProvisioningService {
 
         serviceManagerClient.deleteServiceBinding(tenant.getServiceBindingId());
         serviceManagerClient.deleteServiceInstance(tenant.getServiceInstanceId());
+
+        tenantDataSourceRegistry.evict(tenantId);
 
         persistenceService.delete(tenantId);
     }

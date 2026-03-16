@@ -33,4 +33,16 @@ public class TenantProvisioningEntity {
 
     @Column(name = "schema_name", nullable = false)
     private String schemaName;
+
+    @Column(name = "db_url", nullable = false, length = 2000)
+    private String dbUrl;
+
+    @Column(name = "db_username", nullable = false)
+    private String dbUsername;
+
+    @Column(name = "db_password", nullable = false)
+    private String dbPassword;
+
+    @Column(name = "driver_class_name", nullable = false)
+    private String driverClassName;
 }
