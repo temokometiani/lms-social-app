@@ -3,6 +3,7 @@ package com.example.lms.btp.destination;
 import com.example.lms.btp.destination.dto.DestinationConfigurationDto;
 import com.example.lms.btp.destination.dto.DestinationDto;
 import com.example.lms.btp.smtp.SmtpCredentials;
+import com.example.lms.util.text.Text;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Profile;
@@ -90,11 +91,11 @@ public class DestinationSmtpApiClient {
         }
 
         return new SmtpCredentials(
-                requireNonBlank(cfg.getHost(), "mail.host", destinationName),
-                requirePort(cfg.getPort(), "mail.port", destinationName),
-                requireNonBlank(cfg.getUsername(), "mail.username", destinationName),
-                requireNonBlank(cfg.getPassword(), "mail.password", destinationName),
-                requireNonBlank(cfg.getFrom(), "mail.from", destinationName)
+                requireNonBlank(cfg.getHost(), Text.MAIL_HOST, destinationName),
+                requirePort(cfg.getPort(), Text.MAIL_PORT, destinationName),
+                requireNonBlank(cfg.getUsername(), Text.MAIL_USERNAME, destinationName),
+                requireNonBlank(cfg.getPassword(), Text.MAIL_PASSWORD, destinationName),
+                requireNonBlank(cfg.getFrom(), Text.MAIL_FROM, destinationName)
         );
     }
 

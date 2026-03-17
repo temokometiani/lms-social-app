@@ -1,6 +1,7 @@
 package com.example.lms.btp.destination;
 
 import com.example.lms.btp.destination.dto.DestinationDto;
+import com.example.lms.util.text.Text;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpHeaders;
@@ -18,11 +19,6 @@ import java.nio.charset.StandardCharsets;
 @RequiredArgsConstructor
 public class DestinationServiceClient {
 
-    private static final String BEARER_PREFIX = "Bearer ";
-    private static final String DESTINATION_CONFIGURATION_SEGMENT = "destination-configuration";
-    private static final String API_VERSION_V1_SEGMENT = "v1";
-    private static final String DESTINATIONS_SEGMENT = "destinations";
-
     private final RestClient restClient;
 
     public DestinationDto getDestination(
@@ -36,9 +32,9 @@ public class DestinationServiceClient {
         URI uri = UriComponentsBuilder
                 .fromUriString(destinationBaseUri)
                 .pathSegment(
-                        DESTINATION_CONFIGURATION_SEGMENT,
-                        API_VERSION_V1_SEGMENT,
-                        DESTINATIONS_SEGMENT,
+                        Text.DESTINATION_CONFIGURATION_SEGMENT,
+                        Text.API_VERSION_V1_SEGMENT,
+                        Text.DESTINATIONS_SEGMENT,
                         encodedDestinationName
                 )
                 .build(true)
@@ -47,12 +43,12 @@ public class DestinationServiceClient {
         try {
             return restClient.get()
                     .uri(uri)
-                    .header(HttpHeaders.AUTHORIZATION, BEARER_PREFIX + bearerToken)
+                    .header(HttpHeaders.AUTHORIZATION, Text.BEARER_PREFIX + bearerToken)
                     .retrieve()
                     .body(DestinationDto.class);
         } catch (HttpClientErrorException.NotFound ex) {
             throw new DestinationNotFoundException(
-                    "Destination not found: " + destinationName,
+                    Text.DESTINATION_NOT_FOUND + destinationName,
                     ex
             );
         }

@@ -1,5 +1,6 @@
 package com.example.lms.btp.destination;
 
+import com.example.lms.util.text.Text;
 import org.springframework.context.annotation.Profile;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -16,23 +17,23 @@ public class CurrentJwtTokenService {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
         if (isNull(authentication)) {
-            throw new IllegalStateException("Authentication is missing in security context");
+            throw new IllegalStateException(Text.AUTH_IS_MISSING_IN_SECURITY_CONTEXT);
         }
 
         Object principal = authentication.getPrincipal();
 
         if (!(principal instanceof Jwt jwt)) {
-            throw new IllegalStateException("Authenticated principal is not a Jwt");
+            throw new IllegalStateException(Text.AUTH_PRINCIPAL_IS_NOT_A_JWT);
         }
 
         String tokenValue = jwt.getTokenValue();
 
         if (isNull(tokenValue)) {
-            throw new IllegalStateException("JWT token value is missing");
+            throw new IllegalStateException(Text.JWT_TOKEN_VALUE_IS_MISSING);
         }
 
         if (tokenValue.isBlank()) {
-            throw new IllegalStateException("JWT token value is blank");
+            throw new IllegalStateException(Text.JWT_TOKEN_VALUE_IS_BLANK);
         }
 
         return tokenValue;

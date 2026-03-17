@@ -59,6 +59,31 @@ public class Text {
     public static final int TENANT_MAXIMUM_POOL_SIZE = 5;
     public static final int TENANT_MINIMUM_IDLE = 0;
     public static final String TENANT_POOL_NAME_PREFIX = "tenant-pool-";
+    public static final String AUTH_IS_MISSING_IN_SECURITY_CONTEXT = "Authentication is missing in security context" ;
+    public static final String AUTH_PRINCIPAL_IS_NOT_A_JWT = "Authenticated principal is not a Jwt";
+    public static final String JWT_TOKEN_VALUE_IS_MISSING = "JWT token value is missing" ;
+    public static final String JWT_TOKEN_VALUE_IS_BLANK = "JWT token value is blank" ;
+    public static final String BEARER_PREFIX = "Bearer ";
+    public static final String DESTINATION_CONFIGURATION_SEGMENT = "destination-configuration";
+    public static final String API_VERSION_V1_SEGMENT = "v1";
+    public static final String DESTINATIONS_SEGMENT = "destinations";
+    public static final String DESTINATION_NOT_FOUND = "Destination not found: ";
+    public static final String TOKEN_PATH = "/oauth/token";
+    public static final String XSUAA_TOKEN_RESPONSE_IS_NULL = "XSUAA token response is null";
+    public static final String XSUAA_TOKEN_RESPOSE_HAS_NO_ACCESS_TOKEN = "XSUAA token response has no access_token";
+    public static final String XSUAA_TOKEN_RESPONSE_HAS_BLANK_ACCESS_TOKEN = "XSUAA token response has blank access_token";
+    public static final String MAIL_HOST = "mail.host";
+    public static final String MAIL_PORT = "mail.port";
+    public static final String MAIL_USERNAME = "mail.username";
+    public static final String MAIL_PASSWORD = "mail.password";
+    public static final String MAIL_FROM = "mail.from";
+    public static final String MAIL_SMTP_STARTTLS_ENABLED = "mail.smtp.starttls.enable";
+    public static final String MAIL_SMTP_STARTTLS_REQIRED = "mail.smtp.starttls.required";
+    public static final String TRUE = "true";
+    public static final String BASIC_PREFIX = "Basic ";
+    public static final String CREDENTIALS_SEPARATOR = ":";
+    public static final String CLIENT_VCREDENTIALS = "client_credentials";
+
     private Text() {}
 
 }

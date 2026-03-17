@@ -2,6 +2,7 @@ package com.example.lms.btp.destination;
 
 import com.example.lms.btp.destination.dto.OAuthTokenDto;
 import com.example.lms.btp.util.AuthUtils;
+import com.example.lms.util.text.Text;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpHeaders;
@@ -19,20 +20,18 @@ import static java.util.Objects.isNull;
 @RequiredArgsConstructor
 public class OAuthTokenClient {
 
-    private static final String TOKEN_PATH = "/oauth/token";
-
     private final RestClient restClient;
     private final CurrentJwtTokenService currentJwtTokenService;
 
     public String getProviderToken(String url, String clientId, String clientSecret) {
         String tokenUrl = UriComponentsBuilder
                 .fromUriString(url)
-                .path(TOKEN_PATH)
+                .path(Text.TOKEN_PATH)
                 .build(true)
                 .toUriString();
 
         MultiValueMap<String, String> form = new LinkedMultiValueMap<>();
-        form.add("grant_type", "client_credentials");
+        form.add(Text.GRANT_TYPE, Text.CLIENT_VCREDENTIALS);
 
         OAuthTokenDto response = restClient.post()
                 .uri(tokenUrl)
@@ -43,15 +42,15 @@ public class OAuthTokenClient {
                 .body(OAuthTokenDto.class);
 
         if (isNull(response)) {
-            throw new IllegalStateException("XSUAA token response is null");
+            throw new IllegalStateException(Text.XSUAA_TOKEN_RESPONSE_IS_NULL);
         }
 
         if (isNull(response.accessToken())) {
-            throw new IllegalStateException("XSUAA token response has no access_token");
+            throw new IllegalStateException(Text.XSUAA_TOKEN_RESPOSE_HAS_NO_ACCESS_TOKEN);
         }
 
         if (response.accessToken().isBlank()) {
-            throw new IllegalStateException("XSUAA token response has blank access_token");
+            throw new IllegalStateException(Text.XSUAA_TOKEN_RESPONSE_HAS_BLANK_ACCESS_TOKEN);
         }
 
         return response.accessToken();
