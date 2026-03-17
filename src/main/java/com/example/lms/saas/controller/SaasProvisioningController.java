@@ -1,5 +1,6 @@
 package com.example.lms.saas.controller;
 
+import com.example.lms.saas.dto.SaasDependencyResponse;
 import com.example.lms.saas.dto.SaasSubscriptionRequest;
 import com.example.lms.saas.dto.SaasSubscriptionResponse;
 import com.example.lms.saas.service.SaasProvisioningService;
@@ -7,6 +8,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @Profile("cloud")
@@ -30,5 +33,10 @@ public class SaasProvisioningController {
     public ResponseEntity<Void> unsubscribe(@PathVariable String tenantId) {
         service.unsubscribe(tenantId);
         return ResponseEntity.ok().build();
+    }
+
+    @GetMapping("/dependencies")
+    public ResponseEntity<List<SaasDependencyResponse>> getDependencies() {
+        return ResponseEntity.ok(service.getDependencies());
     }
 }

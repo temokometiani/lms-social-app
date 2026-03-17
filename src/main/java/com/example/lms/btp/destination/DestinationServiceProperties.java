@@ -21,5 +21,8 @@ public record DestinationServiceProperties(
         String uri,
 
         @NotBlank
-        String tokenUrl
+        String tokenUrl,
+
+        @NotBlank
+        String xsappname
 ) {}

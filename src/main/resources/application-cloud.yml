@@ -64,6 +64,7 @@ btp:
       token-url: ${vcap.services.lms-destination.credentials.url}
       client-id: ${vcap.services.lms-destination.credentials.clientid}
       client-secret: ${vcap.services.lms-destination.credentials.clientsecret}
+      xsappname: ${vcap.services.lms-destination.credentials.xsappname}
 
     xsuaa:
       url: ${vcap.services.lms-xsuaa.credentials.url}
