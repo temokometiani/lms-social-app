@@ -7,6 +7,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 
+import java.util.Optional;
+
 @Service
 @Profile("cloud")
 @RequiredArgsConstructor
@@ -20,7 +22,13 @@ public class CloudTenantProvisioningPersistenceService {
 
     public TenantProvisioningEntity findByTenantId(String tenantId) {
         return repository.findById(tenantId)
-                .orElseThrow(() -> new IllegalStateException(Text.TENANT_PROVISIONING_NOT_FOUND_FOR_TENANTID + tenantId));
+                .orElseThrow(() -> new IllegalStateException(
+                        Text.TENANT_PROVISIONING_NOT_FOUND_FOR_TENANTID + tenantId
+                ));
+    }
+
+    public Optional<TenantProvisioningEntity> findOptionalByTenantId(String tenantId) {
+        return repository.findById(tenantId);
     }
 
     public void delete(String tenantId) {

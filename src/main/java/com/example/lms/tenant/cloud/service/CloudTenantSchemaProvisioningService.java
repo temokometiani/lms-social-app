@@ -14,6 +14,7 @@ import com.example.lms.tenant.cloud.dto.ServiceManagerCreateInstanceRequest;
 import com.example.lms.tenant.cloud.dto.ServiceManagerResourceResponse;
 import com.example.lms.util.text.Text;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 
@@ -21,6 +22,7 @@ import java.util.Map;
 
 import static java.util.Objects.isNull;
 
+@Slf4j
 @Service
 @Profile("cloud")
 @RequiredArgsConstructor
@@ -35,8 +37,38 @@ public class CloudTenantSchemaProvisioningService {
     private final TenantDataSourceRegistry tenantDataSourceRegistry;
 
     public CloudTenantProvisioningResult subscribe(String tenantId, String subdomain) {
+        log.info("Cloud tenant provisioning started: tenantId={}, subdomain={}", tenantId, subdomain);
+
+        TenantProvisioningEntity existingTenant = persistenceService.findOptionalByTenantId(tenantId)
+                .orElse(null);
+
+        if (!isNull(existingTenant)) {
+            log.warn(
+                    "Tenant already provisioned, returning existing resources: tenantId={}, instanceId={}, bindingId={}",
+                    tenantId,
+                    existingTenant.getServiceInstanceId(),
+                    existingTenant.getServiceBindingId()
+            );
+
+            return new CloudTenantProvisioningResult(
+                    existingTenant.getTenantId(),
+                    existingTenant.getSubdomain(),
+                    existingTenant.getServiceInstanceId(),
+                    existingTenant.getServiceBindingId(),
+                    existingTenant.getInstanceName(),
+                    existingTenant.getBindingName()
+            );
+        }
+
         String instanceName = resourceNameService.buildInstanceName(tenantId);
         String bindingName = resourceNameService.buildBindingName(tenantId);
+
+        log.info(
+                "Creating Service Manager instance and binding: tenantId={}, instanceName={}, bindingName={}",
+                tenantId,
+                instanceName,
+                bindingName
+        );
 
         ServiceManagerCreateInstanceRequest createInstanceRequest =
                 new ServiceManagerCreateInstanceRequest(
@@ -61,6 +93,12 @@ public class CloudTenantSchemaProvisioningService {
             throw new IllegalStateException(Text.FAILED_TO_CREATE_HANA_SERVICE_INSTANCE);
         }
 
+        log.info(
+                "Service instance created: tenantId={}, instanceId={}",
+                tenantId,
+                instanceResponse.id()
+        );
+
         ServiceManagerCreateBindingRequest createBindingRequest =
                 new ServiceManagerCreateBindingRequest(
                         bindingName,
@@ -83,26 +121,54 @@ public class CloudTenantSchemaProvisioningService {
             throw new IllegalStateException(Text.FAILED_TO_CREATE_TENANT_HANA_SERVICE_BINDING);
         }
 
+        log.info(
+                "Service binding created: tenantId={}, bindingId={}",
+                tenantId,
+                bindingResponse.id()
+        );
+
         TenantDatabaseCredentials tenantDatabaseCredentials =
                 tenantDatabaseCredentialsResolver.resolve(bindingResponse);
 
+        log.info(
+                "Tenant database credentials resolved: tenantId={}, schema={}",
+                tenantId,
+                tenantDatabaseCredentials.schema()
+        );
+
         tenantLiquibaseService.migrate(tenantDatabaseCredentials);
 
-        persistenceService.save(
-                TenantProvisioningEntity.builder()
-                        .tenantId(tenantId)
-                        .subdomain(subdomain)
-                        .serviceInstanceId(instanceResponse.id())
-                        .serviceBindingId(bindingResponse.id())
-                        .instanceName(instanceName)
-                        .bindingName(bindingName)
-                        .schemaName(tenantDatabaseCredentials.schema())
-                        .dbUrl(tenantDatabaseCredentials.url())
-                        .dbUsername(tenantDatabaseCredentials.username())
-                        .dbPassword(tenantDatabaseCredentials.password())
-                        .driverClassName(tenantDatabaseCredentials.driverClassName())
-                        .build()
+        log.info(
+                "Tenant Liquibase migration finished: tenantId={}, schema={}",
+                tenantId,
+                tenantDatabaseCredentials.schema()
         );
+
+        TenantProvisioningEntity entity = TenantProvisioningEntity.builder()
+                .tenantId(tenantId)
+                .subdomain(subdomain)
+                .serviceInstanceId(instanceResponse.id())
+                .serviceBindingId(bindingResponse.id())
+                .instanceName(instanceName)
+                .bindingName(bindingName)
+                .schemaName(tenantDatabaseCredentials.schema())
+                .dbUrl(tenantDatabaseCredentials.url())
+                .dbUsername(tenantDatabaseCredentials.username())
+                .dbPassword(tenantDatabaseCredentials.password())
+                .driverClassName(tenantDatabaseCredentials.driverClassName())
+                .build();
+
+        persistenceService.save(entity);
+
+        log.info(
+                "Tenant provisioning metadata saved: tenantId={}, schema={}, instanceId={}, bindingId={}",
+                tenantId,
+                tenantDatabaseCredentials.schema(),
+                instanceResponse.id(),
+                bindingResponse.id()
+        );
+
+        log.info("Cloud tenant provisioning finished: tenantId={}", tenantId);
 
         return new CloudTenantProvisioningResult(
                 tenantId,
@@ -115,13 +181,44 @@ public class CloudTenantSchemaProvisioningService {
     }
 
     public void unsubscribe(String tenantId) {
-        TenantProvisioningEntity tenant = persistenceService.findByTenantId(tenantId);
+        log.info("Cloud tenant cleanup started: tenantId={}", tenantId);
 
-        serviceManagerClient.deleteServiceBinding(tenant.getServiceBindingId());
-        serviceManagerClient.deleteServiceInstance(tenant.getServiceInstanceId());
+        TenantProvisioningEntity tenant = persistenceService.findOptionalByTenantId(tenantId)
+                .orElse(null);
 
-        tenantDataSourceRegistry.evict(tenantId);
+        if (isNull(tenant)) {
+            log.warn("Tenant not found or already removed: tenantId={}", tenantId);
+            return;
+        }
 
-        persistenceService.delete(tenantId);
+        try {
+            serviceManagerClient.deleteServiceBinding(tenant.getServiceBindingId());
+            log.info("Service binding delete finished: tenantId={}, bindingId={}", tenantId, tenant.getServiceBindingId());
+        } catch (Exception ex) {
+            log.error("Service binding delete failed: tenantId={}, bindingId={}", tenantId, tenant.getServiceBindingId(), ex);
+        }
+
+        try {
+            serviceManagerClient.deleteServiceInstance(tenant.getServiceInstanceId());
+            log.info("Service instance delete finished: tenantId={}, instanceId={}", tenantId, tenant.getServiceInstanceId());
+        } catch (Exception ex) {
+            log.error("Service instance delete failed: tenantId={}, instanceId={}", tenantId, tenant.getServiceInstanceId(), ex);
+        }
+
+        try {
+            tenantDataSourceRegistry.evict(tenantId);
+            log.info("Tenant datasource evicted: tenantId={}", tenantId);
+        } catch (Exception ex) {
+            log.error("Tenant datasource eviction failed: tenantId={}", tenantId, ex);
+        }
+
+        try {
+            persistenceService.delete(tenantId);
+            log.info("Tenant provisioning metadata deleted: tenantId={}", tenantId);
+        } catch (Exception ex) {
+            log.error("Tenant provisioning metadata delete failed: tenantId={}", tenantId, ex);
+        }
+
+        log.info("Cloud tenant cleanup finished: tenantId={}", tenantId);
     }
 }

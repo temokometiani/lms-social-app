@@ -3,6 +3,7 @@ package com.example.lms.config.security;
 import com.example.lms.config.security.order.SecurityOrder;
 import com.example.lms.config.security.paths.SecurityPaths;
 import com.example.lms.enums.Role;
+import com.example.lms.tenant.filter.TenantContextFilter;
 import com.example.lms.util.text.Text;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -12,18 +13,17 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 import org.springframework.security.web.util.matcher.NegatedRequestMatcher;
+import org.springframework.security.web.util.matcher.OrRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatcher;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import com.example.lms.tenant.filter.TenantContextFilter;
-import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 
 import java.util.Collection;
 import java.util.Collections;
-
 
 @Configuration
 @Profile("cloud")
@@ -31,6 +31,12 @@ public class CloudSecurityConfig {
 
     private static final RequestMatcher ACTUATOR_MATCHER =
             new AntPathRequestMatcher(SecurityPaths.ACTUATOR_ALL);
+
+    private static final RequestMatcher CALLBACK_MATCHER =
+            new AntPathRequestMatcher(SecurityPaths.CALLBACK_ALL);
+
+    private static final RequestMatcher ACTUATOR_OR_CALLBACK_MATCHER =
+            new OrRequestMatcher(ACTUATOR_MATCHER, CALLBACK_MATCHER);
 
     private final TenantContextFilter tenantContextFilter;
 
@@ -40,8 +46,9 @@ public class CloudSecurityConfig {
 
     @Bean
     @Order(SecurityOrder.DEFAULT)
-    SecurityFilterChain defaultSecurityFilterChain(HttpSecurity http) throws Exception {
-        return http.securityMatcher(SecurityPaths.CALLBACK_ALL)
+    SecurityFilterChain callbackSecurityFilterChain(HttpSecurity http) throws Exception {
+        return http
+                .securityMatcher(CALLBACK_MATCHER)
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
@@ -69,7 +76,7 @@ public class CloudSecurityConfig {
     @Order(SecurityOrder.API)
     SecurityFilterChain cloudApiSecurityFilterChain(HttpSecurity http) throws Exception {
         return http
-                .securityMatcher(new NegatedRequestMatcher(ACTUATOR_MATCHER))
+                .securityMatcher(new NegatedRequestMatcher(ACTUATOR_OR_CALLBACK_MATCHER))
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
@@ -85,7 +92,6 @@ public class CloudSecurityConfig {
 
     @Bean
     JwtAuthenticationConverter jwtAuthenticationConverter() {
-
         JwtAuthenticationConverter authenticationConverter = new JwtAuthenticationConverter();
 
         authenticationConverter.setJwtGrantedAuthoritiesConverter(jwt -> {

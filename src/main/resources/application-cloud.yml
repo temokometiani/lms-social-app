@@ -5,7 +5,7 @@ spring:
     password: ${vcap.services.lms-hana-db.credentials.password}
 
   liquibase:
-    change-log: classpath:db.changelog/db.changelog-master.yml
+    change-log: classpath:db/changelog/db.changelog-master.yml
     contexts: hana
     default-schema: ${vcap.services.lms-hana-db.credentials.schema}
 
@@ -76,7 +76,7 @@ btp:
       token-url: ${vcap.services.lms-service-manager.credentials.url}/oauth/token
       client-id: ${vcap.services.lms-service-manager.credentials.clientid}
       client-secret: ${vcap.services.lms-service-manager.credentials.clientsecret}
-      hana-service-plan-id: ef5d39c2-7f18-4f8f-9a71-3b41892a9eec
+      hana-service-plan-id: 9196d940-4ba6-452c-941a-094b13934083
       space-guid: 83f14bf6-877e-4222-9f7d-13352077a1a5
 
 email:
