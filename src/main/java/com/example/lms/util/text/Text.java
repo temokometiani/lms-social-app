@@ -84,6 +84,7 @@ public class Text {
     public static final String BASIC_PREFIX = "Basic ";
     public static final String CREDENTIALS_SEPARATOR = ":";
     public static final String CLIENT_VCREDENTIALS = "client_credentials";
+    public static final String SUBACCOUNT_DESTINATIONS_SEGMENT = "subaccountDestinations";
 
     private Text() {}
 

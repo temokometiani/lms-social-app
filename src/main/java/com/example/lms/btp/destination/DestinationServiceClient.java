@@ -1,10 +1,12 @@
 package com.example.lms.btp.destination;
 
+import com.example.lms.btp.destination.dto.DestinationCreateRequest;
 import com.example.lms.btp.destination.dto.DestinationDto;
 import com.example.lms.util.text.Text;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
@@ -26,19 +28,7 @@ public class DestinationServiceClient {
             String bearerToken,
             String destinationName
     ) {
-        String encodedDestinationName =
-                UriUtils.encodePathSegment(destinationName, StandardCharsets.UTF_8);
-
-        URI uri = UriComponentsBuilder
-                .fromUriString(destinationBaseUri)
-                .pathSegment(
-                        Text.DESTINATION_CONFIGURATION_SEGMENT,
-                        Text.API_VERSION_V1_SEGMENT,
-                        Text.DESTINATIONS_SEGMENT,
-                        encodedDestinationName
-                )
-                .build(true)
-                .toUri();
+        URI uri = destinationByNameUri(destinationBaseUri, destinationName);
 
         try {
             return restClient.get()
@@ -52,5 +42,59 @@ public class DestinationServiceClient {
                     ex
             );
         }
+    }
+
+    public void createDestination(
+            String destinationBaseUri,
+            String bearerToken,
+            DestinationCreateRequest request
+    ) {
+        URI uri = UriComponentsBuilder
+                .fromUriString(destinationBaseUri)
+                .pathSegment(
+                        Text.DESTINATION_CONFIGURATION_SEGMENT,
+                        Text.API_VERSION_V1_SEGMENT,
+                        Text.SUBACCOUNT_DESTINATIONS_SEGMENT
+                )
+                .build(true)
+                .toUri();
+
+        restClient.post()
+                .uri(uri)
+                .header(HttpHeaders.AUTHORIZATION, Text.BEARER_PREFIX + bearerToken)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(request)
+                .retrieve()
+                .toBodilessEntity();
+    }
+
+    public void deleteDestination(
+            String destinationBaseUri,
+            String bearerToken,
+            String destinationName
+    ) {
+        URI uri = destinationByNameUri(destinationBaseUri, destinationName);
+
+        restClient.delete()
+                .uri(uri)
+                .header(HttpHeaders.AUTHORIZATION, Text.BEARER_PREFIX + bearerToken)
+                .retrieve()
+                .toBodilessEntity();
+    }
+
+    private URI destinationByNameUri(String destinationBaseUri, String destinationName) {
+        String encodedDestinationName =
+                UriUtils.encodePathSegment(destinationName, StandardCharsets.UTF_8);
+
+        return UriComponentsBuilder
+                .fromUriString(destinationBaseUri)
+                .pathSegment(
+                        Text.DESTINATION_CONFIGURATION_SEGMENT,
+                        Text.API_VERSION_V1_SEGMENT,
+                        Text.SUBACCOUNT_DESTINATIONS_SEGMENT,
+                        encodedDestinationName
+                )
+                .build(true)
+                .toUri();
     }
 }

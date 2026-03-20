@@ -1,6 +1,8 @@
 package com.example.lms.saas.service;
 
 import com.example.lms.btp.destination.DestinationServiceProperties;
+import com.example.lms.btp.destination.SubscriberDestinationProvisioningService;
+import com.example.lms.btp.smtp.SmtpDestinationProperties;
 import com.example.lms.saas.config.SaasAppRouterProperties;
 import com.example.lms.saas.dto.SaasDependencyResponse;
 import com.example.lms.saas.dto.SaasSubscriptionRequest;
@@ -27,6 +29,8 @@ public class SaasProvisioningService {
     private final SaasAppRouterProperties properties;
     private final CloudTenantSchemaProvisioningService cloudTenantSchemaProvisioningService;
     private final DestinationServiceProperties destinationServiceProperties;
+    private final SubscriberDestinationProvisioningService subscriberDestinationProvisioningService;
+    private final SmtpDestinationProperties smtpDestinationProperties;
 
     public SaasSubscriptionResponse subscribe(String tenantId, SaasSubscriptionRequest request) {
         String subdomain = resolveSubdomain(request);
@@ -37,6 +41,11 @@ public class SaasProvisioningService {
 
         try {
             provisioningResult = cloudTenantSchemaProvisioningService.subscribe(tenantId, subdomain);
+
+            subscriberDestinationProvisioningService.createSubscriberSmtpDestination(
+                    smtpDestinationProperties.destinationName()
+            );
+
         } catch (Exception ex) {
             log.error("Tenant subscribe failed: tenantId={}, subdomain={}", tenantId, subdomain, ex);
             throw ex;
@@ -63,7 +72,12 @@ public class SaasProvisioningService {
         log.info("Tenant unsubscribe started: tenantId={}", tenantId);
 
         try {
+            subscriberDestinationProvisioningService.deleteSubscriberSmtpDestination(
+                    smtpDestinationProperties.destinationName()
+            );
+
             cloudTenantSchemaProvisioningService.unsubscribe(tenantId);
+
         } catch (Exception ex) {
             log.error("Tenant unsubscribe failed: tenantId={}", tenantId, ex);
             throw ex;

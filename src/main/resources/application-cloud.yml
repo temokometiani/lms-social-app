@@ -39,6 +39,9 @@ app:
   mail:
     enabled: false
 
+  smtp:
+    destination-name: SMTP_SERVER_DEST
+
   cache:
     smtp-destination:
       expire-after-write-minutes: 5
