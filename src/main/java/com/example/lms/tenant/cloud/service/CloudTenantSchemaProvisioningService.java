@@ -185,8 +185,7 @@ public class CloudTenantSchemaProvisioningService {
 
             if (!isNull(instanceId) && !instanceId.isBlank()) {
                 try {
-                    serviceManagerClient.deleteServiceInstance(instanceId);
-                    log.info("Rollback instance delete finished: tenantId={}, instanceId={}", tenantId, instanceId);
+                    deleteServiceInstanceWithRetry(tenantId, instanceId);
                 } catch (Exception cleanupEx) {
                     log.error("Rollback instance delete failed: tenantId={}, instanceId={}", tenantId, instanceId, cleanupEx);
                 }
@@ -215,8 +214,7 @@ public class CloudTenantSchemaProvisioningService {
         }
 
         try {
-            serviceManagerClient.deleteServiceInstance(tenant.getServiceInstanceId());
-            log.info("Service instance delete finished: tenantId={}, instanceId={}", tenantId, tenant.getServiceInstanceId());
+            deleteServiceInstanceWithRetry(tenantId, tenant.getServiceInstanceId());
         } catch (Exception ex) {
             log.error("Service instance delete failed: tenantId={}, instanceId={}", tenantId, tenant.getServiceInstanceId(), ex);
         }
@@ -236,5 +234,40 @@ public class CloudTenantSchemaProvisioningService {
         }
 
         log.info("Cloud tenant cleanup finished: tenantId={}", tenantId);
+    }
+
+    private void deleteServiceInstanceWithRetry(String tenantId, String instanceId) {
+        int maxAttempts = 5;
+        long sleepMs = 3000;
+
+        for (int attempt = 1; attempt <= maxAttempts; attempt++) {
+            try {
+                serviceManagerClient.deleteServiceInstance(instanceId);
+                log.info("Service instance delete finished: tenantId={}, instanceId={}", tenantId, instanceId);
+                return;
+            } catch (Exception ex) {
+                if (attempt == maxAttempts) {
+                    throw ex;
+                }
+
+                log.warn(
+                        "Service instance delete not ready yet, retrying: tenantId={}, instanceId={}, attempt={}/{}",
+                        tenantId,
+                        instanceId,
+                        attempt,
+                        maxAttempts
+                );
+
+                try {
+                    Thread.sleep(sleepMs);
+                } catch (InterruptedException interruptedException) {
+                    Thread.currentThread().interrupt();
+                    throw new IllegalStateException(
+                            "Interrupted while retrying Service Manager instance delete: " + instanceId,
+                            interruptedException
+                    );
+                }
+            }
+        }
     }
 }
