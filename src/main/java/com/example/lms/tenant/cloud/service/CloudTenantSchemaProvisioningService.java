@@ -63,121 +63,137 @@ public class CloudTenantSchemaProvisioningService {
         String instanceName = resourceNameService.buildInstanceName(tenantId);
         String bindingName = resourceNameService.buildBindingName(tenantId);
 
-        log.info(
-                "Creating Service Manager instance and binding: tenantId={}, instanceName={}, bindingName={}",
-                tenantId,
-                instanceName,
-                bindingName
-        );
+        String instanceId = null;
+        String bindingId = null;
 
-        ServiceManagerCreateInstanceRequest createInstanceRequest =
-                new ServiceManagerCreateInstanceRequest(
-                        instanceName,
-                        serviceManagerProperties.hanaServicePlanId(),
-                        serviceManagerProperties.spaceGuid(),
-                        Map.of()
-                );
+        try {
+            log.info(
+                    "Creating Service Manager instance and binding: tenantId={}, instanceName={}, bindingName={}",
+                    tenantId,
+                    instanceName,
+                    bindingName
+            );
 
-        ServiceManagerResourceResponse instanceResponse =
-                serviceManagerClient.createServiceInstance(createInstanceRequest);
+            ServiceManagerCreateInstanceRequest createInstanceRequest =
+                    new ServiceManagerCreateInstanceRequest(
+                            tenantId,
+                            instanceName,
+                            serviceManagerProperties.hanaServicePlanId(),
+                            serviceManagerProperties.spaceGuid(),
+                            Map.of()
+                    );
 
-        if (isNull(instanceResponse)) {
-            throw new IllegalStateException(Text.FAILED_TO_CREATE_HANA_SERVICE_INSTANCE);
+            ServiceManagerResourceResponse instanceResponse =
+                    serviceManagerClient.createServiceInstance(createInstanceRequest);
+
+            if (isNull(instanceResponse) || isNull(instanceResponse.id()) || instanceResponse.id().isBlank()) {
+                throw new IllegalStateException(Text.FAILED_TO_CREATE_HANA_SERVICE_INSTANCE);
+            }
+
+            instanceId = instanceResponse.id();
+
+            log.info("Service instance created: tenantId={}, instanceId={}", tenantId, instanceId);
+
+            ServiceManagerCreateBindingRequest createBindingRequest =
+                    new ServiceManagerCreateBindingRequest(
+                            bindingName,
+                            instanceId,
+                            Map.of()
+                    );
+
+            ServiceManagerBindingResponse bindingResponse =
+                    serviceManagerClient.createServiceBinding(createBindingRequest);
+
+            if (isNull(bindingResponse) || isNull(bindingResponse.id()) || bindingResponse.id().isBlank()) {
+                throw new IllegalStateException(Text.FAILED_TO_CREATE_TENANT_HANA_SERVICE_BINDING);
+            }
+
+            bindingId = bindingResponse.id();
+
+            log.info("Service binding created: tenantId={}, bindingId={}", tenantId, bindingId);
+
+            TenantDatabaseCredentials tenantDatabaseCredentials =
+                    tenantDatabaseCredentialsResolver.resolve(bindingResponse);
+
+            log.info(
+                    "Tenant database credentials resolved: tenantId={}, schema={}",
+                    tenantId,
+                    tenantDatabaseCredentials.schema()
+            );
+
+            tenantLiquibaseService.migrate(tenantDatabaseCredentials);
+
+            log.info(
+                    "Tenant Liquibase migration finished: tenantId={}, schema={}",
+                    tenantId,
+                    tenantDatabaseCredentials.schema()
+            );
+
+            TenantProvisioningEntity entity = TenantProvisioningEntity.builder()
+                    .tenantId(tenantId)
+                    .subdomain(subdomain)
+                    .serviceInstanceId(instanceId)
+                    .serviceBindingId(bindingId)
+                    .instanceName(instanceName)
+                    .bindingName(bindingName)
+                    .schemaName(tenantDatabaseCredentials.schema())
+                    .dbUrl(tenantDatabaseCredentials.url())
+                    .dbUsername(tenantDatabaseCredentials.username())
+                    .dbPassword(tenantDatabaseCredentials.password())
+                    .driverClassName(tenantDatabaseCredentials.driverClassName())
+                    .build();
+
+            persistenceService.save(entity);
+
+            log.info(
+                    "Tenant provisioning metadata saved: tenantId={}, schema={}, instanceId={}, bindingId={}",
+                    tenantId,
+                    tenantDatabaseCredentials.schema(),
+                    instanceId,
+                    bindingId
+            );
+
+            log.info("Cloud tenant provisioning finished: tenantId={}", tenantId);
+
+            return new CloudTenantProvisioningResult(
+                    tenantId,
+                    subdomain,
+                    instanceId,
+                    bindingId,
+                    instanceName,
+                    bindingName
+            );
+
+        } catch (Exception ex) {
+            log.error("Cloud tenant provisioning failed, starting rollback: tenantId={}", tenantId, ex);
+
+            try {
+                tenantDataSourceRegistry.evict(tenantId);
+                log.info("Rollback datasource eviction finished: tenantId={}", tenantId);
+            } catch (Exception cleanupEx) {
+                log.error("Rollback datasource eviction failed: tenantId={}", tenantId, cleanupEx);
+            }
+
+            if (!isNull(bindingId) && !bindingId.isBlank()) {
+                try {
+                    serviceManagerClient.deleteServiceBinding(bindingId);
+                    log.info("Rollback binding delete finished: tenantId={}, bindingId={}", tenantId, bindingId);
+                } catch (Exception cleanupEx) {
+                    log.error("Rollback binding delete failed: tenantId={}, bindingId={}", tenantId, bindingId, cleanupEx);
+                }
+            }
+
+            if (!isNull(instanceId) && !instanceId.isBlank()) {
+                try {
+                    serviceManagerClient.deleteServiceInstance(instanceId);
+                    log.info("Rollback instance delete finished: tenantId={}, instanceId={}", tenantId, instanceId);
+                } catch (Exception cleanupEx) {
+                    log.error("Rollback instance delete failed: tenantId={}, instanceId={}", tenantId, instanceId, cleanupEx);
+                }
+            }
+
+            throw ex;
         }
-
-        if (isNull(instanceResponse.id())) {
-            throw new IllegalStateException(Text.FAILED_TO_CREATE_HANA_SERVICE_INSTANCE);
-        }
-
-        if (instanceResponse.id().isBlank()) {
-            throw new IllegalStateException(Text.FAILED_TO_CREATE_HANA_SERVICE_INSTANCE);
-        }
-
-        log.info(
-                "Service instance created: tenantId={}, instanceId={}",
-                tenantId,
-                instanceResponse.id()
-        );
-
-        ServiceManagerCreateBindingRequest createBindingRequest =
-                new ServiceManagerCreateBindingRequest(
-                        bindingName,
-                        instanceResponse.id(),
-                        Map.of()
-                );
-
-        ServiceManagerBindingResponse bindingResponse =
-                serviceManagerClient.createServiceBinding(createBindingRequest);
-
-        if (isNull(bindingResponse)) {
-            throw new IllegalStateException(Text.FAILED_TO_CREATE_TENANT_HANA_SERVICE_BINDING);
-        }
-
-        if (isNull(bindingResponse.id())) {
-            throw new IllegalStateException(Text.FAILED_TO_CREATE_TENANT_HANA_SERVICE_BINDING);
-        }
-
-        if (bindingResponse.id().isBlank()) {
-            throw new IllegalStateException(Text.FAILED_TO_CREATE_TENANT_HANA_SERVICE_BINDING);
-        }
-
-        log.info(
-                "Service binding created: tenantId={}, bindingId={}",
-                tenantId,
-                bindingResponse.id()
-        );
-
-        TenantDatabaseCredentials tenantDatabaseCredentials =
-                tenantDatabaseCredentialsResolver.resolve(bindingResponse);
-
-        log.info(
-                "Tenant database credentials resolved: tenantId={}, schema={}",
-                tenantId,
-                tenantDatabaseCredentials.schema()
-        );
-
-        tenantLiquibaseService.migrate(tenantDatabaseCredentials);
-
-        log.info(
-                "Tenant Liquibase migration finished: tenantId={}, schema={}",
-                tenantId,
-                tenantDatabaseCredentials.schema()
-        );
-
-        TenantProvisioningEntity entity = TenantProvisioningEntity.builder()
-                .tenantId(tenantId)
-                .subdomain(subdomain)
-                .serviceInstanceId(instanceResponse.id())
-                .serviceBindingId(bindingResponse.id())
-                .instanceName(instanceName)
-                .bindingName(bindingName)
-                .schemaName(tenantDatabaseCredentials.schema())
-                .dbUrl(tenantDatabaseCredentials.url())
-                .dbUsername(tenantDatabaseCredentials.username())
-                .dbPassword(tenantDatabaseCredentials.password())
-                .driverClassName(tenantDatabaseCredentials.driverClassName())
-                .build();
-
-        persistenceService.save(entity);
-
-        log.info(
-                "Tenant provisioning metadata saved: tenantId={}, schema={}, instanceId={}, bindingId={}",
-                tenantId,
-                tenantDatabaseCredentials.schema(),
-                instanceResponse.id(),
-                bindingResponse.id()
-        );
-
-        log.info("Cloud tenant provisioning finished: tenantId={}", tenantId);
-
-        return new CloudTenantProvisioningResult(
-                tenantId,
-                subdomain,
-                instanceResponse.id(),
-                bindingResponse.id(),
-                instanceName,
-                bindingName
-        );
     }
 
     public void unsubscribe(String tenantId) {

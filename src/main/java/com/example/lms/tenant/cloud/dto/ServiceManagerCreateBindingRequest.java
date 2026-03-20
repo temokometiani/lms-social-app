@@ -10,7 +10,7 @@ public record ServiceManagerCreateBindingRequest(
         String name,
 
         @JsonProperty("service_instance_id")
-        String service_instance_id,
+        String serviceInstanceId,
 
         Map<String, Object> parameters
 ) {

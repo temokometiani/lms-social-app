@@ -29,6 +29,7 @@ public class Text {
     public static final String BINDINGS_PATH = "/v1/service_bindings";
     public static final String TENANT_PROVISIONING_NOT_FOUND = "Tenant provisioning not found: ";
     public static final String INSTANCE_PREFIX = "tenant-hana-";
+    public static final String INSTANCE_PREFIX_NEW = "tenant-hana-%s";
     public static final String BINDING_PREFIX = "tenant-binding-";
     public static final String FAILED_TO_CREATE_HANA_SERVICE_INSTANCE ="Failed to create tenant HANA service instance";
     public static final String FAILED_TO_CREATE_TENANT_HANA_SERVICE_BINDING ="Failed to create tenant HANA service binding";

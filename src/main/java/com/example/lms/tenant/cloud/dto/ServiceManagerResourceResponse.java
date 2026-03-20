@@ -7,6 +7,7 @@ public record ServiceManagerResourceResponse(
         String id,
         String name,
         String type,
-        String ready
+        boolean ready,
+        boolean usable
 ) {
 }
