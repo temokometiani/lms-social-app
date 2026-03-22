@@ -1,6 +1,6 @@
 _schema-version: "3.3"
 ID: lms-kometiani
-version: 1.3.0
+version: 1.4.0
 
 modules:
   - name: lms-kometiani
@@ -10,7 +10,7 @@ modules:
       builder: custom
       commands:
         - mvn clean package
-      build-result: target/lms-1.3.0.jar
+      build-result: target/lms-1.4.0.jar
     parameters:
       memory: 1000M
       instances: 1
