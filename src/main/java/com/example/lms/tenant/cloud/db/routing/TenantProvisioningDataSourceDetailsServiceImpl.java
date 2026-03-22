@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 public class TenantProvisioningDataSourceDetailsServiceImpl
         implements TenantProvisioningDataSourceDetailsService {
 
+
     @Qualifier("providerJdbcTemplate")
     private final JdbcTemplate providerJdbcTemplate;
 
@@ -33,11 +34,11 @@ public class TenantProvisioningDataSourceDetailsServiceImpl
                     }
 
                     return new TenantDatabaseCredentials(
-                            resultSet.getString("db_url"),
-                            resultSet.getString("db_username"),
-                            resultSet.getString("db_password"),
-                            resultSet.getString("schema_name"),
-                            resultSet.getString("driver_class_name")
+                            resultSet.getString(Text.DB_URL),
+                            resultSet.getString(Text.DB_USERNAME),
+                            resultSet.getString(Text.DB_PASSWORD),
+                            resultSet.getString(Text.SCHEMA_NAME),
+                            resultSet.getString(Text.DRIVER_CLASS_NAMING)
                     );
                 },
                 tenantId

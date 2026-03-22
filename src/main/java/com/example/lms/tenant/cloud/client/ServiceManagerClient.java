@@ -74,13 +74,13 @@ public class ServiceManagerClient {
 
             if (isNull(body)) {
                 throw new IllegalStateException(
-                        "Service Manager returned empty body for instance creation: " + request.name()
+                        Text.SERVICE_MANAGER_RETURNED_EMPTY_BODY_FOR_INSTANCE_CREATION + request.name()
                 );
             }
 
             if (isNull(body.id()) || body.id().isBlank()) {
                 throw new IllegalStateException(
-                        "Service Manager returned instance response without id: " + request.name()
+                        Text.SERVICE_MANAGER_RETURNED_INSTANCE_RESPONSE_WITHOUT_ID + request.name()
                 );
             }
 
@@ -144,13 +144,13 @@ public class ServiceManagerClient {
 
             if (isNull(body)) {
                 throw new IllegalStateException(
-                        "Service Manager returned empty body for binding creation: " + request.name()
+                        Text.SERVICE_MANAGER_RETURNED_EMPTY_BODY_FOR_BINDING_CREATION + request.name()
                 );
             }
 
             if (isNull(body.id()) || body.id().isBlank()) {
                 throw new IllegalStateException(
-                        "Service Manager returned binding response without id: " + request.name()
+                        Text.SERVICE_MANAGER_RETURNED_BINDING_RESPONSE_WITHOUT_ID + request.name()
                 );
             }
 
@@ -181,7 +181,7 @@ public class ServiceManagerClient {
 
     public void deleteServiceBinding(String bindingId) {
         if (isNull(bindingId) || bindingId.isBlank()) {
-            throw new IllegalArgumentException("Service Manager bindingId must not be blank");
+            throw new IllegalArgumentException(Text.SERVICE_MANAGER_INSTANCE_ID_MUST_NOT_BE_BLANK);
         }
 
         log.info("Deleting Service Manager binding: bindingId={}", bindingId);
@@ -200,7 +200,7 @@ public class ServiceManagerClient {
 
     public void deleteServiceInstance(String instanceId) {
         if (isNull(instanceId) || instanceId.isBlank()) {
-            throw new IllegalArgumentException("Service Manager instanceId must not be blank");
+            throw new IllegalArgumentException(Text.SERVICE_MANAGER_INSTANCE_ID_MUST_NOT_BE_BLANK);
         }
 
         log.info("Deleting Service Manager instance: instanceId={}", instanceId);
@@ -219,33 +219,33 @@ public class ServiceManagerClient {
 
     private void validateCreateInstanceRequest(ServiceManagerCreateInstanceRequest request) {
         if (isNull(request)) {
-            throw new IllegalArgumentException("Service Manager create instance request must not be null");
+            throw new IllegalArgumentException(Text.SERVICE_MANAGER_CREATE_INSTANCE_REQUEST_MUST_NOT_BE_NULL);
         }
 
         if (isNull(request.name()) || request.name().isBlank()) {
-            throw new IllegalStateException("Service Manager instance name is missing");
+            throw new IllegalStateException(Text.SERVICE_MANAGER_INSTANCE_NAME_IS_MISSING);
         }
 
         if (isNull(request.servicePlanId()) || request.servicePlanId().isBlank()) {
-            throw new IllegalStateException("Service Manager service_plan_id is missing");
+            throw new IllegalStateException(Text.SERVICE_MANAGER_SERVICE_PLAN_ID_IS_MISSING);
         }
 
         if (isNull(request.spaceGuid()) || request.spaceGuid().isBlank()) {
-            throw new IllegalStateException("Service Manager space_guid is missing");
+            throw new IllegalStateException(Text.SERVICE_MANAGER_SPACE_GUID_IS_MISSING);
         }
     }
 
     private void validateCreateBindingRequest(ServiceManagerCreateBindingRequest request) {
         if (isNull(request)) {
-            throw new IllegalArgumentException("Service Manager create binding request must not be null");
+            throw new IllegalArgumentException(Text.SERVICE_MANAGER_CREATE_BINDING_REQUEST_MUST_NOT_BE_NULL);
         }
 
         if (isNull(request.name()) || request.name().isBlank()) {
-            throw new IllegalStateException("Service Manager binding name is missing");
+            throw new IllegalStateException(Text.SERVICE_MANAGER_BINDING_NAME_IS_MISSING);
         }
 
         if (isNull(request.serviceInstanceId()) || request.serviceInstanceId().isBlank()) {
-            throw new IllegalStateException("Service Manager service_instance_id is missing");
+            throw new IllegalStateException(Text.SERVICE_MANAGER_SERVICE_INSTANCE_ID_IS_MISSING);
         }
     }
 
@@ -299,7 +299,7 @@ public class ServiceManagerClient {
             }
 
             if (attempt < maxAttempts) {
-                sleep(sleepMs, "instance", instanceName);
+                sleep(sleepMs, Text.INSTANCE, instanceName);
             }
         }
 
@@ -330,7 +330,7 @@ public class ServiceManagerClient {
                     .orElse(null);
 
         } catch (RestClientResponseException e) {
-            throw new IllegalStateException("Failed to query service instances: " + instanceName, e);
+            throw new IllegalStateException(Text.FAILED_TO_QUERY_SERVICE_INSTANCES + instanceName, e);
         }
     }
 
@@ -359,11 +359,11 @@ public class ServiceManagerClient {
             );
 
             if (attempt < maxAttempts) {
-                sleep(sleepMs, "binding", bindingName);
+                sleep(sleepMs, Text.BINDING, bindingName);
             }
         }
 
-        throw new IllegalStateException("Timed out waiting for binding credentials: " + bindingName);
+        throw new IllegalStateException(Text.TIMED_OUT_WAITING_FOR_BINDING_CREDENTIALS + bindingName);
     }
 
     private ServiceManagerBindingResponse findBindingByName(String bindingName) {
@@ -390,7 +390,7 @@ public class ServiceManagerClient {
                     .orElse(null);
 
         } catch (RestClientResponseException e) {
-            throw new IllegalStateException("Failed to query service bindings: " + bindingName, e);
+            throw new IllegalStateException(Text.FAILED_TO_QUERY_SERVICE_BINDINGS + bindingName, e);
         }
     }
 
@@ -400,7 +400,7 @@ public class ServiceManagerClient {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new IllegalStateException(
-                    "Polling interrupted for " + resourceType + ": " + resourceName,
+                    Text.POLLING_INTERRUPTED_FOR + resourceType + Text.TWO_POINTS + resourceName,
                     e
             );
         }

@@ -1,6 +1,7 @@
 package com.example.lms.tenant.cloud.db.hibernate;
 
 import com.example.lms.tenant.cloud.db.hibernate.properties.MultiTenancyProperties;
+import com.example.lms.util.text.Text;
 import lombok.RequiredArgsConstructor;
 import org.hibernate.engine.jdbc.connections.spi.MultiTenantConnectionProvider;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -78,6 +79,6 @@ public class SchemaPerTenantConnectionProvider implements MultiTenantConnectionP
             return unwrapType.cast(this);
         }
 
-        throw new IllegalArgumentException("Unknown unwrap type: " + unwrapType);
+        throw new IllegalArgumentException(Text.UNKNOW_UNWRAP_TYPE + unwrapType);
     }
 }

@@ -263,7 +263,7 @@ public class CloudTenantSchemaProvisioningService {
                 } catch (InterruptedException interruptedException) {
                     Thread.currentThread().interrupt();
                     throw new IllegalStateException(
-                            "Interrupted while retrying Service Manager instance delete: " + instanceId,
+                            Text.INTERRUPTED_WHILE_RETRYING_SERVICE_MANAGER_INSTANCE_DELETE + instanceId,
                             interruptedException
                     );
                 }

@@ -6,6 +6,7 @@ import com.example.lms.saas.dto.SaasSubscriptionResponse;
 import com.example.lms.saas.service.SaasProvisioningService;
 import com.example.lms.tenant.context.TenantContext;
 import com.example.lms.tenant.model.TenantInfo;
+import com.example.lms.util.text.Text;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Profile;
@@ -69,17 +70,17 @@ public class SaasProvisioningController {
 
     @GetMapping("/dependencies")
     public ResponseEntity<List<SaasDependencyResponse>> getDependencies() {
-        log.info("Received SaaS dependencies callback");
+        log.info(Text.RECIEVED_SAAS_DEPENDENCIES_CALLBACK);
 
         try {
             ResponseEntity<List<SaasDependencyResponse>> response =
                     ResponseEntity.ok(service.getDependencies());
 
-            log.info("SaaS dependencies callback finished successfully");
+            log.info(Text.SAAS_DEPENDENCIES_CALLBACK_FINISHED_SUCCESSFULLY);
 
             return response;
         } catch (Exception ex) {
-            log.error("SaaS dependencies callback failed", ex);
+            log.error(Text.SAAS_DEPENDENCIES_CALLBACK_FAILED, ex);
             throw ex;
         }
     }

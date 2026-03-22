@@ -8,6 +8,8 @@ import org.springframework.stereotype.Component;
 import java.util.Properties;
 import java.util.concurrent.atomic.AtomicReference;
 
+import static java.util.Objects.isNull;
+
 @Component
 public class SmtpMailSenderFactory {
 
@@ -15,7 +17,7 @@ public class SmtpMailSenderFactory {
 
     public JavaMailSender getOrCreate(SmtpCredentials creds) {
         CacheEntry current = cache.get();
-        if (current != null && current.creds.equals(creds)) {
+        if (!isNull(current) && current.creds.equals(creds)) {
             return current.sender;
         }
 

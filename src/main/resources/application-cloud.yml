@@ -12,7 +12,6 @@ spring:
   jpa:
     properties:
       hibernate:
-#        default_schema: ${vcap.services.lms-hana-db.credentials.schema}
         show_sql: false
         format_sql: false
         type:

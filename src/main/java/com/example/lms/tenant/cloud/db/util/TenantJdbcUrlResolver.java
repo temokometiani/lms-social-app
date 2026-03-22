@@ -22,16 +22,16 @@ public class TenantJdbcUrlResolver {
             return jdbcUrl.replaceAll("currentschema=[^&;]*", Text.CURRENT_SCHEMA + normalizedSchema);
         }
 
-        if (jdbcUrl.contains("?")) {
-            return jdbcUrl + "&" + Text.CURRENT_SCHEMA + normalizedSchema;
+        if (jdbcUrl.contains(Text.QUESTION_MARK)) {
+            return jdbcUrl + Text.AND_MARK + Text.CURRENT_SCHEMA + normalizedSchema;
         }
 
         return jdbcUrl
-                + "?"
+                + Text.QUESTION_MARK
                 + Text.ENCRYPT
-                + "&"
+                + Text.AND_MARK
                 + Text.VALIDATE_CERTIFICATE
-                + "&"
+                + Text.AND_MARK
                 + Text.CURRENT_SCHEMA
                 + normalizedSchema;
     }

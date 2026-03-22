@@ -87,7 +87,7 @@ public class SaasProvisioningService {
     }
 
     public List<SaasDependencyResponse> getDependencies() {
-        log.info("SaaS dependencies requested");
+        log.info(Text.SAAS_DEPENDENCIES_REQUESTED);
 
         return List.of(
                 new SaasDependencyResponse(destinationServiceProperties.xsappname())
