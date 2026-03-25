@@ -2,7 +2,7 @@ package com.example.lms.tenant.cloud.service;
 
 import com.example.lms.tenant.cloud.config.properties.ServiceManagerProperties;
 import com.example.lms.tenant.cloud.dto.ServiceManagerTokenResponse;
-import com.example.lms.util.text.Text;
+import com.example.lms.util.text.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.*;
@@ -24,10 +24,10 @@ public class ServiceManagerTokenService {
     public String getAccessToken() {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
-        headers.set(Text.AUTHORIZATION, Text.BASIC + basicAuthValue());
+        headers.set(HttpConstants .AUTHORIZATION, HttpConstants .BASIC + basicAuthValue());
 
         MultiValueMap<String, String> body = new LinkedMultiValueMap<>();
-        body.add(Text.GRANT_TYPE, Text.CLIENT_CREDENTIALS);
+        body.add(ServiceManagerConstants.GRANT_TYPE, ServiceManagerConstants.CLIENT_CREDENTIALS);
 
         HttpEntity<MultiValueMap<String, String>> request = new HttpEntity<>(body, headers);
 
@@ -41,7 +41,7 @@ public class ServiceManagerTokenService {
         ServiceManagerTokenResponse tokenResponse = response.getBody();
 
         if (isNull(tokenResponse) || isNull(tokenResponse.accessToken()) || tokenResponse.accessToken().isBlank()) {
-            throw new IllegalStateException(Text.FAILED_TO_OBTAIN_SERVICE_MANAGER_ACCESS_TOKEN);
+            throw new IllegalStateException(ServiceManagerConstants.FAILED_TO_OBTAIN_SERVICE_MANAGER_ACCESS_TOKEN);
         }
 
         return tokenResponse.accessToken();

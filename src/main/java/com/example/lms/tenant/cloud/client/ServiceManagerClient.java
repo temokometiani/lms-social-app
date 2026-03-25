@@ -8,7 +8,7 @@ import com.example.lms.tenant.cloud.dto.ServiceManagerCreateBindingRequest;
 import com.example.lms.tenant.cloud.dto.ServiceManagerCreateInstanceRequest;
 import com.example.lms.tenant.cloud.dto.ServiceManagerResourceResponse;
 import com.example.lms.tenant.cloud.service.ServiceManagerTokenService;
-import com.example.lms.util.text.Text;
+import com.example.lms.util.text.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Profile;
@@ -53,7 +53,7 @@ public class ServiceManagerClient {
 
         try {
             ResponseEntity<ServiceManagerResourceResponse> response = restTemplate.exchange(
-                    serviceManagerProperties.url() + Text.INSTANCES_PATH,
+                    serviceManagerProperties.url() + ServiceManagerConstants.INSTANCES_PATH,
                     HttpMethod.POST,
                     entity,
                     ServiceManagerResourceResponse.class
@@ -74,13 +74,13 @@ public class ServiceManagerClient {
 
             if (isNull(body)) {
                 throw new IllegalStateException(
-                        Text.SERVICE_MANAGER_RETURNED_EMPTY_BODY_FOR_INSTANCE_CREATION + request.name()
+                        ServiceManagerConstants.SERVICE_MANAGER_RETURNED_EMPTY_BODY_FOR_INSTANCE_CREATION + request.name()
                 );
             }
 
             if (isNull(body.id()) || body.id().isBlank()) {
                 throw new IllegalStateException(
-                        Text.SERVICE_MANAGER_RETURNED_INSTANCE_RESPONSE_WITHOUT_ID + request.name()
+                        ServiceManagerConstants.SERVICE_MANAGER_RETURNED_INSTANCE_RESPONSE_WITHOUT_ID + request.name()
                 );
             }
 
@@ -122,7 +122,7 @@ public class ServiceManagerClient {
 
         try {
             ResponseEntity<ServiceManagerBindingResponse> response = restTemplate.exchange(
-                    serviceManagerProperties.url() + Text.BINDINGS_PATH,
+                    serviceManagerProperties.url() + ServiceManagerConstants.BINDINGS_PATH,
                     HttpMethod.POST,
                     entity,
                     ServiceManagerBindingResponse.class
@@ -144,13 +144,13 @@ public class ServiceManagerClient {
 
             if (isNull(body)) {
                 throw new IllegalStateException(
-                        Text.SERVICE_MANAGER_RETURNED_EMPTY_BODY_FOR_BINDING_CREATION + request.name()
+                        ServiceManagerConstants.SERVICE_MANAGER_RETURNED_EMPTY_BODY_FOR_BINDING_CREATION + request.name()
                 );
             }
 
             if (isNull(body.id()) || body.id().isBlank()) {
                 throw new IllegalStateException(
-                        Text.SERVICE_MANAGER_RETURNED_BINDING_RESPONSE_WITHOUT_ID + request.name()
+                        ServiceManagerConstants.SERVICE_MANAGER_RETURNED_BINDING_RESPONSE_WITHOUT_ID + request.name()
                 );
             }
 
@@ -181,7 +181,7 @@ public class ServiceManagerClient {
 
     public void deleteServiceBinding(String bindingId) {
         if (isNull(bindingId) || bindingId.isBlank()) {
-            throw new IllegalArgumentException(Text.SERVICE_MANAGER_INSTANCE_ID_MUST_NOT_BE_BLANK);
+            throw new IllegalArgumentException(ServiceManagerConstants.SERVICE_MANAGER_INSTANCE_ID_MUST_NOT_BE_BLANK);
         }
 
         log.info("Deleting Service Manager binding: bindingId={}", bindingId);
@@ -189,7 +189,7 @@ public class ServiceManagerClient {
         HttpEntity<Void> entity = new HttpEntity<>(authorizedJsonHeaders());
 
         restTemplate.exchange(
-                serviceManagerProperties.url() + Text.BINDINGS_PATH + Text.SLASH + bindingId,
+                serviceManagerProperties.url() + ServiceManagerConstants.BINDINGS_PATH + CommonConstants.SLASH + bindingId,
                 HttpMethod.DELETE,
                 entity,
                 Void.class
@@ -200,7 +200,7 @@ public class ServiceManagerClient {
 
     public void deleteServiceInstance(String instanceId) {
         if (isNull(instanceId) || instanceId.isBlank()) {
-            throw new IllegalArgumentException(Text.SERVICE_MANAGER_INSTANCE_ID_MUST_NOT_BE_BLANK);
+            throw new IllegalArgumentException(ServiceManagerConstants.SERVICE_MANAGER_INSTANCE_ID_MUST_NOT_BE_BLANK);
         }
 
         log.info("Deleting Service Manager instance: instanceId={}", instanceId);
@@ -208,7 +208,7 @@ public class ServiceManagerClient {
         HttpEntity<Void> entity = new HttpEntity<>(authorizedJsonHeaders());
 
         restTemplate.exchange(
-                serviceManagerProperties.url() + Text.INSTANCES_PATH + Text.SLASH + instanceId,
+                serviceManagerProperties.url() + ServiceManagerConstants.INSTANCES_PATH + CommonConstants.SLASH + instanceId,
                 HttpMethod.DELETE,
                 entity,
                 Void.class
@@ -219,33 +219,33 @@ public class ServiceManagerClient {
 
     private void validateCreateInstanceRequest(ServiceManagerCreateInstanceRequest request) {
         if (isNull(request)) {
-            throw new IllegalArgumentException(Text.SERVICE_MANAGER_CREATE_INSTANCE_REQUEST_MUST_NOT_BE_NULL);
+            throw new IllegalArgumentException(ServiceManagerConstants.SERVICE_MANAGER_CREATE_INSTANCE_REQUEST_MUST_NOT_BE_NULL);
         }
 
         if (isNull(request.name()) || request.name().isBlank()) {
-            throw new IllegalStateException(Text.SERVICE_MANAGER_INSTANCE_NAME_IS_MISSING);
+            throw new IllegalStateException(ServiceManagerConstants.SERVICE_MANAGER_INSTANCE_NAME_IS_MISSING);
         }
 
         if (isNull(request.servicePlanId()) || request.servicePlanId().isBlank()) {
-            throw new IllegalStateException(Text.SERVICE_MANAGER_SERVICE_PLAN_ID_IS_MISSING);
+            throw new IllegalStateException(ServiceManagerConstants.SERVICE_MANAGER_SERVICE_PLAN_ID_IS_MISSING);
         }
 
         if (isNull(request.spaceGuid()) || request.spaceGuid().isBlank()) {
-            throw new IllegalStateException(Text.SERVICE_MANAGER_SPACE_GUID_IS_MISSING);
+            throw new IllegalStateException(ServiceManagerConstants.SERVICE_MANAGER_SPACE_GUID_IS_MISSING);
         }
     }
 
     private void validateCreateBindingRequest(ServiceManagerCreateBindingRequest request) {
         if (isNull(request)) {
-            throw new IllegalArgumentException(Text.SERVICE_MANAGER_CREATE_BINDING_REQUEST_MUST_NOT_BE_NULL);
+            throw new IllegalArgumentException(ServiceManagerConstants.SERVICE_MANAGER_CREATE_BINDING_REQUEST_MUST_NOT_BE_NULL);
         }
 
         if (isNull(request.name()) || request.name().isBlank()) {
-            throw new IllegalStateException(Text.SERVICE_MANAGER_BINDING_NAME_IS_MISSING);
+            throw new IllegalStateException(ServiceManagerConstants.SERVICE_MANAGER_BINDING_NAME_IS_MISSING);
         }
 
         if (isNull(request.serviceInstanceId()) || request.serviceInstanceId().isBlank()) {
-            throw new IllegalStateException(Text.SERVICE_MANAGER_SERVICE_INSTANCE_ID_IS_MISSING);
+            throw new IllegalStateException(ServiceManagerConstants.SERVICE_MANAGER_SERVICE_INSTANCE_ID_IS_MISSING);
         }
     }
 
@@ -257,14 +257,11 @@ public class ServiceManagerClient {
     }
 
     private ServiceManagerResourceResponse pollInstanceUntilReady(String instanceName) {
-        int maxAttempts = 15;
-        long sleepMs = 7000;
-
-        for (int attempt = 1; attempt <= maxAttempts; attempt++) {
+        for (int attempt = 1; attempt <= ServiceManagerConstants.INSTANCE_POLL_MAX_ATTEMPTS; attempt++) {
             ServiceManagerResourceResponse instance = findInstanceByName(instanceName);
 
-            if (instance != null
-                    && instance.id() != null
+            if (!isNull(instance)
+                    && !isNull(instance.id())
                     && !instance.id().isBlank()
                     && instance.ready()
                     && instance.usable()) {
@@ -279,12 +276,12 @@ public class ServiceManagerClient {
                 return instance;
             }
 
-            if (instance != null) {
+            if (!isNull(instance)) {
                 log.info(
                         "Instance not ready yet, retrying: name={}, attempt={}/{}, id={}, ready={}, usable={}",
                         instanceName,
                         attempt,
-                        maxAttempts,
+                        ServiceManagerConstants.INSTANCE_POLL_MAX_ATTEMPTS,
                         instance.id(),
                         instance.ready(),
                         instance.usable()
@@ -294,12 +291,12 @@ public class ServiceManagerClient {
                         "Instance not found yet, retrying: name={}, attempt={}/{}",
                         instanceName,
                         attempt,
-                        maxAttempts
+                        ServiceManagerConstants.INSTANCE_POLL_MAX_ATTEMPTS
                 );
             }
 
-            if (attempt < maxAttempts) {
-                sleep(sleepMs, Text.INSTANCE, instanceName);
+            if (attempt < ServiceManagerConstants.INSTANCE_POLL_MAX_ATTEMPTS) {
+                sleep(ServiceManagerConstants.POLL_SLEEP_MS, ServiceManagerConstants.INSTANCE, instanceName);
             }
         }
 
@@ -307,7 +304,7 @@ public class ServiceManagerClient {
     }
 
     private ServiceManagerResourceResponse findInstanceByName(String instanceName) {
-        var url = serviceManagerProperties.url() + Text.INSTANCES_PATH;
+        var url = serviceManagerProperties.url() + ServiceManagerConstants.INSTANCES_PATH;
 
         try {
             ResponseEntity<ServiceInstanceListResponse> response =
@@ -320,7 +317,7 @@ public class ServiceManagerClient {
 
             ServiceInstanceListResponse body = response.getBody();
 
-            if (body == null || CollectionUtils.isEmpty(body.items())) {
+            if (isNull(body) || CollectionUtils.isEmpty(body.items())) {
                 return null;
             }
 
@@ -330,21 +327,18 @@ public class ServiceManagerClient {
                     .orElse(null);
 
         } catch (RestClientResponseException e) {
-            throw new IllegalStateException(Text.FAILED_TO_QUERY_SERVICE_INSTANCES + instanceName, e);
+            throw new IllegalStateException(ServiceManagerConstants.FAILED_TO_QUERY_SERVICE_INSTANCES + instanceName, e);
         }
     }
 
     private ServiceManagerBindingResponse pollBindingUntilReady(String bindingName) {
-        int maxAttempts = 5;
-        long sleepMs = 7000;
-
-        for (int attempt = 1; attempt <= maxAttempts; attempt++) {
+        for (int attempt = 1; attempt <= ServiceManagerConstants.BINDING_POLL_MAX_ATTEMPTS; attempt++) {
             ServiceManagerBindingResponse binding = findBindingByName(bindingName);
 
-            if (binding != null
-                    && binding.id() != null
+            if (!isNull(binding)
+                    && !isNull(binding.id())
                     && !binding.id().isBlank()
-                    && binding.credentials() != null
+                    && !isNull(binding.credentials())
                     && !binding.credentials().isEmpty()) {
 
                 log.info("Binding fully ready: name={}, bindingId={}", bindingName, binding.id());
@@ -355,19 +349,19 @@ public class ServiceManagerClient {
                     "Binding not fully ready yet, retrying: name={}, attempt={}/{}",
                     bindingName,
                     attempt,
-                    maxAttempts
+                    ServiceManagerConstants.BINDING_POLL_MAX_ATTEMPTS
             );
 
-            if (attempt < maxAttempts) {
-                sleep(sleepMs, Text.BINDING, bindingName);
+            if (attempt < ServiceManagerConstants.BINDING_POLL_MAX_ATTEMPTS) {
+                sleep(ServiceManagerConstants.POLL_SLEEP_MS, ServiceManagerConstants.BINDING, bindingName);
             }
         }
 
-        throw new IllegalStateException(Text.TIMED_OUT_WAITING_FOR_BINDING_CREDENTIALS + bindingName);
+        throw new IllegalStateException(ServiceManagerConstants.TIMED_OUT_WAITING_FOR_BINDING_CREDENTIALS + bindingName);
     }
 
     private ServiceManagerBindingResponse findBindingByName(String bindingName) {
-        var url = serviceManagerProperties.url() + Text.BINDINGS_PATH;
+        var url = serviceManagerProperties.url() + ServiceManagerConstants.BINDINGS_PATH;
 
         try {
             ResponseEntity<ServiceManagerBindingListResponse> response =
@@ -380,7 +374,7 @@ public class ServiceManagerClient {
 
             ServiceManagerBindingListResponse body = response.getBody();
 
-            if (body == null || CollectionUtils.isEmpty(body.items())) {
+            if (isNull(body) || CollectionUtils.isEmpty(body.items())) {
                 return null;
             }
 
@@ -390,7 +384,7 @@ public class ServiceManagerClient {
                     .orElse(null);
 
         } catch (RestClientResponseException e) {
-            throw new IllegalStateException(Text.FAILED_TO_QUERY_SERVICE_BINDINGS + bindingName, e);
+            throw new IllegalStateException(ServiceManagerConstants.FAILED_TO_QUERY_SERVICE_BINDINGS + bindingName, e);
         }
     }
 
@@ -400,7 +394,7 @@ public class ServiceManagerClient {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new IllegalStateException(
-                    Text.POLLING_INTERRUPTED_FOR + resourceType + Text.TWO_POINTS + resourceName,
+                    ServiceManagerConstants.POLLING_INTERRUPTED_FOR + resourceType + CommonConstants.TWO_POINTS + resourceName,
                     e
             );
         }

@@ -2,7 +2,7 @@ package com.example.lms.tenant.cloud.db.service;
 
 import com.example.lms.tenant.cloud.db.dto.TenantDatabaseCredentials;
 import com.example.lms.tenant.cloud.dto.ServiceManagerBindingResponse;
-import com.example.lms.util.text.Text;
+import com.example.lms.util.text.*;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 
@@ -16,20 +16,20 @@ public class TenantDatabaseCredentialsResolver {
 
     public TenantDatabaseCredentials resolve(ServiceManagerBindingResponse bindingResponse) {
         if (isNull(bindingResponse)) {
-            throw new IllegalArgumentException(Text.SERVICE_MANAGER_BINDING_RESPONSE_MUST_NOT_BE_NULL);
+            throw new IllegalArgumentException(ServiceManagerConstants.SERVICE_MANAGER_BINDING_RESPONSE_MUST_NOT_BE_NULL);
         }
 
         Map<String, Object> credentials = bindingResponse.credentials();
         if (isNull(credentials) || credentials.isEmpty()) {
-            throw new IllegalStateException(Text.TENANT_BINDING_CREDENTIALS_ARE_MISSING);
+            throw new IllegalStateException(DatabaseConstants.TENANT_BINDING_CREDENTIALS_ARE_MISSING);
         }
 
         return new TenantDatabaseCredentials(
-                getRequired(credentials, Text.URL),
-                getRequired(credentials, Text.USER),
-                getRequired(credentials, Text.PASSWORD),
-                getRequired(credentials, Text.SCHEMA),
-                Text.DRIVER_CLASS_NAME
+                getRequired(credentials, CommonConstants.URL),
+                getRequired(credentials, DatabaseConstants.USER),
+                getRequired(credentials, DatabaseConstants.PASSWORD),
+                getRequired(credentials, DatabaseConstants.SCHEMA),
+                DatabaseConstants.DRIVER_CLASS_NAME
         );
     }
 
@@ -37,7 +37,7 @@ public class TenantDatabaseCredentialsResolver {
         Object value = credentials.get(key);
 
         if (isNull(value) || value.toString().isBlank()) {
-            throw new IllegalStateException(Text.MISSING_TENANT_DB_CREDENTIAL + key);
+            throw new IllegalStateException(DatabaseConstants.MISSING_TENANT_DB_CREDENTIAL + key);
         }
 
         return value.toString();

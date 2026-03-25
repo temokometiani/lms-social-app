@@ -2,7 +2,7 @@ package com.example.lms.tenant.local.service;
 
 import com.example.lms.tenant.local.dto.LocalTenantProvisioningResponse;
 import com.example.lms.tenant.schema.service.LocalTenantSchemaService;
-import com.example.lms.util.text.Text;
+import com.example.lms.util.text.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
@@ -20,7 +20,7 @@ public class LocalTenantProvisioningService {
         return new LocalTenantProvisioningResponse(
                 tenantId,
                 schemaName,
-                Text.STATUS_CREATED
+                DestinationConstants .STATUS_CREATED
         );
     }
 
@@ -30,7 +30,7 @@ public class LocalTenantProvisioningService {
         return new LocalTenantProvisioningResponse(
                 tenantId,
                 schemaName,
-                Text.STATUS_DELETED
+                DestinationConstants .STATUS_DELETED
         );
     }
 }

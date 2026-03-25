@@ -2,7 +2,7 @@ package com.example.lms.tenant.cloud.service;
 
 import com.example.lms.tenant.cloud.db.model.TenantProvisioningEntity;
 import com.example.lms.tenant.cloud.db.repository.TenantProvisioningRepository;
-import com.example.lms.util.text.Text;
+import com.example.lms.util.text.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
@@ -23,7 +23,7 @@ public class CloudTenantProvisioningPersistenceService {
     public TenantProvisioningEntity findByTenantId(String tenantId) {
         return repository.findById(tenantId)
                 .orElseThrow(() -> new IllegalStateException(
-                        Text.TENANT_PROVISIONING_NOT_FOUND_FOR_TENANTID + tenantId
+                        DatabaseConstants.TENANT_PROVISIONING_NOT_FOUND_FOR_TENANTID + tenantId
                 ));
     }
 

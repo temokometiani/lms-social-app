@@ -12,7 +12,7 @@ import com.example.lms.tenant.cloud.dto.ServiceManagerBindingResponse;
 import com.example.lms.tenant.cloud.dto.ServiceManagerCreateBindingRequest;
 import com.example.lms.tenant.cloud.dto.ServiceManagerCreateInstanceRequest;
 import com.example.lms.tenant.cloud.dto.ServiceManagerResourceResponse;
-import com.example.lms.util.text.Text;
+import com.example.lms.util.text.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Profile;
@@ -87,7 +87,7 @@ public class CloudTenantSchemaProvisioningService {
                     serviceManagerClient.createServiceInstance(createInstanceRequest);
 
             if (isNull(instanceResponse) || isNull(instanceResponse.id()) || instanceResponse.id().isBlank()) {
-                throw new IllegalStateException(Text.FAILED_TO_CREATE_HANA_SERVICE_INSTANCE);
+                throw new IllegalStateException(ServiceManagerConstants.FAILED_TO_CREATE_HANA_SERVICE_INSTANCE);
             }
 
             instanceId = instanceResponse.id();
@@ -105,7 +105,7 @@ public class CloudTenantSchemaProvisioningService {
                     serviceManagerClient.createServiceBinding(createBindingRequest);
 
             if (isNull(bindingResponse) || isNull(bindingResponse.id()) || bindingResponse.id().isBlank()) {
-                throw new IllegalStateException(Text.FAILED_TO_CREATE_TENANT_HANA_SERVICE_BINDING);
+                throw new IllegalStateException(ServiceManagerConstants.FAILED_TO_CREATE_TENANT_HANA_SERVICE_BINDING);
             }
 
             bindingId = bindingResponse.id();
@@ -263,7 +263,7 @@ public class CloudTenantSchemaProvisioningService {
                 } catch (InterruptedException interruptedException) {
                     Thread.currentThread().interrupt();
                     throw new IllegalStateException(
-                            Text.INTERRUPTED_WHILE_RETRYING_SERVICE_MANAGER_INSTANCE_DELETE + instanceId,
+                            ServiceManagerConstants.INTERRUPTED_WHILE_RETRYING_SERVICE_MANAGER_INSTANCE_DELETE + instanceId,
                             interruptedException
                     );
                 }

@@ -3,7 +3,7 @@ package com.example.lms.btp.destination;
 import com.example.lms.btp.destination.dto.DestinationConfigurationDto;
 import com.example.lms.btp.destination.dto.DestinationCreateRequest;
 import com.example.lms.btp.smtp.SmtpCredentials;
-import com.example.lms.util.text.Text;
+import com.example.lms.util.text.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Profile;
@@ -30,9 +30,9 @@ public class SubscriberDestinationProvisioningService {
 
         DestinationConfigurationDto configuration = new DestinationConfigurationDto();
         configuration.setName(destinationName);
-        configuration.setType(Text.HTTP);
-        configuration.setProxyType(Text.INTERNET);
-        configuration.setAuthentication(Text.NO_AUTHENTICATION);
+        configuration.setType(HttpConstants .HTTP);
+        configuration.setProxyType(HttpConstants .INTERNET);
+        configuration.setAuthentication(HttpConstants .NO_AUTHENTICATION);
         configuration.setHost(providerCredentials.host());
         configuration.setPort(providerCredentials.port());
         configuration.setUsername(providerCredentials.username());

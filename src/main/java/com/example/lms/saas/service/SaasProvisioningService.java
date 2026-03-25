@@ -9,12 +9,14 @@ import com.example.lms.saas.dto.SaasSubscriptionRequest;
 import com.example.lms.saas.dto.SaasSubscriptionResponse;
 import com.example.lms.tenant.cloud.dto.CloudTenantProvisioningResult;
 import com.example.lms.tenant.cloud.service.CloudTenantSchemaProvisioningService;
-import com.example.lms.util.text.Text;
+import com.example.lms.util.text.CommonConstants;
+import com.example.lms.util.text.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import java.util.List;
 
@@ -58,12 +60,12 @@ public class SaasProvisioningService {
                 provisioningResult.serviceBindingId()
         );
 
-        String host = subdomain + Text.DASH + properties.appName();
-        String url = Text.HTTPS_SCHEME
-                + host
-                + Text.POINT
-                + properties.domain()
-                + normalizePath(properties.step2Endpoint());
+        String host = subdomain + CommonConstants.DASH + properties.appName();
+        String url = UriComponentsBuilder.newInstance()
+                .scheme("https")
+                .host(host + CommonConstants.POINT + properties.domain())
+                .path(normalizePath(properties.step2Endpoint()))
+                .toUriString();
 
         return SaasSubscriptionResponse.of(url);
     }
@@ -87,7 +89,7 @@ public class SaasProvisioningService {
     }
 
     public List<SaasDependencyResponse> getDependencies() {
-        log.info(Text.SAAS_DEPENDENCIES_REQUESTED);
+        log.info(SaasConstants .SAAS_DEPENDENCIES_REQUESTED);
 
         return List.of(
                 new SaasDependencyResponse(destinationServiceProperties.xsappname())
@@ -96,13 +98,13 @@ public class SaasProvisioningService {
 
     private String resolveSubdomain(SaasSubscriptionRequest request) {
         if (isNull(request)) {
-            throw new IllegalArgumentException(Text.SUBSCRIPTION_REQUESTBODY_MISSING);
+            throw new IllegalArgumentException(SaasConstants .SUBSCRIPTION_REQUESTBODY_MISSING);
         }
 
         String subdomain = request.tenantSubdomain();
 
         if (!StringUtils.hasText(subdomain)) {
-            throw new IllegalArgumentException(Text.MISSING_TENANT_SUBDOMAIN);
+            throw new IllegalArgumentException(SaasConstants .MISSING_TENANT_SUBDOMAIN);
         }
 
         return subdomain;
@@ -110,13 +112,13 @@ public class SaasProvisioningService {
 
     private String normalizePath(String path) {
         if (!StringUtils.hasText(path)) {
-            return Text.EMPTY;
+            return CommonConstants.EMPTY;
         }
 
-        if (path.startsWith(Text.SLASH)) {
+        if (path.startsWith(CommonConstants.SLASH)) {
             return path;
         }
 
-        return Text.SLASH + path;
+        return CommonConstants.SLASH + path;
     }
 }

@@ -1,6 +1,6 @@
 package com.example.lms.tenant.cloud.service;
 
-import com.example.lms.util.text.Text;
+import com.example.lms.util.text.*;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 
@@ -11,11 +11,11 @@ import static java.util.Objects.isNull;
 public class CloudTenantResourceNameService {
 
     public String buildInstanceName(String tenantId) {
-        return Text.INSTANCE_PREFIX + normalize(tenantId);
+        return ServiceManagerConstants.INSTANCE_PREFIX + normalize(tenantId);
     }
 
     public String buildBindingName(String tenantId) {
-        return Text.BINDING_PREFIX + normalize(tenantId);
+        return ServiceManagerConstants.BINDING_PREFIX + normalize(tenantId);
     }
 
     private String normalize(String value) {

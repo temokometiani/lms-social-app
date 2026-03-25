@@ -1,6 +1,6 @@
 package com.example.lms.tenant.schema.util;
 
-import com.example.lms.util.text.Text;
+import com.example.lms.util.text.*;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -13,6 +13,6 @@ public class TenantSchemaNameResolver {
                 .replace("-", "_")
                 .replaceAll("[^a-z0-9_]", "_");
 
-        return Text.PREFIX + normalizedTenantId;
+        return DatabaseConstants.PREFIX + normalizedTenantId;
     }
 }

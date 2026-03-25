@@ -2,7 +2,7 @@ package com.example.lms.btp.destination;
 
 import com.example.lms.btp.destination.dto.DestinationCreateRequest;
 import com.example.lms.btp.destination.dto.DestinationDto;
-import com.example.lms.util.text.Text;
+import com.example.lms.util.text.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpHeaders;
@@ -33,12 +33,12 @@ public class DestinationServiceClient {
         try {
             return restClient.get()
                     .uri(uri)
-                    .header(HttpHeaders.AUTHORIZATION, Text.BEARER_PREFIX + bearerToken)
+                    .header(HttpHeaders.AUTHORIZATION, HttpConstants .BEARER_PREFIX + bearerToken)
                     .retrieve()
                     .body(DestinationDto.class);
         } catch (HttpClientErrorException.NotFound ex) {
             throw new DestinationNotFoundException(
-                    Text.DESTINATION_NOT_FOUND + destinationName,
+                    DestinationConstants.DESTINATION_NOT_FOUND + destinationName,
                     ex
             );
         }
@@ -52,16 +52,16 @@ public class DestinationServiceClient {
         URI uri = UriComponentsBuilder
                 .fromUriString(destinationBaseUri)
                 .pathSegment(
-                        Text.DESTINATION_CONFIGURATION_SEGMENT,
-                        Text.API_VERSION_V1_SEGMENT,
-                        Text.SUBACCOUNT_DESTINATIONS_SEGMENT
+                        DestinationConstants .DESTINATION_CONFIGURATION_SEGMENT,
+                        DestinationConstants .API_VERSION_V1_SEGMENT,
+                        DestinationConstants .SUBACCOUNT_DESTINATIONS_SEGMENT
                 )
                 .build(true)
                 .toUri();
 
         restClient.post()
                 .uri(uri)
-                .header(HttpHeaders.AUTHORIZATION, Text.BEARER_PREFIX + bearerToken)
+                .header(HttpHeaders.AUTHORIZATION, HttpConstants .BEARER_PREFIX + bearerToken)
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(request)
                 .retrieve()
@@ -77,7 +77,7 @@ public class DestinationServiceClient {
 
         restClient.delete()
                 .uri(uri)
-                .header(HttpHeaders.AUTHORIZATION, Text.BEARER_PREFIX + bearerToken)
+                .header(HttpHeaders.AUTHORIZATION, HttpConstants .BEARER_PREFIX + bearerToken)
                 .retrieve()
                 .toBodilessEntity();
     }
@@ -89,9 +89,9 @@ public class DestinationServiceClient {
         return UriComponentsBuilder
                 .fromUriString(destinationBaseUri)
                 .pathSegment(
-                        Text.DESTINATION_CONFIGURATION_SEGMENT,
-                        Text.API_VERSION_V1_SEGMENT,
-                        Text.SUBACCOUNT_DESTINATIONS_SEGMENT,
+                        DestinationConstants .DESTINATION_CONFIGURATION_SEGMENT,
+                        DestinationConstants .API_VERSION_V1_SEGMENT,
+                        DestinationConstants .SUBACCOUNT_DESTINATIONS_SEGMENT,
                         encodedDestinationName
                 )
                 .build(true)

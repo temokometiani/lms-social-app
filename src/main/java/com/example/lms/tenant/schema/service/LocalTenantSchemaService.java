@@ -1,7 +1,7 @@
 package com.example.lms.tenant.schema.service;
 
 import com.example.lms.tenant.schema.util.TenantSchemaNameResolver;
-import com.example.lms.util.text.Text;
+import com.example.lms.util.text.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Profile;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -18,7 +18,7 @@ public class LocalTenantSchemaService {
     public String createSchema(String tenantId) {
         String schemaName = schemaNameResolver.resolveSchemaName(tenantId);
 
-        jdbcTemplate.execute(Text.CREATE_SCHEMA_PREFIX + schemaName);
+        jdbcTemplate.execute(DatabaseConstants.CREATE_SCHEMA_PREFIX + schemaName);
 
         return schemaName;
     }
@@ -26,7 +26,7 @@ public class LocalTenantSchemaService {
     public String dropSchema(String tenantId) {
         String schemaName = schemaNameResolver.resolveSchemaName(tenantId);
 
-        jdbcTemplate.execute(Text.DROP_SCHEMA_PREFIX + schemaName + Text.CASCADE);
+        jdbcTemplate.execute(DatabaseConstants.DROP_SCHEMA_PREFIX + schemaName + DatabaseConstants.CASCADE);
 
         return schemaName;
     }

@@ -1,7 +1,7 @@
 package com.example.lms.tenant.cloud.db.routing;
 
 import com.example.lms.tenant.cloud.db.dto.TenantDatabaseCredentials;
-import com.example.lms.util.text.Text;
+import com.example.lms.util.text.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Profile;
@@ -29,16 +29,16 @@ public class TenantProvisioningDataSourceDetailsServiceImpl
                 resultSet -> {
                     if (!resultSet.next()) {
                         throw new IllegalStateException(
-                                Text.TENANT_PROVISIONING_NOT_FOUND_FOR_TENANTID + tenantId
+                                DatabaseConstants.TENANT_PROVISIONING_NOT_FOUND_FOR_TENANTID + tenantId
                         );
                     }
 
                     return new TenantDatabaseCredentials(
-                            resultSet.getString(Text.DB_URL),
-                            resultSet.getString(Text.DB_USERNAME),
-                            resultSet.getString(Text.DB_PASSWORD),
-                            resultSet.getString(Text.SCHEMA_NAME),
-                            resultSet.getString(Text.DRIVER_CLASS_NAMING)
+                            resultSet.getString(DatabaseConstants.DB_URL),
+                            resultSet.getString(DatabaseConstants.DB_USERNAME),
+                            resultSet.getString(DatabaseConstants.DB_PASSWORD),
+                            resultSet.getString(DatabaseConstants.SCHEMA_NAME),
+                            resultSet.getString(DatabaseConstants.DRIVER_CLASS_NAMING)
                     );
                 },
                 tenantId

@@ -1,6 +1,6 @@
 package com.example.lms.btp.smtp;
 
-import com.example.lms.util.text.Text;
+import com.example.lms.util.text.*;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.stereotype.Component;
@@ -34,8 +34,8 @@ public class SmtpMailSenderFactory {
         sender.setPassword(creds.password());
 
         Properties props = sender.getJavaMailProperties();
-        props.put(Text.MAIL_SMTP_STARTTLS_ENABLED, Text.TRUE);
-        props.put(Text.MAIL_SMTP_STARTTLS_REQIRED, Text.TRUE);
+        props.put(MailConstants.MAIL_SMTP_STARTTLS_ENABLED, Boolean.TRUE.toString());
+        props.put(MailConstants.MAIL_SMTP_STARTTLS_REQUIRED, Boolean.TRUE.toString());
         return sender;
     }
 

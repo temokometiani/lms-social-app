@@ -2,7 +2,7 @@ package com.example.lms.tenant.cloud.db.service;
 
 import com.example.lms.tenant.cloud.db.dto.TenantDatabaseCredentials;
 import com.example.lms.tenant.cloud.db.util.TenantJdbcUrlResolver;
-import com.example.lms.util.text.Text;
+import com.example.lms.util.text.*;
 import com.zaxxer.hikari.HikariDataSource;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Profile;
@@ -26,9 +26,9 @@ public class TenantDataSourceFactory {
         );
         dataSource.setUsername(credentials.username());
         dataSource.setPassword(credentials.password());
-        dataSource.setMaximumPoolSize(Text.TENANT_MAXIMUM_POOL_SIZE);
-        dataSource.setMinimumIdle(Text.TENANT_MINIMUM_IDLE);
-        dataSource.setPoolName(Text.TENANT_POOL_NAME_PREFIX + credentials.schema());
+        dataSource.setMaximumPoolSize(DatabaseConstants.TENANT_MAXIMUM_POOL_SIZE);
+        dataSource.setMinimumIdle(DatabaseConstants.TENANT_MINIMUM_IDLE);
+        dataSource.setPoolName(DatabaseConstants.TENANT_POOL_NAME_PREFIX + credentials.schema());
 
         return dataSource;
     }

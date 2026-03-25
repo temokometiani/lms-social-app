@@ -1,7 +1,7 @@
 package com.example.lms.tenant.cloud.db.service;
 
 import com.example.lms.tenant.cloud.db.dto.TenantDatabaseCredentials;
-import com.example.lms.util.text.Text;
+import com.example.lms.util.text.*;
 import com.zaxxer.hikari.HikariDataSource;
 import liquibase.Contexts;
 import liquibase.LabelExpression;
@@ -35,16 +35,16 @@ public class TenantLiquibaseService {
             database.setLiquibaseSchemaName(credentials.schema());
 
             Liquibase liquibase = new Liquibase(
-                    Text.TENANT_CHANGELOG,
+                    LiquibaseConstants .TENANT_CHANGELOG,
                     new ClassLoaderResourceAccessor(),
                     database
             );
 
-            liquibase.update(new Contexts(Text.HANA_CONTEXT), new LabelExpression());
+            liquibase.update(new Contexts(LiquibaseConstants .HANA_CONTEXT), new LabelExpression());
 
         } catch (Exception e) {
             throw new IllegalStateException(
-                    Text.FAILED_TO_RUN_LIQUIBASE_FOR_TENANT_SCHEMA + credentials.schema(),
+                    LiquibaseConstants .FAILED_TO_RUN_LIQUIBASE_FOR_TENANT_SCHEMA + credentials.schema(),
                     e
             );
         } finally {

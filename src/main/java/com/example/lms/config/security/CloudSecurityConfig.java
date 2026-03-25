@@ -4,7 +4,8 @@ import com.example.lms.config.security.order.SecurityOrder;
 import com.example.lms.config.security.paths.SecurityPaths;
 import com.example.lms.enums.Role;
 import com.example.lms.tenant.filter.TenantContextFilter;
-import com.example.lms.util.text.Text;
+import com.example.lms.util.text.CommonConstants;
+import com.example.lms.util.text.*;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
@@ -95,7 +96,7 @@ public class CloudSecurityConfig {
         JwtAuthenticationConverter authenticationConverter = new JwtAuthenticationConverter();
 
         authenticationConverter.setJwtGrantedAuthoritiesConverter(jwt -> {
-            Object authoritiesObj = jwt.getClaims().get(Text.AUTHORITIES);
+            Object authoritiesObj = jwt.getClaims().get(SecurityConstants .AUTHORITIES);
 
             if (!(authoritiesObj instanceof Collection<?> authorities)) {
                 return Collections.emptyList();
@@ -103,7 +104,7 @@ public class CloudSecurityConfig {
 
             return authorities.stream()
                     .map(Object::toString)
-                    .map(a -> a.substring(a.lastIndexOf(Text.POINT) + 1))
+                    .map(a -> a.substring(a.lastIndexOf(CommonConstants.POINT) + 1))
                     .map(SimpleGrantedAuthority::new)
                     .map(GrantedAuthority.class::cast)
                     .toList();
