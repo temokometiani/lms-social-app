@@ -12,13 +12,20 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class DestinationService {
 
-    private final DestinationSmtpApiClient apiClient;
+    private final DestinationSmtpApiClient destinationSmtpApiClient;
 
     @Value("${app.smtp.destination-name}")
     private String destinationName;
 
-    @Cacheable(cacheNames = "smtpDestination")
+    @Cacheable(
+            cacheNames = "smtpDestination",
+            key = "T(com.example.lms.tenant.context.TenantContext).getTenantId()"
+    )
     public SmtpCredentials fetchCredentials() {
-        return apiClient.getByName(destinationName);
+        try {
+            return destinationSmtpApiClient.getSubscriberDestinationByName(destinationName);
+        } catch (DestinationNotFoundException ex) {
+            return destinationSmtpApiClient.getProviderDestinationByName(destinationName);
+        }
     }
 }

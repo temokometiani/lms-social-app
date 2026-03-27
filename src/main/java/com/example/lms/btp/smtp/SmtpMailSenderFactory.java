@@ -1,11 +1,14 @@
 package com.example.lms.btp.smtp;
 
+import com.example.lms.util.text.*;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.stereotype.Component;
 
 import java.util.Properties;
 import java.util.concurrent.atomic.AtomicReference;
+
+import static java.util.Objects.isNull;
 
 @Component
 public class SmtpMailSenderFactory {
@@ -14,7 +17,7 @@ public class SmtpMailSenderFactory {
 
     public JavaMailSender getOrCreate(SmtpCredentials creds) {
         CacheEntry current = cache.get();
-        if (current != null && current.creds.equals(creds)) {
+        if (!isNull(current) && current.creds.equals(creds)) {
             return current.sender;
         }
 
@@ -31,8 +34,8 @@ public class SmtpMailSenderFactory {
         sender.setPassword(creds.password());
 
         Properties props = sender.getJavaMailProperties();
-        props.put("mail.smtp.starttls.enable", "true");
-        props.put("mail.smtp.starttls.required", "true");
+        props.put(MailConstants.MAIL_SMTP_STARTTLS_ENABLED, Boolean.TRUE.toString());
+        props.put(MailConstants.MAIL_SMTP_STARTTLS_REQUIRED, Boolean.TRUE.toString());
         return sender;
     }
 

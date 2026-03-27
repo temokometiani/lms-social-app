@@ -1,6 +1,6 @@
 _schema-version: "3.3"
 ID: lms-kometiani
-version: 1.3.0
+version: 1.4.0
 
 modules:
   - name: lms-kometiani
@@ -10,7 +10,7 @@ modules:
       builder: custom
       commands:
         - mvn clean package
-      build-result: target/lms-1.3.0.jar
+      build-result: target/lms-1.4.0.jar
     parameters:
       memory: 1000M
       instances: 1
@@ -36,6 +36,7 @@ modules:
       - name: lms-xsuaa
       - name: lms-smtp
       - name: lms-saas-registry
+      - name: lms-service-manager
 
   - name: lms-kometiani-approuter
     type: approuter.nodejs
@@ -82,4 +83,6 @@ resources:
       service: saas-registry
       service-plan: application
       path: ./saas-provisioning.json
+  - name: lms-service-manager
+    type: org.cloudfoundry.existing-service
 

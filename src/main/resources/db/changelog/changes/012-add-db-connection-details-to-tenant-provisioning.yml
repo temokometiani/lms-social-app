@@ -1,0 +1,20 @@
+databaseChangeLog:
+  - changeSet:
+      id: 012-add-db-connection-details-to-tenant-provisioning
+      author: teimurazkometiani
+      changes:
+        - addColumn:
+            tableName: tenant_provisioning
+            columns:
+              - column:
+                  name: db_url
+                  type: varchar(2000)
+              - column:
+                  name: db_username
+                  type: varchar(255)
+              - column:
+                  name: db_password
+                  type: varchar(255)
+              - column:
+                  name: driver_class_name
+                  type: varchar(255)

@@ -5,7 +5,7 @@ import com.example.lms.applicationinfo.model.XsuaaCredentials;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
-import com.example.lms.util.text.Text;
+import com.example.lms.util.text.*;
 
 @Service
 @Profile("cloud")
@@ -17,7 +17,7 @@ public class ApplicationInfoService {
     public ApplicationInfoResponse getApplicationInfo() {
         XsuaaCredentials xcredentials = xsuaaBindingService.readCredentials();
 
-        String tokenUrl = xcredentials.url() + Text.OAUTH_TOKEN_PATH;
+        String tokenUrl = xcredentials.url() + HttpConstants .OAUTH_TOKEN_PATH;
 
         return new ApplicationInfoResponse(
                 tokenUrl,
