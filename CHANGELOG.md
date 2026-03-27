@@ -236,3 +236,40 @@ All notable changes to this project will be documented in this file.
 - Ensured subscription response uses tenant subdomain to build URL:
   `https://{tenant-subdomain}-lms-kometiani-approuter.{default-domain}{step2Endpoint}`
 - Added TENANT_HOST_PATTERN for tenant routing in Approuter
+
+## [1.4.0] – 22-03-2026
+
+### Stage 6 – Multitenancy & Destination Integration
+
+### Added
+- Implemented tenant identification from JWT (`zid`, `subdomain`) with request-scoped `TenantContext`
+- Added local fallback using `X-TENANT-ID` header
+- Implemented tenant provisioning:
+  - Dedicated schema per tenant
+  - Service instance and binding via Service Manager (cloud)
+  - Cleanup on unsubscription
+- Introduced multitenant Liquibase:
+  - Separate provider and tenant changelogs
+  - Programmatic tenant schema migration
+- Implemented dynamic DataSource routing:
+  - Custom `AbstractRoutingDataSource`
+- Implemented SaaS dependencies endpoint:
+  - `GET /callback/v1.0/dependencies` returning Destination `xsappname`
+
+### Changed
+- Extended SaaS provisioning flow to include schema and destination provisioning
+- Improved error handling with rollback logic for failed provisioning
+
+### Fixed
+- Fixed async Service Manager handling (`OperationInProgress`, missing IDs)
+- Fixed race condition between instance creation and binding
+- Fixed datasource credential mapping
+
+### Security
+- Enforced tenant isolation at schema and request levels
+- Implemented JWT-based tenant resolution in cloud
+
+### Infrastructure
+- Introduced schema-per-tenant architecture
+- Enabled per-tenant connection pooling
+- Extended Destination Service for multitenant support

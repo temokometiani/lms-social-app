@@ -1,5 +1,6 @@
 package com.example.lms.unit;
 
+import com.example.lms.btp.destination.DestinationNotFoundException;
 import com.example.lms.btp.destination.DestinationService;
 import com.example.lms.btp.destination.DestinationSmtpApiClient;
 import com.example.lms.btp.smtp.SmtpCredentials;
@@ -11,40 +12,59 @@ import static org.mockito.Mockito.*;
 
 class DestinationServiceTest {
 
-    private static final String DEST_NAME = "MY_DEST";
+    private static final String DEST_NAME = "SMTP_SERVER_DEST";
 
     @Test
-    void delegatesToApiClient() {
-
+    void returnsSubscriberDestination_whenSubscriberDestinationExists() {
         DestinationSmtpApiClient apiClient = mock(DestinationSmtpApiClient.class);
-        SmtpCredentials expected = new SmtpCredentials("h", 25, "u", "p", "from");
-
-        when(apiClient.getByName(DEST_NAME)).thenReturn(expected);
-
         DestinationService service = new DestinationService(apiClient);
+
         ReflectionTestUtils.setField(service, "destinationName", DEST_NAME);
 
-        SmtpCredentials result = service.fetchCredentials();
+        SmtpCredentials expected = new SmtpCredentials(
+                "smtp.subscriber.example",
+                587,
+                "user",
+                "pass",
+                "from@example.com"
+        );
 
-        assertSame(expected, result);
-        verify(apiClient, times(1)).getByName(DEST_NAME);
+        when(apiClient.getSubscriberDestinationByName(DEST_NAME)).thenReturn(expected);
+
+        SmtpCredentials actual = service.fetchCredentials();
+
+        assertSame(expected, actual);
+
+        verify(apiClient).getSubscriberDestinationByName(DEST_NAME);
         verifyNoMoreInteractions(apiClient);
     }
 
     @Test
-    void fetchCredentials_whenDestinationNameNull_stillDelegatesWithNull() {
-
+    void fallsBackToProviderDestination_whenSubscriberDestinationNotFound() {
         DestinationSmtpApiClient apiClient = mock(DestinationSmtpApiClient.class);
-        SmtpCredentials expected = new SmtpCredentials("h", 25, "u", "p", "from");
-
-        when(apiClient.getByName(null)).thenReturn(expected);
-
         DestinationService service = new DestinationService(apiClient);
 
-        SmtpCredentials result = service.fetchCredentials();
+        ReflectionTestUtils.setField(service, "destinationName", DEST_NAME);
 
-        assertSame(expected, result);
-        verify(apiClient).getByName(null);
+        SmtpCredentials expected = new SmtpCredentials(
+                "smtp.provider.example",
+                587,
+                "user",
+                "pass",
+                "from@example.com"
+        );
+
+        when(apiClient.getSubscriberDestinationByName(DEST_NAME))
+                .thenThrow(new com.example.lms.btp.destination.DestinationNotFoundException("not found"));
+
+        when(apiClient.getProviderDestinationByName(DEST_NAME)).thenReturn(expected);
+
+        SmtpCredentials actual = service.fetchCredentials();
+
+        assertSame(expected, actual);
+
+        verify(apiClient).getSubscriberDestinationByName(DEST_NAME);
+        verify(apiClient).getProviderDestinationByName(DEST_NAME);
         verifyNoMoreInteractions(apiClient);
     }
 }

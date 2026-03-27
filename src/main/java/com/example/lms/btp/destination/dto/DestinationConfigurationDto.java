@@ -16,6 +16,12 @@ public class DestinationConfigurationDto {
     @JsonProperty("Type")
     private String type;
 
+    @JsonProperty("ProxyType")
+    private String proxyType;
+
+    @JsonProperty("Authentication")
+    private String authentication;
+
     @JsonProperty("mail.host")
     private String host;
 

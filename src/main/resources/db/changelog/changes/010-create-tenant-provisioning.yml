@@ -1,0 +1,39 @@
+databaseChangeLog:
+  - changeSet:
+      id: 010-create-tenant-provisioning
+      author: teimurazkometiani
+      changes:
+        - createTable:
+            tableName: tenant_provisioning
+            columns:
+              - column:
+                  name: tenant_id
+                  type: varchar(255)
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: subdomain
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: service_instance_id
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: service_binding_id
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: instance_name
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: binding_name
+                  type: varchar(255)
+                  constraints:
+                    nullable: false

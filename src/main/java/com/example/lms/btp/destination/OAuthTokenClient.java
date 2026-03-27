@@ -2,6 +2,7 @@ package com.example.lms.btp.destination;
 
 import com.example.lms.btp.destination.dto.OAuthTokenDto;
 import com.example.lms.btp.util.AuthUtils;
+import com.example.lms.util.text.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpHeaders;
@@ -19,20 +20,18 @@ import static java.util.Objects.isNull;
 @RequiredArgsConstructor
 public class OAuthTokenClient {
 
-    private static final String TOKEN_PATH = "/oauth/token";
-
     private final RestClient restClient;
+    private final CurrentJwtTokenService currentJwtTokenService;
 
-    public String getToken(String url, String clientId, String clientSecret) {
-
+    public String getProviderToken(String url, String clientId, String clientSecret) {
         String tokenUrl = UriComponentsBuilder
                 .fromUriString(url)
-                .path(TOKEN_PATH)
+                .path(HttpConstants .OAUTH_TOKEN_PATH)
                 .build(true)
                 .toUriString();
 
         MultiValueMap<String, String> form = new LinkedMultiValueMap<>();
-        form.add("grant_type", "client_credentials");
+        form.add(ServiceManagerConstants.GRANT_TYPE, ServiceManagerConstants.CLIENT_CREDENTIALS);
 
         OAuthTokenDto response = restClient.post()
                 .uri(tokenUrl)
@@ -42,10 +41,22 @@ public class OAuthTokenClient {
                 .retrieve()
                 .body(OAuthTokenDto.class);
 
-        if (isNull(response) || isNull(response.accessToken()) || response.accessToken().isBlank()) {
-            throw new IllegalStateException("XSUAA token response has no access_token");
+        if (isNull(response)) {
+            throw new IllegalStateException(DestinationConstants .XSUAA_TOKEN_RESPONSE_IS_NULL);
+        }
+
+        if (isNull(response.accessToken())) {
+            throw new IllegalStateException(DestinationConstants .XSUAA_TOKEN_RESPOSE_HAS_NO_ACCESS_TOKEN);
+        }
+
+        if (response.accessToken().isBlank()) {
+            throw new IllegalStateException(DestinationConstants .XSUAA_TOKEN_RESPONSE_HAS_BLANK_ACCESS_TOKEN);
         }
 
         return response.accessToken();
+    }
+
+    public String getSubscriberToken() {
+        return currentJwtTokenService.getRequiredTokenValue();
     }
 }
