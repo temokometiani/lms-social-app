@@ -15,8 +15,18 @@
     <groupId>com.example</groupId>
     <artifactId>lms</artifactId>
     <version>${revision}</version>
+    <packaging>pom</packaging>
     <name>Learning Management System</name>
     <description>LMS with Spring Boot</description>
+    <modules>
+        <module>lms-parent</module>
+        <module>starter-parent</module>
+        <module>microservice-parent</module>
+        <module>lms-destination-starter</module>
+        <module>lms-feature-flags-starter</module>
+        <module>lms-course-service</module>
+        <module>lms-core-service</module>
+    </modules>
 
     <properties>
         <java.version>21</java.version>
@@ -263,7 +273,7 @@
 
         <resources>
             <resource>
-                <directory>src/main/resources</directory>
+                <directory>lms-core-service/src/main/resources</directory>
                 <filtering>true</filtering>
             </resource>
         </resources>
