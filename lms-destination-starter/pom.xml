@@ -12,6 +12,7 @@
     </parent>
 
     <artifactId>lms-destination-starter</artifactId>
+    <packaging>jar</packaging>
     <name>lms-destination-starter</name>
 
     <dependencies>

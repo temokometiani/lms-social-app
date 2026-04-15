@@ -12,6 +12,7 @@
     </parent>
 
     <artifactId>lms-feature-flags-starter</artifactId>
+    <packaging>jar</packaging>
     <name>lms-feature-flags-starter</name>
 
     <dependencies>

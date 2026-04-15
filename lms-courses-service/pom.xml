@@ -12,6 +12,7 @@
     </parent>
 
     <artifactId>lms-courses-service</artifactId>
+    <packaging>jar</packaging>
     <name>lms-courses-service</name>
 
     <dependencies>
