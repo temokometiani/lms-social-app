@@ -24,7 +24,7 @@
         <module>microservice-parent</module>
         <module>lms-destination-starter</module>
         <module>lms-feature-flags-starter</module>
-        <module>lms-course-service</module>
+        <module>lms-courses-service</module>
         <module>lms-core-service</module>
     </modules>
 
