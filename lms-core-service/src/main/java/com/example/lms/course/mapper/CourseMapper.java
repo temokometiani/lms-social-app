@@ -1,6 +1,5 @@
 package com.example.lms.course.mapper;
 
-
 import com.example.lms.course.dto.request.CourseRequestDto;
 import com.example.lms.course.dto.response.CourseResponseDto;
 import com.example.lms.course.model.Course;
