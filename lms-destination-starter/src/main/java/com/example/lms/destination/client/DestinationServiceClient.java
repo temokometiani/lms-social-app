@@ -6,10 +6,8 @@ import com.example.lms.destination.exception.DestinationNotFoundException;
 import com.example.lms.destination.support.DestinationConstants;
 import com.example.lms.destination.support.HttpConstants;
 import lombok.RequiredArgsConstructor;
-import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
-import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -18,8 +16,6 @@ import org.springframework.web.util.UriUtils;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 
-@Component
-@Profile("cloud")
 @RequiredArgsConstructor
 public class DestinationServiceClient {
 

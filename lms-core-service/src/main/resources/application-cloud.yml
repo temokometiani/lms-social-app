@@ -48,6 +48,13 @@ app:
   multitenancy:
     provider-schema: ${vcap.services.lms-hana-db.credentials.schema}
 
+lms:
+  destination:
+    destination-service-uri: ${vcap.services.lms-destination.credentials.uri}
+    token-service-uri: ${vcap.services.lms-destination.credentials.url}
+    client-id: ${vcap.services.lms-destination.credentials.clientid}
+    client-secret: ${vcap.services.lms-destination.credentials.clientsecret}
+
 saas:
   approuter:
     app-name: lms-kometiani-approuter

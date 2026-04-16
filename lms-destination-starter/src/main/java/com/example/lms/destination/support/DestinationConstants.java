@@ -14,8 +14,5 @@ public final class DestinationConstants {
     public static final String XSUAA_TOKEN_RESPONSE_HAS_BLANK_ACCESS_TOKEN =
             "XSUAA token response has blank access_token";
 
-    public static final String STATUS_CREATED = "CREATED";
-    public static final String STATUS_DELETED = "DELETED";
-
     private DestinationConstants() {}
 }
