@@ -55,6 +55,15 @@ lms:
     client-id: ${vcap.services.lms-destination.credentials.clientid}
     client-secret: ${vcap.services.lms-destination.credentials.clientsecret}
 
+  feature-flags:
+    enabled: true
+    uri: ${vcap.services.feature-flags.credentials.uri}
+    username: ${vcap.services.feature-flags.credentials.username}
+    password: ${vcap.services.feature-flags.credentials.password}
+    evaluate-path: "%s/api/v2/evaluate/%s"
+    maximum-size: 1000
+    expire-after-write-seconds: 60
+
 saas:
   approuter:
     app-name: lms-kometiani-approuter
