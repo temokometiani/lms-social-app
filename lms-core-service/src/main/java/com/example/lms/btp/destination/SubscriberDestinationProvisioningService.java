@@ -1,9 +1,12 @@
 package com.example.lms.btp.destination;
 
-import com.example.lms.btp.destination.dto.DestinationConfigurationDto;
-import com.example.lms.btp.destination.dto.DestinationCreateRequest;
 import com.example.lms.btp.smtp.SmtpCredentials;
-import com.example.lms.util.text.*;
+import com.example.lms.destination.auth.OAuthTokenClient;
+import com.example.lms.destination.client.DestinationServiceClient;
+import com.example.lms.destination.config.DestinationServiceProperties;
+import com.example.lms.destination.dto.DestinationConfigurationDto;
+import com.example.lms.destination.dto.DestinationCreateRequest;
+import com.example.lms.destination.support.HttpConstants;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Profile;
@@ -30,9 +33,9 @@ public class SubscriberDestinationProvisioningService {
 
         DestinationConfigurationDto configuration = new DestinationConfigurationDto();
         configuration.setName(destinationName);
-        configuration.setType(HttpConstants .HTTP);
-        configuration.setProxyType(HttpConstants .INTERNET);
-        configuration.setAuthentication(HttpConstants .NO_AUTHENTICATION);
+        configuration.setType(HttpConstants.HTTP);
+        configuration.setProxyType(HttpConstants.INTERNET);
+        configuration.setAuthentication(HttpConstants.NO_AUTHENTICATION);
         configuration.setHost(providerCredentials.host());
         configuration.setPort(providerCredentials.port());
         configuration.setUsername(providerCredentials.username());
@@ -42,7 +45,7 @@ public class SubscriberDestinationProvisioningService {
         DestinationCreateRequest request = new DestinationCreateRequest(configuration);
 
         destinationServiceClient.createDestination(
-                destinationServiceProperties.uri(),
+                destinationServiceProperties.getDestinationServiceUri(),
                 subscriberToken,
                 request
         );
@@ -56,7 +59,7 @@ public class SubscriberDestinationProvisioningService {
         String subscriberToken = oAuthTokenClient.getSubscriberToken();
 
         destinationServiceClient.deleteDestination(
-                destinationServiceProperties.uri(),
+                destinationServiceProperties.getDestinationServiceUri(),
                 subscriberToken,
                 destinationName
         );

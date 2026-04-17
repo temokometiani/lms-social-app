@@ -1,9 +1,12 @@
 package com.example.lms.btp.destination;
 
-import com.example.lms.btp.destination.dto.DestinationConfigurationDto;
-import com.example.lms.btp.destination.dto.DestinationDto;
 import com.example.lms.btp.smtp.SmtpCredentials;
-import com.example.lms.util.text.*;
+import com.example.lms.destination.auth.OAuthTokenClient;
+import com.example.lms.destination.client.DestinationServiceClient;
+import com.example.lms.destination.config.DestinationServiceProperties;
+import com.example.lms.destination.dto.DestinationConfigurationDto;
+import com.example.lms.destination.dto.DestinationDto;
+import com.example.lms.util.text.MailConstants;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Profile;
@@ -36,7 +39,7 @@ public class DestinationSmtpApiClient {
         String token = oAuthTokenClient.getSubscriberToken();
 
         DestinationDto destination = destinationServiceClient.getDestination(
-                properties.uri(),
+                properties.getDestinationServiceUri(),
                 token,
                 destinationName
         );
@@ -52,13 +55,13 @@ public class DestinationSmtpApiClient {
         log.debug("Fetching provider SMTP destination '{}'", destinationName);
 
         String token = oAuthTokenClient.getProviderToken(
-                properties.tokenUrl(),
-                properties.clientId(),
-                properties.clientSecret()
+                properties.getTokenServiceUri(),
+                properties.getClientId(),
+                properties.getClientSecret()
         );
 
         DestinationDto destination = destinationServiceClient.getDestination(
-                properties.uri(),
+                properties.getDestinationServiceUri(),
                 token,
                 destinationName
         );

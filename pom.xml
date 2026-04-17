@@ -202,6 +202,18 @@
             <version>4.24.0</version>
             <scope>compile</scope>
         </dependency>
+        <dependency>
+            <groupId>com.example.lms</groupId>
+            <artifactId>lms-destination-starter</artifactId>
+            <version>1.4.0</version>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.example.lms</groupId>
+            <artifactId>lms-feature-flags-starter</artifactId>
+            <version>1.4.0</version>
+            <scope>compile</scope>
+        </dependency>
     </dependencies>
     <build>
         <plugins>

@@ -40,6 +40,7 @@ app:
 
   smtp:
     destination-name: SMTP_SERVER_DEST
+    feature-flag-key: decider
 
   cache:
     smtp-destination:

@@ -1,8 +1,8 @@
 package com.example.lms.saas.service;
 
-import com.example.lms.btp.destination.DestinationServiceProperties;
 import com.example.lms.btp.destination.SubscriberDestinationProvisioningService;
 import com.example.lms.btp.smtp.SmtpDestinationProperties;
+import com.example.lms.destination.config.DestinationServiceProperties;
 import com.example.lms.saas.config.SaasAppRouterProperties;
 import com.example.lms.saas.dto.SaasDependencyResponse;
 import com.example.lms.saas.dto.SaasSubscriptionRequest;
@@ -10,7 +10,7 @@ import com.example.lms.saas.dto.SaasSubscriptionResponse;
 import com.example.lms.tenant.cloud.dto.CloudTenantProvisioningResult;
 import com.example.lms.tenant.cloud.service.CloudTenantSchemaProvisioningService;
 import com.example.lms.util.text.CommonConstants;
-import com.example.lms.util.text.*;
+import com.example.lms.util.text.SaasConstants;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Profile;
@@ -89,22 +89,22 @@ public class SaasProvisioningService {
     }
 
     public List<SaasDependencyResponse> getDependencies() {
-        log.info(SaasConstants .SAAS_DEPENDENCIES_REQUESTED);
+        log.info(SaasConstants.SAAS_DEPENDENCIES_REQUESTED);
 
         return List.of(
-                new SaasDependencyResponse(destinationServiceProperties.xsappname())
+                new SaasDependencyResponse(destinationServiceProperties.getClientId())
         );
     }
 
     private String resolveSubdomain(SaasSubscriptionRequest request) {
         if (isNull(request)) {
-            throw new IllegalArgumentException(SaasConstants .SUBSCRIPTION_REQUESTBODY_MISSING);
+            throw new IllegalArgumentException(SaasConstants.SUBSCRIPTION_REQUESTBODY_MISSING);
         }
 
         String subdomain = request.tenantSubdomain();
 
         if (!StringUtils.hasText(subdomain)) {
-            throw new IllegalArgumentException(SaasConstants .MISSING_TENANT_SUBDOMAIN);
+            throw new IllegalArgumentException(SaasConstants.MISSING_TENANT_SUBDOMAIN);
         }
 
         return subdomain;
