@@ -13,4 +13,6 @@
 
     <artifactId>starter-parent</artifactId>
     <packaging>pom</packaging>
+
+    <name>starter-parent</name>
 </project>

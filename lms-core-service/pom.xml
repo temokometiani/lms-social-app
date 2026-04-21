@@ -12,11 +12,11 @@
     </parent>
 
     <artifactId>lms-core-service</artifactId>
+    <packaging>jar</packaging>
     <name>lms-core-service</name>
     <description>LMS Core Service</description>
 
     <dependencies>
-
         <dependency>
             <groupId>com.example.lms</groupId>
             <artifactId>lms-destination-starter</artifactId>
@@ -76,7 +76,6 @@
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
-            <version>${lombok.version}</version>
             <scope>provided</scope>
         </dependency>
 

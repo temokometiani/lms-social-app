@@ -61,6 +61,19 @@
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
+
+            <!-- internal modules -->
+            <dependency>
+                <groupId>com.example.lms</groupId>
+                <artifactId>lms-destination-starter</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.example.lms</groupId>
+                <artifactId>lms-feature-flags-starter</artifactId>
+                <version>${project.version}</version>
+            </dependency>
         </dependencies>
     </dependencyManagement>
 

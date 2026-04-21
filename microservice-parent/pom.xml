@@ -13,4 +13,6 @@
 
     <artifactId>microservice-parent</artifactId>
     <packaging>pom</packaging>
+
+    <name>microservice-parent</name>
 </project>
