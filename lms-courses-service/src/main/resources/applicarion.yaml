@@ -1,0 +1,17 @@
+spring:
+  application:
+    name: lms-courses-service
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,loggers
+
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    root: INFO
