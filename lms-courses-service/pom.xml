@@ -43,6 +43,12 @@
             <artifactId>cds-starter-spring-boot-odata</artifactId>
         </dependency>
 
+        <dependency>
+            <groupId>net.logstash.logback</groupId>
+            <artifactId>logstash-logback-encoder</artifactId>
+            <version>${logstash.encoder.version}</version>
+        </dependency>
+
         <!-- SQLite for local development/testing -->
         <dependency>
             <groupId>org.xerial</groupId>
