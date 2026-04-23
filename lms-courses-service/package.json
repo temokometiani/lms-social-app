@@ -1,4 +1,10 @@
 {
   "name": "lms-courses-service",
-  "private": true
+  "private": true,
+  "dependencies": {
+    "@sap/cds": "^9"
+  },
+  "devDependencies": {
+    "@sap/cds-dk": "^9"
+  }
 }

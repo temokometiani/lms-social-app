@@ -1,0 +1,40 @@
+spring:
+  application:
+    name: lms-courses-service
+
+  config:
+    activate:
+      on-profile: default
+
+  sql:
+    init:
+      mode: always
+
+  datasource:
+    url: jdbc:sqlite:file::memory:?cache=shared
+    driver-class-name: org.sqlite.JDBC
+    hikari:
+      maximum-pool-size: 1
+      max-lifetime: 0
+
+cds:
+  model:
+    csnPath: edmx/csn.json
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,loggers
+
+  endpoint:
+    health:
+      show-details: always
+
+info:
+  app:
+    version: 1.4.0
+
+logging:
+  level:
+    root: INFO
