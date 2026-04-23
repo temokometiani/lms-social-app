@@ -20,6 +20,21 @@ spring:
 cds:
   model:
     csnPath: edmx/csn.json
+  security:
+    mock:
+      users:
+        courseuser:
+          roles:
+            - User
+        coursemanager:
+          roles:
+            - User
+            - Manager
+        courseadmin:
+          roles:
+            - User
+            - Manager
+            - Admin
 
 management:
   endpoints:
