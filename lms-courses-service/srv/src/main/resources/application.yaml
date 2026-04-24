@@ -17,9 +17,15 @@ spring:
       maximum-pool-size: 1
       max-lifetime: 0
 
+  security:
+    user:
+      name: admin
+      password: admin
+
 cds:
   model:
     csnPath: edmx/csn.json
+
   security:
     mock:
       users:

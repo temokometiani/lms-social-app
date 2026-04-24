@@ -801,6 +801,7 @@
     "CoursesService.Courses": {
       "kind": "entity",
       "doc": "Aspect to capture changes by user and name\n\nSee https://cap.cloud.sap/docs/cds/common#aspect-managed",
+      "@requires": "User",
       "projection": {
         "from": {
           "ref": [
@@ -998,6 +999,7 @@
     "CoursesService.CourseSettings": {
       "kind": "entity",
       "doc": "Aspect to capture changes by user and name\n\nSee https://cap.cloud.sap/docs/cds/common#aspect-managed",
+      "@requires": "User",
       "projection": {
         "from": {
           "ref": [
@@ -1110,6 +1112,7 @@
     "CoursesService.Lessons": {
       "kind": "entity",
       "doc": "Aspect to capture changes by user and name\n\nSee https://cap.cloud.sap/docs/cds/common#aspect-managed",
+      "@requires": "User",
       "@cds.redirection.target": true,
       "projection": {
         "from": {
@@ -1273,6 +1276,7 @@
     "CoursesService.ClassroomLessons": {
       "kind": "entity",
       "doc": "Aspect to capture changes by user and name\n\nSee https://cap.cloud.sap/docs/cds/common#aspect-managed",
+      "@requires": "Manager",
       "projection": {
         "from": {
           "ref": [
@@ -1446,6 +1450,7 @@
     "CoursesService.VideoLessons": {
       "kind": "entity",
       "doc": "Aspect to capture changes by user and name\n\nSee https://cap.cloud.sap/docs/cds/common#aspect-managed",
+      "@requires": "Admin",
       "projection": {
         "from": {
           "ref": [
